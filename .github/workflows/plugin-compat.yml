@@ -6,10 +6,7 @@ run-name: plugin-compat:${{ github.event.pull_request.number }}
 # (packages/plugin-compat/README.md there); only the `types` jobs run pull request code.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
-
-# An edit that keeps the target branch runs no job, so it gets a group of its own and cancels nothing.
+  workflow_dispatch:
 concurrency:
   group: plugin-compat-${{ github.event.pull_request.number }}${{ github.event.action == 'edited' && github.event.changes.base.ref.from == null && format('-edit-{0}', github.run_id) || '' }}
   cancel-in-progress: true

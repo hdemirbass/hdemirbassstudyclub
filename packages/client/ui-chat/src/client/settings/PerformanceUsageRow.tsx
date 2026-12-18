@@ -20,6 +20,7 @@ export type PerformanceUsageRowProps =
   & InjectFace<PerformanceUsageRowInjected>
 
 const OPTIONS: readonly { id: PerformanceUsageMode; label: ChatKey }[] = [
+  { id: 'off', label: 'settings.performance.off' },
   { id: 'compact', label: 'settings.performance.compact' },
   { id: 'detailed', label: 'settings.performance.detailed' },
 ]
@@ -35,7 +36,7 @@ export function PerformanceUsageRow({ usePerformanceUsage, setPerformanceUsage, 
     [setPerformanceUsage])
   const selectedLabel = mode === 'detailed'
     ? 'settings.performance.detailed'
-    : 'settings.performance.compact'
+    : mode === 'compact' ? 'settings.performance.compact' : 'settings.performance.off'
   return (
     <PreferenceRow
       title={t('settings.performance.title')}

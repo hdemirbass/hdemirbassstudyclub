@@ -9,12 +9,7 @@ name: Build PR preview
 # longer repeat on every pull request.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-
-# Within one pull request the newest build wins. Across pull requests there is
-# nothing to serialize: each uploads to its own branch alias, so two deployments
-# never contend for the same URL.
+  workflow_dispatch:
 concurrency:
   group: build-preview-cloudflare-${{ github.event.pull_request.number }}
   cancel-in-progress: true

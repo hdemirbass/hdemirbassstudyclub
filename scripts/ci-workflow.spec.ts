@@ -2727,3 +2727,36 @@ describe('Policy workflows', () => {
     expect(run).toContain('"$CHECK_MODE" = block')
   })
 })
+
+describe('workflow trigger policy', () => {
+  const workflowDirectory = resolve(root, '.github/workflows')
+
+  it('keeps upstream automation workflows manual or reusable except for the desktop build', () => {
+    for (const file of readdirSync(workflowDirectory).filter(name => name.endsWith('.yml') && name !== 'build-desktop.yml')) {
+      const workflow = loadWorkflow('.github/workflows/' + file)
+      const events = workflow.on
+      if (!isRecord(events)) throw new TypeError(`${file} must declare workflow events`)
+      expect(Object.keys(events).every(event => event === 'workflow_dispatch' || event === 'workflow_call'),
+        `${file}: ${Object.keys(events).join(', ')}`).toBe(true)
+    }
+  })
+
+  it('limits the desktop build to main/master PRs and pushes plus manual dispatch', () => {
+    const workflow = loadWorkflow('.github/workflows/build-desktop.yml')
+    const events = workflow.on
+    if (!isRecord(events)) throw new TypeError('build-desktop.yml must declare workflow events')
+    expect(Object.keys(events).sort()).toEqual(['pull_request', 'push', 'workflow_dispatch'])
+    expect(events.push).toEqual({ branches: ['main', 'master'] })
+    expect(events.pull_request).toEqual({ branches: ['main', 'master'] })
+    expect(workflow.concurrency).toEqual({
+      group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}',
+      'cancel-in-progress': true,
+    })
+    const jobs = workflow.jobs
+    if (!isRecord(jobs) || !isRecord(jobs['windows-unsigned-exe']) || !Array.isArray(jobs['windows-unsigned-exe'].steps)) {
+      throw new TypeError('build-desktop.yml must define the Windows artifact job')
+    }
+    const upload = jobs['windows-unsigned-exe'].steps.find(step => isRecord(step) && step.uses === 'actions/upload-artifact@v4')
+    expect(upload && isRecord(upload) ? upload.with : undefined).toMatchObject({ 'retention-days': 3 })
+  })
+})

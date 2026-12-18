@@ -56,13 +56,13 @@ const TRANSCRIPT_VIEW_SETTING_VALUES = [
 export const DEFAULT_TRANSCRIPT_VIEW_MODE: TranscriptViewMode = 'detailed'
 
 /** Performance and usage detail levels accepted by user settings. */
-export const PERFORMANCE_USAGE_MODES = ['compact', 'detailed'] as const
+export const PERFORMANCE_USAGE_MODES = ['off', 'compact', 'detailed'] as const
 
 /** Performance and usage presentation. */
 export type PerformanceUsageMode = typeof PERFORMANCE_USAGE_MODES[number]
 
-/** Preserve detailed accounting for users without an explicit preference. */
-export const DEFAULT_PERFORMANCE_USAGE: PerformanceUsageMode = 'detailed'
+/** Keep developer-facing performance and usage readings hidden unless requested. */
+export const DEFAULT_PERFORMANCE_USAGE: PerformanceUsageMode = 'off'
 
 /** Destinations for ordinary clicks on Chat HTTP(S) links. */
 export type LinkOpening = 'sidebar' | 'new-tab'
