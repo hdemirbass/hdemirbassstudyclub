@@ -7,12 +7,7 @@ name: plugin-compat-publish
 # jobs' write token and with the internal job's secrets on persistent self-hosted runners.
 
 on:
-  workflow_run:
-    workflows: [plugin-compat]
-    types: [completed]
-  schedule:
-    - cron: '17 3 * * *'
-
+  workflow_dispatch:
 permissions: {}
 
 env:
