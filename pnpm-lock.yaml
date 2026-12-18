@@ -21824,6 +21824,9 @@ importers:
 
   packages/study/study-stage:
     dependencies:
+      '@deepseek-ai/dsh-host-webserver':
+        specifier: workspace:*
+        version: link:../../host/webserver
       '@deepseek-ai/dsh-tools':
         specifier: workspace:*
         version: link:../../core/tools

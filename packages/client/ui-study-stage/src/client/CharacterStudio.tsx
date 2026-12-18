@@ -90,7 +90,7 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
     const characters = library.characters.filter(item => item.id !== character.id)
     const selectedId = library.selectedId === character.id ? 'study-guide' : library.selectedId
     const dualIds = library.dualIds.map(id => id === character.id ? 'study-guide' : id) as [string, string]
-    saveCharacterLibrary({ characters, selectedId, dualIds })
+    saveCharacterLibrary({ characters, selectedId, dualIds, mode: library.mode })
     if (editing?.id === character.id) setEditing(undefined)
   }
   const clearMood = (mood: TutorMood): void => setDraft(current => {

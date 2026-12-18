@@ -9,6 +9,47 @@ import css from './StudyStage.module.css'
 /** Compact global tutor selector and creator shown in the resident conversation header. */
 export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
+  useEffect(() => {
+    let disposed = false
+    let retryTimer: number | undefined
+    let request: AbortController | undefined
+    const sync = (): void => {
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
+      retryTimer = undefined
+      const current = readCharacterLibrary()
+      const byId = new Map(current.characters.map(character => [character.id, character]))
+      const selected = byId.get(current.selectedId) ?? current.characters[0]
+      const primary = current.mode === 'dual' ? byId.get(current.dualIds[0]) ?? selected : selected
+      const secondary = byId.get(current.dualIds[1])
+      const metadata = current.mode === 'none' || primary === undefined
+        ? { mode: 'none' as const }
+        : current.mode === 'dual'
+          ? { mode: 'dual' as const, primary: { name: primary.name, bio: primary.bio, personality: primary.personality }, secondary: {
+            name: (secondary ?? primary).name, bio: (secondary ?? primary).bio, personality: (secondary ?? primary).personality,
+          } }
+          : { mode: 'single' as const, primary: { name: primary.name, bio: primary.bio, personality: primary.personality } }
+      request?.abort()
+      const controller = new AbortController()
+      request = controller
+      void fetch('/study-stage/active-tutor', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(metadata), signal: controller.signal,
+      }).then(response => {
+        if (!response.ok) throw new Error(`Tutor sync failed with HTTP ${response.status}`)
+      }).catch(() => {
+        if (!disposed && request === controller) retryTimer = window.setTimeout(sync, 2_000)
+      })
+    }
+    const unsubscribe = subscribeCharacterLibrary(sync)
+    window.addEventListener('online', sync)
+    sync()
+    return () => {
+      disposed = true
+      request?.abort()
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
+      window.removeEventListener('online', sync)
+      unsubscribe()
+    }
+  }, [])
   const [studioOpen, setStudioOpen] = useState(false)
   const [mood, setMood] = useState<import('../characters.ts').TutorMood>('neutral')
   useEffect(() => {
@@ -27,7 +68,11 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
       <img draggable={false} src={avatar} alt="" className={css.selectorAvatar} />
       <div className={css.selectorDetails}><strong>{active.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(active.name) ? t('character.defaultName') : active.name}</strong><span>{active.bio || active.role}</span></div>
       <label className={css.selectorSelect}><span className={css.visuallyHidden}>{t('character.selector')}</span>
-        <select value={library.selectedId} onChange={event => saveCharacterLibrary({ ...library, selectedId: event.currentTarget.value })}>
+        <select value={library.mode === 'none' ? '__none__' : library.selectedId} onChange={event => {
+          const value = event.currentTarget.value
+          saveCharacterLibrary(value === '__none__' ? { ...library, mode: 'none' } : { ...library, selectedId: value, mode: 'single' })
+        }}>
+          <option value="__none__">{t('character.none')}</option>
 {library.characters.map(character => <option key={character.id} value={character.id}>{character.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(character.name) ? t('character.defaultName') : character.name}</option>)}
         </select>
       </label>

@@ -19,7 +19,7 @@ describe('offline character library', () => {
     const first = readCharacterLibrary()
     expect(readCharacterLibrary()).toBe(first)
     const custom = { ...DEFAULT_CHARACTER, id: 'character-cache', name: 'Cached guide' }
-    saveCharacterLibrary({ characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id, dualIds: [custom.id, custom.id] })
+    saveCharacterLibrary({ characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id, dualIds: [custom.id, custom.id], mode: 'single' })
     const next = readCharacterLibrary()
     expect(next).not.toBe(first)
     expect(readCharacterLibrary()).toBe(next)
@@ -27,7 +27,7 @@ describe('offline character library', () => {
 
   it('stores custom characters and the active Single/Dual choices under characters/', () => {
     const custom = { ...DEFAULT_CHARACTER, id: 'character-test', name: 'Curious guide', bio: 'A gentle questioner.' }
-    const library = { characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id, dualIds: [DEFAULT_CHARACTER.id, custom.id] as const }
+    const library = { characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id, dualIds: [DEFAULT_CHARACTER.id, custom.id] as const, mode: 'single' }
     saveCharacterLibrary(library)
     expect(localStorage.getItem('characters/library.v1')).toBeTruthy()
     expect(readCharacterLibrary()).toEqual(library)
