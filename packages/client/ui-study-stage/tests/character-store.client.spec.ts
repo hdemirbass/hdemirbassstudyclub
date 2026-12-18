@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_CHARACTER, readCharacterLibrary, saveCharacterLibrary, subscribeCharacterLibrary,
 } from '../src/client/character-store.ts'
+import type { CharacterLibrary } from '../src/client/character-store.ts'
 
 afterEach(() => {
   localStorage.clear()
@@ -27,7 +28,10 @@ describe('offline character library', () => {
 
   it('stores custom characters and the active Single/Dual choices under characters/', () => {
     const custom = { ...DEFAULT_CHARACTER, id: 'character-test', name: 'Curious guide', bio: 'A gentle questioner.' }
-    const library = { characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id, dualIds: [DEFAULT_CHARACTER.id, custom.id] as const, mode: 'single' }
+    const library: CharacterLibrary = {
+      characters: [DEFAULT_CHARACTER, custom], selectedId: custom.id,
+      dualIds: [DEFAULT_CHARACTER.id, custom.id], mode: 'single',
+    }
     saveCharacterLibrary(library)
     expect(localStorage.getItem('characters/library.v1')).toBeTruthy()
     expect(readCharacterLibrary()).toEqual(library)
