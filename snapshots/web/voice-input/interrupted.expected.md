@@ -1,0 +1,5 @@
+- textbox "Ask a question or continue studying with hdemirbassstudyclub"
+- button "Cancel"
+- status "Recording was interrupted. Please try again."
+- button "Record again"
+- button "Send message" [disabled]

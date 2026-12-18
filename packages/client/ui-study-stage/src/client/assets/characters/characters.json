@@ -1,0 +1,63 @@
+{
+  "id": "studyclub-study-guide",
+  "version": 2,
+  "moods": [
+    "neutral",
+    "happy",
+    "sad",
+    "surprised",
+    "thinking",
+    "angry",
+    "confused",
+    "embarrassed",
+    "amused",
+    "concerned",
+    "determined",
+    "disappointed",
+    "wry",
+    "reserved",
+    "smiling",
+    "gentle",
+    "joyful",
+    "pleased",
+    "teasing",
+    "stern",
+    "annoyed",
+    "pouting",
+    "exasperated",
+    "puzzled",
+    "serious",
+    "shy",
+    "flustered",
+    "alarmed",
+    "shocked"
+  ],
+  "defaultSingle": "study-guide",
+  "defaultDual": [
+    "study-guide",
+    "study-guide"
+  ],
+  "personas": [
+    {
+      "id": "study-guide",
+      "name": {
+        "en": "Study Guide",
+        "tr": "Çalışma Rehberi",
+        "zh": "学习伙伴"
+      },
+      "role": {
+        "en": "Socratic study tutor",
+        "tr": "Sokratik çalışma rehberi",
+        "zh": "苏格拉底式学习导师"
+      },
+      "description": {
+        "en": "A calm, curious partner who helps you discover the next step.",
+        "tr": "Bir sonraki adımı keşfetmenize yardımcı olan sakin ve meraklı bir çalışma arkadaşı.",
+        "zh": "一位平静、好奇的伙伴，帮助你发现下一步。"
+      },
+      "accent": "#73809b",
+      "fallbackSvg": "characters/sprites/study-guide.svg",
+      "sprites": {}
+    }
+  ]
+}

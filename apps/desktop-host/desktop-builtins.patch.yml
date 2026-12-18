@@ -1,0 +1,24 @@
+# Product-owned Desktop plugins are enforced after the profile and machine
+# preference patches. Existing profiles may keep their saved settings, but
+# cannot disable features that the Desktop host guarantees.
+- id: study-stage
+  disabled: false
+
+- id: ui-study-stage
+  disabled: false
+
+- id: voice-tutor
+  disabled: false
+
+- id: exam-engine
+  disabled: false
+
+- id: ui-exam-engine
+  disabled: false
+
+# Dependencies that provide the shared tutor action-card surface.
+- id: action-cards
+  disabled: false
+
+- id: client-ui-action-cards
+  disabled: false

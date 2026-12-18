@@ -1,0 +1,13 @@
+{
+  "id": "sample-yks-tyt-mini",
+  "title": "YKS / TYT Mini Deneme",
+  "language": "tr",
+  "mode": "exam",
+  "durationSeconds": 360,
+  "questionTimeSeconds": 75,
+  "questions": [
+    { "id": "tyt-turkce-1", "section": "Türkçe", "prompt": "“Özenli” sözcüğünün bu cümledeki anlamına en yakın seçenek hangisidir? “Araştırmacı, verileri özenli bir biçimde kaydetti.”", "options": ["Dikkatli", "Hızlı", "Çekingen", "Rastgele"], "answerIndex": 0, "explanation": "Özenli, dikkat ve itina göstererek yapılan işi anlatır." },
+    { "id": "tyt-matematik-1", "section": "Temel Matematik", "prompt": "Bir sayının dörtte biri 9 ise bu sayı kaçtır?", "options": ["18", "27", "36", "45"], "answerIndex": 2, "explanation": "Sayıyı x alırsak x / 4 = 9, dolayısıyla x = 36." },
+    { "id": "tyt-fen-1", "section": "Fen Bilimleri", "prompt": "Deniz seviyesinden daha yüksek bir yerde saf su yaklaşık hangi sıcaklıkta kaynar?", "options": ["90°C", "100°C", "110°C", "120°C"], "answerIndex": 0, "explanation": "Yükseklik arttıkça açık hava basıncı azalır; kaynama sıcaklığı düşer." }
+  ]
+}

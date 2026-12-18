@@ -1,0 +1,12 @@
+- banner:
+  - button "Open right sidebar"
+- text: Welcome to hdemirbassstudyclub Preview
+- button "Choose workspace": workspace
+- button "Standard mode"
+- textbox "Ask a question, explore a topic, or study with hdemirbassstudyclub":
+  - paragraph: "Use the bash tool to run exactly: echo WEB_E2E_OK. Then reply with the single word DONE and stop."
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Start recording"
+- button "Send message"

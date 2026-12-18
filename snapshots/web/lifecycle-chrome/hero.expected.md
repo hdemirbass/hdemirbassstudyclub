@@ -1,0 +1,28 @@
+- button "New session"
+- button "Collapse sidebar"
+- button "New session": New Session
+- navigation "Global panels":
+  - button "Plugins"
+  - button "Automation tasks"
+  - button "Unpin Automation tasks from sidebar"
+  - button "More"
+- text: Workspaces
+- button "Search sessions"
+- textbox "Search session names"
+- button "View options"
+- button "Add workspace"
+- tree "Sessions":
+  - treeitem "workspace" [expanded]
+  - treeitem "New Session" [selected]
+- button "Account menu": More
+- banner:
+  - button "Open right sidebar"
+- text: Welcome to hdemirbassstudyclub Preview
+- button "Choose workspace": workspace
+- button "Standard mode"
+- textbox "Ask a question, explore a topic, or study with hdemirbassstudyclub":
+  - paragraph
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Send message" [disabled]

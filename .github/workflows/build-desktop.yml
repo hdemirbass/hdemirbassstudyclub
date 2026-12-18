@@ -1,0 +1,92 @@
+name: Build unsigned hdemirbassstudyclub Windows desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/fbfa93c2-deepseek-harnessfork
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+env:
+  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}'
+
+jobs:
+  windows-unsigned-exe:
+    name: Windows unsigned .exe
+    runs-on: windows-2025
+    env:
+      PRIMARY_NODE_VERSION: '^24.22.3'
+      PNPM_VERSION: '11.28.5'
+      PNPM_CONFIG_STORE_DIR: ${{ github.workspace }}/.pnpm-store
+      DSH_DESKTOP_APP_ID: com.hdemirbassstudyclub.desktop
+      DSH_DESKTOP_UNSIGNED: '1'
+      DSH_DESKTOP_TARGET_PLATFORM: win32
+      DSH_DESKTOP_TARGET_ARCH: x64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v5.0.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare unsigned packaging settings
+        working-directory: apps/desktop
+        shell: bash
+        run: |
+          cat > .env.windows <<'EOF'
+          # Packaging requires file-owned release settings even for unsigned artifacts.
+          # These inert .invalid origins are never published to an update feed.
+          DSH_DESKTOP_APP_ID=com.hdemirbassstudyclub.desktop
+          DSH_DESKTOP_AUTO_UPDATE_ENV=test
+          DOWNLOAD_TEST_ORIGIN=https://updates.example.invalid
+          DOWNLOAD_TEST_RELEASE_ID=00000000000000000000000000000000
+          DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN=https://policy.example.invalid
+          DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN=https://policy.example.invalid
+          DSH_DESKTOP_MANDATORY_UPDATE_CONFIG='{"allowedAuthOrigins":["https://login.example.invalid"]}'
+          DSH_DESKTOP_WINDOWS_CER_FILE=
+          DSH_DESKTOP_WINDOWS_SIGNTOOL=
+          DSH_DESKTOP_WINDOWS_KEY_CONTAINER=
+          DSH_DESKTOP_WINDOWS_TOKEN_PIN=
+          DSH_DESKTOP_WINDOWS_SIGNATURE_CACHE_CONCURRENCY=4
+          DSH_DESKTOP_WINDOWS_COMPRESSION_LEVEL=3
+          EOF
+
+      - name: Build unsigned Windows installer
+        working-directory: apps/desktop
+        run: pnpm run package:win:x64:unsigned
+
+      - name: Collect unsigned .exe artifacts
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts'
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'unsigned-desktop-exe'
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          $files = @(Get-ChildItem -Path $source -Filter 'hdemirbassstudyclub-*.exe' -File -Recurse -ErrorAction SilentlyContinue)
+          if ($files.Count -eq 0) { throw 'No unsigned hdemirbassstudyclub .exe was produced.' }
+          foreach ($file in $files) { Copy-Item -LiteralPath $file.FullName -Destination $destination }
+          Get-ChildItem -Path $destination -Filter '*.exe' | ForEach-Object { Write-Host "Artifact: $($_.Name)" }
+
+      - name: Upload unsigned .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdemirbassstudyclub-windows-unsigned
+          path: unsigned-desktop-exe/*.exe
+          if-no-files-found: error
+          retention-days: 30

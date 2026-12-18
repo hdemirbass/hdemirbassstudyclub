@@ -1,0 +1,4 @@
+- textbox "/ Browse commands · @ Mention files or sessions"
+- textbox "Plan outline Goal · Constraints · Success criteria"
+- textbox "Review Changes Risks Tests"
+- textbox "Ask a question, explore a topic, or study with hdemirbassstudyclub"

@@ -1,0 +1,6 @@
+- textbox "Ask a question, explore a topic, or study with hdemirbassstudyclub":
+  - paragraph: Use the bash tool to
+- button "Cancel"
+- img "Recording…"
+- button "Stop and transcribe"
+- button "Send message"

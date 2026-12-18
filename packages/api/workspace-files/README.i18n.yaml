@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/api/workspace-files/README.md
+/:
+  en: 88ffd65a9dc0a8ac
+  zh: 7997fdfe0a5dc992
+/deepseek-ai-dsh-api-workspace-files:
+  en: d2885c72d12d9924
+  zh: e111f03d02383229
+/deepseek-ai-dsh-api-workspace-files/summary:
+  en: b88f77ba417337aa
+  zh: 71c9a4251fa23fcb
+/deepseek-ai-dsh-api-workspace-files/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-api-workspace-files/use-this-package:
+  en: 02995107dfe86695
+  zh: de05ea8a47685d32
+/deepseek-ai-dsh-api-workspace-files/use-this-package/addressing-and-paths:
+  en: 1de497d88cf28b52
+  zh: 3a138be4db293091
+/deepseek-ai-dsh-api-workspace-files/use-this-package/pages:
+  en: 9cd68b8be3390c80
+  zh: 26049ce447f00452
+/deepseek-ai-dsh-api-workspace-files/use-this-package/binary-reads:
+  en: 93ca9e832fbfd632
+  zh: 69412adba259c6f8
+/deepseek-ai-dsh-api-workspace-files/use-this-package/file-read-and-directory-checks:
+  en: 6868746f00cdca69
+  zh: 4c531948c85eb120
+/deepseek-ai-dsh-api-workspace-files/use-this-package/search:
+  en: f5d2244caef36e4b
+  zh: d6df79a18f4caf36
+/deepseek-ai-dsh-api-workspace-files/use-this-package/the-change-feed:
+  en: 233690c0ee3edb44
+  zh: da895058c4ac27a0
+/deepseek-ai-dsh-api-workspace-files/use-this-package/configuration:
+  en: 2433a1458a6c1595
+  zh: 16a1089c7a256a2e
+/deepseek-ai-dsh-api-workspace-files/use-this-package/failures:
+  en: bba7a7d15ffc1fd2
+  zh: ff1a873d7f827455
+/deepseek-ai-dsh-api-workspace-files/use-this-package/client-file-resources:
+  en: 9b4bf7a30016f856
+  zh: 30127a6ada65e715
+/deepseek-ai-dsh-api-workspace-files/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: ce1d25bffb6948cd
+/deepseek-ai-dsh-api-workspace-files/understand-the-implementation/design-concept:
+  en: 8bbb2a4b64904720
+  zh: 996b074ee46ebcac
+/deepseek-ai-dsh-api-workspace-files/understand-the-implementation/source-map:
+  en: 1399737f3b324fb2
+  zh: b93e2d0e24b4f540
+/deepseek-ai-dsh-api-workspace-files/further-exploration:
+  en: 71f00fb919d12181
+  zh: 1e3819cd90dfca31
+/deepseek-ai-dsh-api-workspace-files/model-experience:
+  en: 37b4264c8301323f
+  zh: 74ea89b3383ff7da
+/deepseek-ai-dsh-api-workspace-files/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: 03126f3b1aac5859
+/deepseek-ai-dsh-api-workspace-files/known-limitations-and-deferred-work:
+  en: 8a412edb18836a26
+  zh: 4fa39ce06012b96e
+/deepseek-ai-dsh-api-workspace-files/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

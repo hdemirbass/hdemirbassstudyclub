@@ -1,0 +1,66 @@
+[
+  {
+    "label": "About hdemirbassstudyclub"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "label": "Language",
+    "submenu": [
+      {
+        "label": "English",
+        "type": "radio",
+        "checked": true
+      },
+      {
+        "label": "Türkçe",
+        "type": "radio",
+        "checked": false
+      }
+    ]
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "id": "dsh-settings-open",
+    "label": "Settings…",
+    "enabled": false
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "label": "Manage dsh Command…"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "toggleDevTools",
+    "label": "Developer tools"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "hide",
+    "label": "Hide hdemirbassstudyclub"
+  },
+  {
+    "role": "hideOthers",
+    "label": "Hide Others"
+  },
+  {
+    "role": "unhide",
+    "label": "Show All"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "quit",
+    "label": "Quit hdemirbassstudyclub"
+  }
+]

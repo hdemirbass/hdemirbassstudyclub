@@ -1,0 +1,70 @@
+{
+  "darwin:en-US": {
+    "menu": [
+      {
+        "label": "About hdemirbassstudyclub"
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    "options": {
+      "applicationName": "hdemirbassstudyclub",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "Copyright (c) 2026 DeepSeek — MIT License",
+      "iconPath": "<app icon>"
+    }
+  },
+  "darwin:zh-CN": {
+    "menu": [
+      {
+        "label": "关于 hdemirbassstudyclub"
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    "options": {
+      "applicationName": "hdemirbassstudyclub",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "Copyright (c) 2026 DeepSeek — MIT License",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:zh-CN": {
+    "menu": [
+      {
+        "label": "关于 hdemirbassstudyclub"
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    "options": {
+      "applicationName": "hdemirbassstudyclub",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "Copyright (c) 2026 DeepSeek — MIT License",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:en-US": {
+    "menu": [
+      {
+        "label": "About hdemirbassstudyclub"
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    "options": {
+      "applicationName": "hdemirbassstudyclub",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "Copyright (c) 2026 DeepSeek — MIT License",
+      "iconPath": "<app icon>"
+    }
+  }
+}

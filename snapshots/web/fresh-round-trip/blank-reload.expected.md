@@ -1,0 +1,10 @@
+- banner:
+  - button "Open right sidebar"
+- text: Welcome to hdemirbassstudyclub Preview
+- button "Choose workspace": workspace
+- button "Standard mode"
+- textbox "Ask a question, explore a topic, or study with hdemirbassstudyclub"
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Send message" [disabled]

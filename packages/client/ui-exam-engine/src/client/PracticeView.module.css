@@ -1,0 +1,28 @@
+.shortcutPage { box-sizing: border-box; height: 100%; padding: 32px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
+.shortcutPage h1 { margin: 0; font-size: 22px; }
+.shortcutPage p { max-width: 640px; color: var(--dsw-alias-label-secondary); line-height: 1.6; }
+.root { display: grid; gap: 16px; min-height: 100%; padding: 20px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
+.header, .row, .metrics, .actions, .questionHeader, .choiceRow { display: flex; align-items: center; gap: 10px; }
+.header, .questionHeader { justify-content: space-between; }
+.title { margin: 0; font-size: 18px; font-weight: 650; }
+.subtitle, .muted, .error, .status { margin: 4px 0 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }
+.error { color: var(--dsw-alias-label-primary); }
+.tabs { justify-self: start; max-width: min(100%, 560px); }
+.metrics { flex-wrap: wrap; }
+.metric { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); }
+.metric strong { font-size: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-1); }
+.cardTitle { font-weight: 650; }
+.form { display: grid; gap: 10px; max-width: 620px; }
+.options { display: grid; gap: 8px; }
+.option { justify-content: flex-start; width: 100%; text-align: left; white-space: normal; }
+.option[data-correct='true'] { border-color: var(--dsw-alias-border-selected); }
+.option[data-wrong='true'] { border-color: var(--dsw-alias-border-l2); }
+.answer { padding: 10px 12px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); }
+.progress { width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: 999px; background: var(--dsw-alias-bg-layer-1); accent-color: var(--dsw-alias-border-selected); }
+.progress::-webkit-progress-bar { background: var(--dsw-alias-bg-layer-1); }
+.progress::-webkit-progress-value { background: var(--dsw-alias-border-selected); }
+.due { color: var(--dsw-alias-border-selected); }
+.hiddenFile { display: none; }
+@media (max-width: 700px) { .root { padding: 12px; } .header { align-items: flex-start; flex-direction: column; } }

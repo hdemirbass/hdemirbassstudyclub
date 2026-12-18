@@ -1,0 +1,66 @@
+[
+  {
+    "label": "关于 hdemirbassstudyclub"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "label": "语言",
+    "submenu": [
+      {
+        "label": "English",
+        "type": "radio",
+        "checked": true
+      },
+      {
+        "label": "Türkçe",
+        "type": "radio",
+        "checked": false
+      }
+    ]
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "id": "dsh-settings-open",
+    "label": "设置…",
+    "enabled": false
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "label": "管理 dsh 命令…"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "toggleDevTools",
+    "label": "开发者工具"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "hide",
+    "label": "隐藏 hdemirbassstudyclub"
+  },
+  {
+    "role": "hideOthers",
+    "label": "隐藏其他"
+  },
+  {
+    "role": "unhide",
+    "label": "显示全部"
+  },
+  {
+    "type": "separator"
+  },
+  {
+    "role": "quit",
+    "label": "退出 hdemirbassstudyclub"
+  }
+]

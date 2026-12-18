@@ -1,0 +1,13 @@
+{
+  "id": "sample-ielts-mini",
+  "title": "IELTS English Mini Practice",
+  "language": "en",
+  "mode": "exam",
+  "durationSeconds": 360,
+  "questionTimeSeconds": 75,
+  "questions": [
+    { "id": "ielts-reading-1", "section": "Reading", "prompt": "Choose the best meaning of “mitigate” in: “The new policy aims to mitigate the impact of traffic.”", "options": ["Measure", "Reduce", "Predict", "Explain"], "answerIndex": 1, "explanation": "To mitigate means to make something less severe or harmful." },
+    { "id": "ielts-grammar-1", "section": "Grammar", "prompt": "Choose the grammatically correct sentence.", "options": ["She has lived here since five years.", "She lives here for five years.", "She has lived here for five years.", "She is living here since five years."], "answerIndex": 2, "explanation": "Use the present perfect with “for” to describe a duration continuing to the present." },
+    { "id": "ielts-vocabulary-1", "section": "Vocabulary", "prompt": "Which word is closest in meaning to “substantial”?", "options": ["Minor", "Considerable", "Temporary", "Unclear"], "answerIndex": 1, "explanation": "Substantial means large or important in amount or degree." }
+  ]
+}
