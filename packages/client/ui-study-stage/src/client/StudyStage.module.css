@@ -62,3 +62,12 @@
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 900px) { .root { grid-template-columns: minmax(0, 1fr); } .studioGrid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 620px) { .selector { max-width: 96vw; gap: 5px; } .selectorDetails { max-width: 90px; } .selectorSelect select { max-width: 92px; } .selector > :global(button) { padding-inline: 6px; } }
+
+/* Character artwork is never a draggable file source in the chat drop zone. */
+.selectorAvatar, .miniAvatar, .moodPreview, .heroAvatar, .sprite { user-select: none; -webkit-user-drag: none; }
+.reactionCard { flex-basis: 100%; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.reactionCard summary { cursor: pointer; user-select: none; }
+.reactionBody { display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--dsw-alias-label-primary); }
+.reactionBody span { display: grid; gap: 2px; }
+.reactionBody small { color: var(--dsw-alias-label-secondary); }
+.reactionAvatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; user-select: none; -webkit-user-drag: none; }

@@ -17,7 +17,7 @@ function CharacterRow({ character, onEdit, onDelete, t }: {
 }): ReactNode {
   const avatar = useCharacterImage(avatarFor(character))
   return <article className={css.characterRow}>
-    <img src={avatar} alt="" className={css.miniAvatar} />
+    <img draggable={false} src={avatar} alt="" className={css.miniAvatar} />
     <div className={css.characterRowText}><strong>{character.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(character.name) ? t('character.defaultName') : character.name}</strong><small>{character.bio}</small></div>
     <Button size="sm" variant="outline" onClick={onEdit}>{t('character.edit')}</Button>
     {onDelete && <Button size="sm" variant="outline" onClick={onDelete}>{t('character.delete')}</Button>}
@@ -38,7 +38,7 @@ function MoodPhotoField({ mood, value, t, onClear, onUpload }: {
       <input id={`character-mood-${mood}`} type="file" accept="image/*" data-mood={mood}
         onChange={event => onUpload(event)} />
     </label>
-    <img className={css.moodPreview} src={preview} alt={t(`mood.${mood}`)} hidden={preview === undefined} />
+    <img draggable={false} className={css.moodPreview} src={preview} alt={t(`mood.${mood}`)} hidden={preview === undefined} />
     {value !== undefined && <Button size="sm" variant="outline" onClick={onClear}>{t('character.clearPhoto')}</Button>}
   </div>
 }

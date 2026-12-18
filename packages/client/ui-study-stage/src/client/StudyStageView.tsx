@@ -112,6 +112,11 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
   const stagePersonas = mode === 'dual' ? dualPersonas : [singlePersona]
   const latestReply = parsedReplies.at(-1)
   const mood: TutorMood = latestReply?.mood ?? 'neutral'
+  useEffect(() => {
+    if (latestReply?.mood !== undefined) {
+      window.dispatchEvent(new CustomEvent('dsh-study-stage:chat-mood', { detail: { mood: latestReply.mood } }))
+    }
+  }, [latestReply?.id, latestReply?.mood])
   const stageMood = (persona: CharacterPersona, index: number): TutorMood => {
     if (voiceState?.personaId === persona.id) return voiceState.mood
     return mode === 'dual' && index === 1 ? 'thinking' : mood

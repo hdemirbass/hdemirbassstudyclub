@@ -6,5 +6,5 @@ import type { AssistantBlock } from '../contract/snapshot.ts'
  * @returns concatenated text blocks.
  */
 export function assistantText(blocks: readonly AssistantBlock[]): string {
-  return blocks.flatMap(block => block.kind === 'text' ? [block.text] : []).join('')
+  return blocks.flatMap(block => block.kind === 'text' ? [block.text] : []).join('').replace(/\\[mood:(?:neutral|happy|sad|surprised|thinking|angry|confused|embarrassed|amused|concerned|determined|disappointed|wry|reserved|smiling|gentle|joyful|pleased|teasing|stern|annoyed|pouting|exasperated|puzzled|serious|shy|flustered|alarmed|shocked)\\]/gi, '').trim()
 }
