@@ -58,7 +58,7 @@ describe('wait_agent', () => {
     const assembled = await ctx.systemPrompt.assemble({ agent, scope: agent })
     expect(assembled.sections.some(section => section.name === 'subagent:policy')).toBe(false)
     expect(assembled.contexts.some(context => context.name === 'team:identity')).toBe(false)
-    expect(renderContextSnapshot(assembled)).toContain('You are the root agent. Your name is "lead".')
+    expect(renderContextSnapshot(assembled)).toContain('You are the root agent. Your internal agent routing name is "lead"; this is not necessarily your public identity.')
     expect(renderContextSnapshot(assembled)).not.toContain('You are a subagent delegated by agent')
     expect(ctx.tools.get('wait_agent', agent)?.environment).toBe('independent')
     expect(JSON.stringify(ctx.tools.getAll(agent).map(tool => projectToolSchema(tool, true)))).not.toMatch(/\b(?:Team|teammate|Lead)\b/)

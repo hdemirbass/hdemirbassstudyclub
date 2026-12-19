@@ -98,6 +98,13 @@ describe('Desktop study runtime integration', () => {
           enabled: true, fiberPhase: 'active',
         })
       }
+      const tutorResponse = await fetch(new URL('/api/study-stage/active-tutor', ready.url), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: ready.authenticationCookie },
+        body: JSON.stringify({ mode: 'single', primary: { name: 'Shaula', bio: 'Tutor', personality: 'Warm' } }),
+      })
+      expect(tutorResponse.status).toBe(200)
+      expect(await tutorResponse.json()).toEqual({ ok: true })
       const graphInjection = ready.injections?.find((row): row is {
         kind: 'global'; name: '__DSH_BOOT__'; value: unknown
       } => typeof row === 'object' && row !== null && 'kind' in row && row.kind === 'global'

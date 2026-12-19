@@ -29,7 +29,10 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
     let disposed = false
     let retryTimer: number | undefined
     let request: AbortController | undefined
-    const sync = (): void => {
+    let attempts = 0
+    const sync = (retry = false): void => {
+      if (!retry) attempts = 0
+      attempts++
       if (retryTimer !== undefined) window.clearTimeout(retryTimer)
       retryTimer = undefined
       const current = readCharacterLibrary()
@@ -47,22 +50,25 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
       request?.abort()
       const controller = new AbortController()
       request = controller
-      void fetch('/study-stage/active-tutor', {
+      void fetch('/api/study-stage/active-tutor', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(metadata), signal: controller.signal,
       }).then(response => {
-        if (!response.ok) throw new Error(`Tutor sync failed with HTTP ${response.status}`)
+        if (response.ok) return
+        if (response.status === 408 || response.status === 429 || response.status >= 500) throw new Error(`Tutor sync failed with HTTP ${response.status}`)
+        console.warn(`Tutor sync stopped: HTTP ${response.status}`)
       }).catch(() => {
-        if (!disposed && request === controller) retryTimer = window.setTimeout(sync, 2_000)
+        if (!disposed && request === controller && attempts < 4) retryTimer = window.setTimeout(() => sync(true), 2_000)
       })
     }
-    const unsubscribe = subscribeCharacterLibrary(sync)
-    window.addEventListener('online', sync)
+    const restart = (): void => sync()
+    const unsubscribe = subscribeCharacterLibrary(restart)
+    window.addEventListener('online', restart)
     sync()
     return () => {
       disposed = true
       request?.abort()
       if (retryTimer !== undefined) window.clearTimeout(retryTimer)
-      window.removeEventListener('online', sync)
+      window.removeEventListener('online', restart)
       unsubscribe()
     }
   }, [])

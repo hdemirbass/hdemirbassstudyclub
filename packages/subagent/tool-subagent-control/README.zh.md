@@ -127,7 +127,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-必需的 `subagent:identity` 运行时上下文按名称标识每个 agent。其中的身份行独立于 Team 模式和工具过滤。活动根可用时，身份上下文会分别根据标准工具的获准情况提供通信与发现指引。Team 模式关闭时，获准 `send_message` 的 subagent 还会被要求在完成时把自包含结果发送给委派它的 agent，并在某项发现改变任一 agent 的下一步行动时立即通知该 agent。根看到 `You are the root agent. Your name is "lead".`，后接相同的通信与发现指引。活动根缺失时，上下文使用该 agent 的 Session id 明确报告，但不阻止独立工作。自动结果交付仍由 subagent 服务负责。根的子级名为 `reviewer`、两个工具均获准时，它看到：
+必需的 `subagent:identity` 运行时上下文按名称标识每个 agent。其中的身份行独立于 Team 模式和工具过滤。活动根可用时，身份上下文会分别根据标准工具的获准情况提供通信与发现指引。Team 模式关闭时，获准 `send_message` 的 subagent 还会被要求在完成时把自包含结果发送给委派它的 agent，并在某项发现改变任一 agent 的下一步行动时立即通知该 agent。根看到 `You are the root agent. Your internal agent routing name is "lead"; this is not necessarily your public identity.`，后接相同的通信与发现指引。活动根缺失时，上下文使用该 agent 的 Session id 明确报告，但不阻止独立工作。自动结果交付仍由 subagent 服务负责。根的子级名为 `reviewer`、两个工具均获准时，它看到：
 
 ##### Subagent 身份
 
