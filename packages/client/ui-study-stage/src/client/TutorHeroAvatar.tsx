@@ -9,5 +9,5 @@ export function TutorHeroAvatar({ size }: HeroBrandMarkOwnerProps): ReactNode {
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
   const active = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]!
   const avatar = useCharacterImage(avatarFor(active))
-  return <img className={css.heroAvatar} width={size} height={size} src={avatar} alt={active.name} />
+  return <img draggable={false} className={css.heroAvatar} width={size} height={size} src={avatar} alt={active.name} />
 }
