@@ -90,7 +90,7 @@ jobs:
           Get-ChildItem -Path $destination -Filter '*.exe' | ForEach-Object { Write-Host "Artifact: $($_.Name)" }
 
       - name: Upload unsigned .exe
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hdemirbassstudyclub-windows-unsigned
           path: unsigned-desktop-exe/*.exe

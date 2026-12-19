@@ -241,7 +241,7 @@ jobs:
         shell: pwsh
         run: pnpm run check:ci:coverage-shard
       - name: Upload coverage shard blobs
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-blobs-${{ matrix.shard }}
           path: coverage/shard/
