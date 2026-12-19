@@ -16,7 +16,6 @@ import { en, NS, tr, zh } from './locales.ts'
 import { StudyStageView, type StudyStageViewInjected } from './StudyStageView.tsx'
 import { CharacterSelector } from './CharacterSelector.tsx'
 import { TutorHeroAvatar } from './TutorHeroAvatar.tsx'
-import { TutorProfilePrompt } from './TutorProfilePrompt.tsx'
 import { withCharacterErrorBoundary } from './CharacterErrorBoundary.tsx'
 import {
   CharacterStudioPage, CharacterStudioPanelIcon, ConversationViewShortcut, StudyStagePanelIcon,
@@ -25,7 +24,6 @@ import {
 const SafeStudyStageView = withCharacterErrorBoundary(StudyStageView)
 const SafeCharacterSelector = withCharacterErrorBoundary(CharacterSelector)
 const SafeTutorHeroAvatar = withCharacterErrorBoundary(TutorHeroAvatar)
-const SafeTutorProfilePrompt = withCharacterErrorBoundary(TutorProfilePrompt)
 const SafeCharacterStudioPage = withCharacterErrorBoundary(CharacterStudioPage)
 
 export const inject = ['slots', 'sessions', 'locale', 'remote', 'remote.workspaceFiles', 'layout']
@@ -54,10 +52,6 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
     name: 'conversation.hero.brand.mark',
   }, SafeTutorHeroAvatar))
-  ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
-    name: 'conversation.input.left', id: 'study-tutor-profile', locale: NS,
-  }, SafeTutorProfilePrompt))
-
   const openConversationView = (view: string): void => {
     ctx.layout.selectPanel('conversation' as MainPanelId)
     window.setTimeout(() => {

@@ -149,6 +149,10 @@
   pointer-events: none;
 }
 
+:global(html:not([data-show-technical-details='true'])) .section[data-session-panel-section='environment'] {
+  display: none !important;
+}
+
 .section {
   position: relative;
   padding: 4px 0 6px;

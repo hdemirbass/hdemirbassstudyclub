@@ -15,7 +15,7 @@ import { parseAssistantReplies, type EventStore, type LocaleStore } from './repl
 import { StudyTools, type StudyWorkspaceRemote } from './StudyTools.tsx'
 import css from './StudyStage.module.css'
 import { CharacterStudio } from './CharacterStudio.tsx'
-import { avatarFor, readCharacterLibrary, subscribeCharacterLibrary, useCharacterImage } from './character-store.ts'
+import { avatarFor, readCharacterLibrary, saveCharacterLibrary, subscribeCharacterLibrary, useCharacterImage } from './character-store.ts'
 
 /** Business face injected by the client plugin for one Session. */
 export interface StudyStageViewInjected {
@@ -69,10 +69,11 @@ function CharacterCard({ persona, mood, speaking, language, t, onSpriteError }: 
 export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inputActions, t }: ConvViewProps
   & InjectFace<StudyStageViewInjected>
   & PropsLocale<'studyStage'>): ReactNode {
-  const [mode, setMode] = useState<StudyMode>('single')
   const [focus, setFocus] = useState('')
   const [studioOpen, setStudioOpen] = useState(false)
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
+  const [mode, setMode] = useState<StudyMode>(library.mode === 'dual' ? 'dual' : 'single')
+  useEffect(() => { setMode(library.mode === 'dual' ? 'dual' : 'single') }, [library.mode])
   const [voiceState, setVoiceState] = useState<VoiceStageState | undefined>()
   useEffect(() => {
     const onVoiceState = (event: Event): void => {
@@ -120,6 +121,11 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
   const stagePersonas = mode === 'dual' ? dualPersonas : [singlePersona]
   const latestReply = parsedReplies.at(-1)
   const mood: TutorMood = latestReply?.mood ?? 'neutral'
+  useEffect(() => {
+    if (latestReply?.mood !== undefined) {
+      window.dispatchEvent(new CustomEvent('dsh-study-stage:chat-mood', { detail: { mood: latestReply.mood } }))
+    }
+  }, [latestReply?.id, latestReply?.mood])
   const stageMood = (persona: CharacterPersona, index: number): TutorMood => {
     if (voiceState?.personaId === persona.id) return voiceState.mood
     return mode === 'dual' && index === 1 ? 'thinking' : mood
@@ -132,10 +138,8 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
 
   const onModeChange = useCallback((value: StudyMode): void => {
     setMode(value)
-    const profiles = value === 'dual' ? library.dualIds.map(id => library.characters.find(character => character.id === id) ?? selectedCharacter) : [selectedCharacter]
-    const guidance = profiles.map(character => `Tutor profile for ${character.name}: ${character.role}. ${character.personality}`.trim()).join('\n')
-    inputActions.setDraft(`${t(value === 'dual' ? 'dual.prompt' : 'single.prompt')}\n${guidance}\nKeep the tutoring Socratic: give a concise hint or question before a complete solution.`)
-  }, [inputActions, library, selectedCharacter, t])
+    saveCharacterLibrary({ ...library, mode: value })
+  }, [library])
 
   const onSpriteError = useCallback((event: SyntheticEvent<HTMLImageElement>, fallbackUrl: string): void => {
     const image = event.currentTarget

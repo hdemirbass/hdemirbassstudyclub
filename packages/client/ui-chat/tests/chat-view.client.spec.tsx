@@ -463,7 +463,7 @@ function makeHarness(
   const transcriptView = createSnapshotStore<TranscriptViewMode>('compact')
   const collapseTiming = createSnapshotStore<CollapseTiming>('completion')
   const foldedReplies = createSnapshotStore<FoldedReplies>('all')
-  const performanceUsage = createSnapshotStore<'compact' | 'detailed'>('detailed')
+  const performanceUsage = createSnapshotStore<'off' | 'compact' | 'detailed'>('detailed')
   const originRenderer = createSnapshotStore<UserChainState>({ renderer: undefined })
   const t = makeTranslate(zh, commonZh)
   const toolOwners: ToolOwner[] = []
@@ -629,7 +629,7 @@ function makeHarness(
     setOutline: (value: unknown) => { outlineValue = value },
     chatScroll, forkAt, openCompaction, toolOwners, fenceCalls, asideRenders, userActionOwners,
     setCompactionPreview: (available: boolean) => { compactionPreview.set(available) },
-    setPerformanceUsage: (mode: 'compact' | 'detailed') => { performanceUsage.set(mode) },
+    setPerformanceUsage: (mode: 'off' | 'compact' | 'detailed') => { performanceUsage.set(mode) },
     setGrouped: (value: ConversationGroupedView<ProcessGroupData> | undefined) => {
       grouped = value
       conversation.set({ ...conversation.getSnapshot() })

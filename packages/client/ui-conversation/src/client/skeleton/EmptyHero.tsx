@@ -98,16 +98,11 @@ export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps)
     <div className={css.root}>
       <div className={css.stack}>
         <div className={css.headline}>
-          {/* figma 34:10412: fish 34×25 leading the headline, gap 10. */}
           <span className={css.fishHitbox}>
-            {renderSlot('conversation.hero.brand.mark', { size: 34 }, {
-              fallback: <HeroFish />,
-            })}
+            {renderSlot('conversation.hero.brand.mark', { size: 88 }, { fallback: <HeroFish /> })}
           </span>
           <span className={css.titleGroup}>
-            {/* Own element: keeps the headline text addressable apart from the badge. */}
             <span>{headline ?? t('hero.headline')}</span>
-            {headline === undefined && <span className={css.previewBadge}>{t('hero.preview')}</span>}
           </span>
         </div>
         <div className={css.body}>

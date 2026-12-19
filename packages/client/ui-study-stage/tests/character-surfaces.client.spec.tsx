@@ -101,6 +101,7 @@ describe('Study Stage slot recovery', () => {
       characters: [{ id: 'mood-test-guide', name: 'Mood Test Guide', bio: '', role: '', personality: '', moods: {} }],
       selectedId: 'mood-test-guide',
       dualIds: ['mood-test-guide', 'mood-test-guide'],
+      mode: 'single',
     })
     const errors: string[] = []
     vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => { errors.push(args.map(String).join(' ')) })

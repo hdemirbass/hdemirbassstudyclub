@@ -17,6 +17,7 @@ export interface CharacterLibrary {
   readonly characters: readonly TutorCharacter[]
   readonly selectedId: string
   readonly dualIds: readonly [string, string]
+  readonly mode: 'single' | 'dual' | 'none'
 }
 
 const STORAGE_KEY = 'characters/library.v1'
@@ -33,7 +34,7 @@ export const DEFAULT_CHARACTER: TutorCharacter = {
 }
 const DEFAULT_LIBRARY: CharacterLibrary = {
   characters: [DEFAULT_CHARACTER], selectedId: DEFAULT_CHARACTER.id,
-  dualIds: [DEFAULT_CHARACTER.id, DEFAULT_CHARACTER.id],
+  dualIds: [DEFAULT_CHARACTER.id, DEFAULT_CHARACTER.id], mode: 'single',
 }
 const CHANGE_EVENT = 'dsh-characters:changed'
 let cachedLibrary: CharacterLibrary | undefined
@@ -82,7 +83,8 @@ function normalizeLibrary(value: unknown): CharacterLibrary {
   const ids = Array.isArray(value.dualIds)
     ? value.dualIds.filter((id): id is string => typeof id === 'string' && characters.some(character => character.id === id))
     : []
-  return { characters, selectedId, dualIds: [ids[0] ?? selectedId, ids[1] ?? selectedId] }
+  const mode = value.mode === 'dual' || value.mode === 'none' ? value.mode : 'single'
+  return { characters, selectedId, dualIds: [ids[0] ?? selectedId, ids[1] ?? selectedId], mode }
 }
 
 /** A stable external-store snapshot: identity changes only after an explicit storage notification. */

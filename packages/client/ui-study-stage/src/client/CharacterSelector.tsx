@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -25,33 +25,98 @@ function TutorOption({ character, active, label, bio, onSelect, activeLabel }: {
 /** Compact tutor chooser shown in the conversation header. */
 export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
+  useEffect(() => {
+    let disposed = false
+    let retryTimer: number | undefined
+    let request: AbortController | undefined
+    const sync = (): void => {
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
+      retryTimer = undefined
+      const current = readCharacterLibrary()
+      const byId = new Map(current.characters.map(character => [character.id, character]))
+      const selected = byId.get(current.selectedId) ?? current.characters[0]
+      const primary = current.mode === 'dual' ? byId.get(current.dualIds[0]) ?? selected : selected
+      const secondary = byId.get(current.dualIds[1])
+      const metadata = current.mode === 'none' || primary === undefined
+        ? { mode: 'none' as const }
+        : current.mode === 'dual'
+          ? { mode: 'dual' as const, primary: { name: primary.name, bio: primary.bio, personality: primary.personality }, secondary: {
+            name: (secondary ?? primary).name, bio: (secondary ?? primary).bio, personality: (secondary ?? primary).personality,
+          } }
+          : { mode: 'single' as const, primary: { name: primary.name, bio: primary.bio, personality: primary.personality } }
+      request?.abort()
+      const controller = new AbortController()
+      request = controller
+      void fetch('/study-stage/active-tutor', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(metadata), signal: controller.signal,
+      }).then(response => {
+        if (!response.ok) throw new Error(`Tutor sync failed with HTTP ${response.status}`)
+      }).catch(() => {
+        if (!disposed && request === controller) retryTimer = window.setTimeout(sync, 2_000)
+      })
+    }
+    const unsubscribe = subscribeCharacterLibrary(sync)
+    window.addEventListener('online', sync)
+    sync()
+    return () => {
+      disposed = true
+      request?.abort()
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
+      window.removeEventListener('online', sync)
+      unsubscribe()
+    }
+  }, [])
   const [studioOpen, setStudioOpen] = useState(false)
   const [open, setOpen] = useState(false)
+  const [mood, setMood] = useState<import('../characters.ts').TutorMood>('neutral')
+  useEffect(() => {
+    const onMood = (event: Event): void => {
+      const candidate = (event as CustomEvent<{ mood?: unknown }>).detail?.mood
+      if (typeof candidate === 'string' && ['neutral', 'happy', 'sad', 'surprised', 'thinking', 'angry', 'confused', 'embarrassed', 'amused', 'concerned', 'determined', 'disappointed', 'wry', 'reserved', 'smiling', 'gentle', 'joyful', 'pleased', 'teasing', 'stern', 'annoyed', 'pouting', 'exasperated', 'puzzled', 'serious', 'shy', 'flustered', 'alarmed', 'shocked'].includes(candidate)) setMood(candidate as import('../characters.ts').TutorMood)
+    }
+    window.addEventListener('dsh-study-stage:chat-mood', onMood)
+    return () => window.removeEventListener('dsh-study-stage:chat-mood', onMood)
+  }, [])
   const active = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]!
   const avatar = useCharacterImage(avatarFor(active))
+  const reactionAvatar = useCharacterImage(avatarFor(active, mood))
   const displayName = (name: string, id: string): string => id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(name) ? t('character.defaultName') : name
+  const selectTutor = (id: string): void => {
+    saveCharacterLibrary({ ...library, selectedId: id, mode: 'single' })
+    document.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: 'single' }))
+    setOpen(false)
+  }
   return <>
     <div className={css.selectorRoot}>
       <button type="button" className={css.selectorTrigger} aria-label={t('character.selector')} aria-haspopup="listbox"
         aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <img src={avatar} alt="" draggable={false} className={css.selectorAvatar} />
-        <span className={css.selectorDetails}><strong>{displayName(active.name, active.id)}</strong></span>
+        <span className={css.selectorDetails}><strong>{library.mode === 'none' ? t('character.none') : displayName(active.name, active.id)}</strong></span>
         <span aria-hidden="true" className={css.selectorChevron}>▾</span>
       </button>
       {open && <div className={css.tutorPopover}>
         <div className={css.tutorList} role="listbox" aria-label={t('character.selector')}>
-          {library.characters.map(character => <TutorOption key={character.id} character={character} active={active.id === character.id}
+          {library.characters.map(character => <TutorOption key={character.id} character={character} active={library.mode !== 'none' && library.mode !== 'dual' && active.id === character.id}
             label={displayName(character.name, character.id)} bio={character.bio || character.role} activeLabel={t('character.active')}
-            onSelect={() => { saveCharacterLibrary({ ...library, selectedId: character.id }); setOpen(false) }} />)}
-          <button type="button" className={css.tutorOption} onClick={() => {
-            const normal = library.characters.find(character => character.id === 'study-guide')
-            if (normal) saveCharacterLibrary({ ...library, selectedId: normal.id })
-            setOpen(false)
-          }}><span className={css.normalIcon} aria-hidden="true">○</span><span className={css.tutorOptionText}><strong>{t('character.normalMode')}</strong><small>{t('character.normalModeHint')}</small></span></button>
+            onSelect={() => selectTutor(character.id)} />)}
+          <button type="button" className={css.tutorOption} aria-selected={library.mode === 'none'} onClick={() => {
+            saveCharacterLibrary({ ...library, mode: 'none' }); setOpen(false)
+          }}><span className={css.normalIcon} aria-hidden="true">○</span><span className={css.tutorOptionText}><strong>{t('character.none')}</strong><small>{t('character.normalModeHint')}</small></span></button>
         </div>
-        <label className={css.dualToggle}><span>{t('mode.dual')}</span><input type="checkbox" onChange={event => window.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: event.currentTarget.checked ? 'dual' : 'single' }))} /></label>
+        <label className={css.dualToggle}><span>{t('mode.dual')}</span><input type="checkbox" checked={library.mode === 'dual'} onChange={event => {
+          const mode = event.currentTarget.checked ? 'dual' : 'single'
+          saveCharacterLibrary({ ...library, mode })
+          document.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: mode }))
+        }} /></label>
         <Button size="sm" variant="outline" onClick={() => { setStudioOpen(true); setOpen(false) }}>{t('character.manage')}</Button>
       </div>}
+      <details className={css.reactionCard}>
+        <summary>{t('reply.latest')}</summary>
+        <div className={css.reactionBody}>
+          <img draggable={false} className={css.reactionAvatar} src={reactionAvatar} alt="" />
+          <span><strong>{active.name}</strong><small>{t(`mood.${mood}`)}</small></span>
+        </div>
+      </details>
     </div>
     <CharacterStudio open={studioOpen} onClose={() => setStudioOpen(false)} library={library} t={t} />
   </>
