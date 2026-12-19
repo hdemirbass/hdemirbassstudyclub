@@ -345,7 +345,8 @@ describe('sidebar launcher pins', () => {
     expect(within(navigation).getAllByRole('button').map(row => row.textContent)).toEqual(['Beta panel', 'Alpha panel'])
     await mountPanel(runtime, { id: PLUGINS, heading: 'Plugins content', label: 'Plugins', order: 0 })
     await waitFor(() => {
-      expect(within(navigation).getAllByRole('button').map(row => row.textContent)).toEqual(['Plugins', 'Beta panel', 'Alpha panel'])
+      expect(within(navigation).getAllByRole('button').map(row => row.textContent)).toEqual(['Beta panel', 'Alpha panel'])
+      expect(view.getByRole('button', { name: 'Plugins' })).toBeTruthy()
     })
     expect(runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ALPHA, BETA, PLUGINS])
   })
@@ -364,8 +365,8 @@ describe('sidebar launcher pins', () => {
     expect(view.queryByRole('navigation')).toBeNull()
     await mountPanels(runtime, locale)
     const navigation = await view.findByRole('navigation', { name: 'Global panels' })
-    expect(within(navigation).getAllByRole('button').map(row => row.getAttribute('aria-label'))).toEqual(['Advanced'])
-    fireEvent.click(within(navigation).getByRole('button', { name: 'Advanced' }))
+    expect(view.getAllByRole('button').filter(row => row.getAttribute('aria-label') === 'More').length).toBe(1)
+    fireEvent.click(view.getByRole('button', { name: 'More' }))
     const menu = within(view.getByRole('menu'))
     expect(menu.getAllByRole('menuitem').map(row => row.textContent))
       .toEqual(['Open Beta panel', 'Pin Beta panel', 'Open Alpha panel', 'Pin Alpha panel', 'Dismiss'])
@@ -375,22 +376,22 @@ describe('sidebar launcher pins', () => {
     fireEvent.click(menu.getByRole('menuitem', { name: 'Unpin Alpha panel' }))
     expect(within(navigation).queryByRole('button', { name: 'Alpha panel' })).toBeNull()
     await probe.dispose()
-    await waitFor(() => { expect(within(navigation).queryByRole('button', { name: 'Advanced' })).toBeNull() })
+    await waitFor(() => { expect(view.queryByRole('button', { name: 'More' })).toBeNull() })
     expect(within(navigation).getAllByRole('button').map(row => row.getAttribute('aria-label'))).toEqual(['Beta panel', 'Alpha panel'])
     await mountProbeActions(runtime)
     await waitFor(() => { expect(within(navigation).queryByRole('button', { name: 'Alpha panel' })).toBeNull() })
-    expect(within(navigation).getByRole('button', { name: 'Advanced' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'More' })).toBeTruthy()
   })
 
-  it.each([false, true])('keeps feature panels in Advanced until pinned, collapsed=%s', async (collapsed) => {
+  it.each([false, true])('keeps feature panels in More until pinned, collapsed=%s', async (collapsed) => {
     const { runtime, locale, layout, view } = await bench(collapsed)
     await mountPanels(runtime, locale)
     await mountPanel(runtime, { id: PLUGINS, heading: 'Plugins content', label: 'Plugins', order: 0 })
     await mountProbeActions(runtime)
     const navigation = await view.findByRole('navigation', { name: 'Global panels' })
-    const advanced = await within(navigation).findByRole('button', { name: 'Advanced' })
-    expect(advanced.textContent).toBe(collapsed ? '' : 'Advanced')
-    fireEvent.click(within(navigation).getByRole('button', { name: 'Advanced' }))
+    const advanced = await view.findByRole('button', { name: 'More' })
+    expect(advanced.textContent).toBe(collapsed ? '' : 'More')
+    fireEvent.click(view.getByRole('button', { name: 'More' }))
     let menu = within(view.getByRole('menu'))
     expect(menu.getAllByRole('menuitem').map(row => row.textContent))
       .toEqual(['Open Beta panel', 'Pin Beta panel', 'Open Alpha panel', 'Pin Alpha panel', 'Dismiss'])
@@ -420,7 +421,7 @@ describe('sidebar launcher pins', () => {
         ))
       },
     })
-    fireEvent.click(await view.findByRole('button', { name: 'Advanced' }))
+    fireEvent.click(await view.findByRole('button', { name: 'More' }))
     await alpha.dispose()
     fireEvent.click(view.getByRole('menuitem', { name: 'Open removed panel' }))
     expect(layout.selectPanel).not.toHaveBeenCalled()
@@ -442,9 +443,9 @@ describe('sidebar entry click analytics', () => {
   }
 
   it('reports the Plugins and Automation rows and leaves other panel rows unreported', async () => {
-    const { layout, track, navigation } = await analyticsBench()
+    const { layout, track, navigation, view } = await analyticsBench()
     for (const name of ['Plugins', 'Automation', 'Alpha panel', 'Beta panel']) {
-      fireEvent.click(within(navigation).getByRole('button', { name }))
+      fireEvent.click(name === 'Plugins' ? view.getByRole('button', { name }) : within(navigation).getByRole('button', { name }))
     }
     expect(track.mock.calls).toEqual([
       ['sidebar_menu_click', { menu_name: 'plugin', position: 'sidebar' }],
@@ -455,9 +456,9 @@ describe('sidebar entry click analytics', () => {
   })
 
   it('reports every More button click, whether it opens or closes the menu', async () => {
-    const { runtime, track, navigation } = await analyticsBench()
+    const { runtime, track, view } = await analyticsBench()
     await mountProbeActions(runtime)
-    const more = await within(navigation).findByRole('button', { name: 'Advanced' })
+    const more = await view.findByRole('button', { name: 'More' })
     fireEvent.click(more)
     expect(more.getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(more)
@@ -467,10 +468,10 @@ describe('sidebar entry click analytics', () => {
   })
 
   it('reports official panels opened from the More menu at the sidebar_more position', async () => {
-    const { runtime, layout, track, navigation, view } = await analyticsBench()
+    const { runtime, layout, track, view } = await analyticsBench()
     await mountProbeActions(runtime)
     await mountProbeActions(runtime, 'official', OfficialOpen)
-    fireEvent.click(await within(navigation).findByRole('button', { name: 'Advanced' }))
+    fireEvent.click(await view.findByRole('button', { name: 'More' }))
     const menu = within(view.getByRole('menu'))
     fireEvent.click(menu.getByRole('menuitem', { name: 'Open Automation' }))
     fireEvent.click(menu.getByRole('menuitem', { name: 'Open Alpha panel' }))
@@ -486,7 +487,7 @@ describe('sidebar entry click analytics', () => {
   it('reports an official menu request whose panel unregistered without selecting it', async () => {
     const { runtime, layout, track, schedules, navigation, view } = await analyticsBench()
     await mountProbeActions(runtime, 'official', OfficialOpen)
-    fireEvent.click(await within(navigation).findByRole('button', { name: 'Advanced' }))
+    fireEvent.click(await view.findByRole('button', { name: 'More' }))
     await schedules.dispose()
     await waitFor(() => { expect(within(navigation).queryByRole('button', { name: 'Automation' })).toBeNull() })
     fireEvent.click(view.getByRole('menuitem', { name: 'Open Automation by id' }))

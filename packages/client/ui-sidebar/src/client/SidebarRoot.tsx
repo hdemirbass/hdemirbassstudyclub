@@ -37,6 +37,7 @@ import css from './SidebarRoot.module.css'
 
 /** Wide-content unmount delay; matches the 150ms wide-content fade-out. */
 const COLLAPSE_SETTLE_MS = 150
+const STUDY_TOOL_PANEL_IDS = new Set(['study-stage-launcher', 'character-studio', 'exam-practice-launcher'])
 
 type PanelRowProps =
   Pick<SidebarPanelMetadata, 'id' | 'label'>
@@ -155,6 +156,9 @@ export function SidebarRoot({
   renderFactorySlot,
 }: SidebarRootComponentProps) {
   const panels = usePanels(snapshot => snapshot)
+  const studyPanels = panels.filter(({ id }) => STUDY_TOOL_PANEL_IDS.has(id))
+  const primaryPanels = panels.filter(({ id }) => id !== FIXED_PANEL_ID && !STUDY_TOOL_PANEL_IDS.has(id))
+  const pluginPanel = panels.find(({ id }) => id === FIXED_PANEL_ID)
   const unpinned = useEntryPins(ids => ids)
   const activePanelId = usePanelInfo(info => info.activePanelId)
   const hasEntryActions = useEntryActions(registered => registered)
@@ -350,34 +354,27 @@ export function SidebarRoot({
         >
           {panels.length > 0 && (
             <nav className={css.panelList} aria-label={t('panels.label')}>
-              {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
-                <PanelRow
-                  key={id}
-                  id={id}
-                  label={label}
-                  wide={wide}
-                  unpinLabel={t('panels.unpin', { name: label })}
-                  unpinTooltip={t('panels.unpinTooltip')}
-                  canUnpin={hasEntryActions && id !== FIXED_PANEL_ID}
-                  setPinned={setPinned}
-                  usePanelInfo={usePanelInfo}
-                  selectPanel={selectPanel}
-                  trackEntryClick={trackEntryClick}
-                  renderFactorySlot={renderFactorySlot}
-                />
+              {primaryPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+                <PanelRow key={id} id={id} label={label} wide={wide}
+                  unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
+                  canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
+                  trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />
               ))}
-              {hasEntryActions && (
-                <PanelMoreMenu
-                  wide={wide}
-                  label={t('panels.more')}
-                  entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
-                    .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
-                  onOpen={openPanel}
-                  onPinnedChange={setPinned}
-                  trackEntryClick={trackEntryClick}
-                  renderSlot={renderSlot}
-                />
-              )}
+              {wide && studyPanels.length > 0 && <details className={css.studyToolsGroup}>
+                <summary>{t('panels.studyTools')}</summary>
+                {studyPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+                  <PanelRow key={id} id={id} label={label} wide={wide}
+                    unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
+                    canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
+                    trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />
+                ))}
+              </details>}
+              {!wide && studyPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+                <PanelRow key={id} id={id} label={label} wide={wide}
+                  unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
+                  canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
+                  trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />
+              ))}
             </nav>
           )}
           <div className={css.regionArea}>
@@ -393,6 +390,14 @@ export function SidebarRoot({
       {/* Footer actions stack above Settings in both sidebar widths. */}
       <div className={css.footArea}>
         <div className={css.footerActions}>
+          {pluginPanel !== undefined && <PanelRow id={pluginPanel.id} label={pluginPanel.label} wide={wide}
+            unpinLabel={t('panels.unpin', { name: pluginPanel.label })} unpinTooltip={t('panels.unpinTooltip')}
+            canUnpin={false} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
+            trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />}
+          {hasEntryActions && <PanelMoreMenu wide={wide} label={t('panels.more')}
+            entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
+              .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
+            onOpen={openPanel} onPinnedChange={setPinned} trackEntryClick={trackEntryClick} renderSlot={renderSlot} />}
           {renderSlot('sidebar.footer.action', { wide })}
         </div>
         <div className={css.settingsArea}>

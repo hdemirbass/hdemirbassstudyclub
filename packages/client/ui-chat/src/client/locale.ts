@@ -3,6 +3,7 @@
 /** Namespace for Chat target, node, statistics, and details copy. */
 export const NS = 'chat'
 
+
 /** Simplified Chinese dictionary and key-set source of truth. */
 export const zh = {
   'message.stepProcess.thinking': '正在分析请求',
@@ -104,8 +105,9 @@ export const zh = {
   'chat.turnNavigation.jump': '跳转到第 {turn} 轮',
   'chat.turnNavigation.jumpLoad': '加载并跳转到第 {turn} 轮',
   'chat.turnNavigation.turn': '第 {turn} 轮',
-  'settings.performance.title': '性能与用量',
-  'settings.performance.description': '选择性能与用量信息展示的详细程度',
+  'settings.performance.title': '显示技术详情',
+  'settings.performance.description': '关闭可隐藏性能、用量和环境详情',
+  'settings.performance.off': '不显示',
   'settings.performance.compact': '简洁',
   'settings.performance.detailed': '详细',
   'settings.links.title': '网页链接默认打开方式',
@@ -333,8 +335,9 @@ export const en = {
   'chat.turnNavigation.jump': 'Jump to turn {turn}',
   'chat.turnNavigation.jumpLoad': 'Load and jump to turn {turn}',
   'chat.turnNavigation.turn': 'Turn {turn}',
-  'settings.performance.title': 'Performance & usage',
-  'settings.performance.description': 'Choose how much performance and usage information to show',
+  'settings.performance.title': 'Show technical details',
+  'settings.performance.description': 'Reveal or hide technical, performance, and usage details',
+  'settings.performance.off': 'Off',
   'settings.performance.compact': 'Compact',
   'settings.performance.detailed': 'Detailed',
   'settings.links.title': 'Open chat links in',
@@ -458,6 +461,16 @@ export const en = {
   'clock.ymd': '{y}-{m}-{d}',
 } satisfies Record<ChatKey, string>
 
+/** Turkish dictionary keeps every Chat key synchronized with English. */
+export const tr = {
+  ...en,
+  'settings.performance.title': 'Teknik ayrıntıları göster',
+  'settings.performance.description': 'Teknik, performans ve kullanım ayrıntılarını göster veya gizle',
+  'settings.performance.off': 'Kapalı',
+  'settings.performance.compact': 'Özet',
+  'settings.performance.detailed': 'Ayrıntılı',
+} satisfies Record<ChatKey, string>
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'message.stepProcess.thinking': 'リクエストを分析中',
@@ -559,8 +572,9 @@ export const ja = {
   'chat.turnNavigation.jump': 'ターン {turn} へ移動',
   'chat.turnNavigation.jumpLoad': '読み込んでターン {turn} へ移動',
   'chat.turnNavigation.turn': 'ターン {turn}',
-  'settings.performance.title': 'パフォーマンスと使用状況',
-  'settings.performance.description': 'パフォーマンスと使用状況の表示量を選択',
+  'settings.performance.title': '技術情報を表示',
+  'settings.performance.description': '技術、性能、使用状況の詳細を表示または非表示にします',
+  'settings.performance.off': 'Aus',
   'settings.performance.compact': 'コンパクト',
   'settings.performance.detailed': '詳細',
   'settings.links.title': 'チャットリンクを開く場所',
@@ -785,8 +799,9 @@ export const es = {
   'chat.turnNavigation.jump': 'Ir al turno {turn}',
   'chat.turnNavigation.jumpLoad': 'Cargar e ir al turno {turn}',
   'chat.turnNavigation.turn': 'Turno {turn}',
-  'settings.performance.title': 'Rendimiento y uso',
-  'settings.performance.description': 'Elija cuánta información de rendimiento y uso desea mostrar',
+  'settings.performance.title': 'Mostrar detalles técnicos',
+  'settings.performance.description': 'Mostrar u ocultar detalles técnicos, de rendimiento y uso',
+  'settings.performance.off': 'Desactivado',
   'settings.performance.compact': 'Compacto',
   'settings.performance.detailed': 'Detallado',
   'settings.links.title': 'Abrir enlaces de chat en',
@@ -1011,8 +1026,9 @@ export const fr = {
   'chat.turnNavigation.jump': 'Aller au tour {turn}',
   'chat.turnNavigation.jumpLoad': 'Charger et aller au tour {turn}',
   'chat.turnNavigation.turn': 'Tour {turn}',
-  'settings.performance.title': 'Performances et utilisation',
-  'settings.performance.description': "Choisissez la quantité d'informations sur les performances et l'utilisation à afficher",
+  'settings.performance.title': 'Afficher les détails techniques',
+  'settings.performance.description': 'Afficher ou masquer les détails techniques, de performance et d’utilisation',
+  'settings.performance.off': 'Désactivé',
   'settings.performance.compact': 'Compacte',
   'settings.performance.detailed': 'Détaillé',
   'settings.links.title': 'Ouvrir les liens de discussion dans',
@@ -1237,8 +1253,9 @@ export const de = {
   'chat.turnNavigation.jump': 'Zu Runde {turn} springen',
   'chat.turnNavigation.jumpLoad': 'Runde {turn} laden und öffnen',
   'chat.turnNavigation.turn': 'Runde {turn}',
-  'settings.performance.title': 'Leistung und Nutzung',
-  'settings.performance.description': 'Wählen Sie aus, wie viele Leistungs- und Nutzungsinformationen angezeigt werden sollen',
+  'settings.performance.title': 'Technische Details anzeigen',
+  'settings.performance.description': 'Technische, Leistungs- und Nutzungsdetails ein- oder ausblenden',
+  'settings.performance.off': 'Aus',
   'settings.performance.compact': 'Kompakt',
   'settings.performance.detailed': 'Ausführlich',
   'settings.links.title': 'Öffnen Sie Chat-Links in',
@@ -1463,8 +1480,9 @@ export const ru = {
   'chat.turnNavigation.jump': 'Перейти к ходу {turn}',
   'chat.turnNavigation.jumpLoad': 'Загрузить ход {turn} и перейти к нему',
   'chat.turnNavigation.turn': 'Ход {turn}',
-  'settings.performance.title': 'Производительность и использование',
-  'settings.performance.description': 'Выберите, какой объем информации о производительности и использовании показывать',
+  'settings.performance.title': 'Показывать технические сведения',
+  'settings.performance.description': 'Показывать или скрывать технические сведения, показатели и данные об использовании',
+  'settings.performance.off': 'Отключено',
   'settings.performance.compact': 'Компактный',
   'settings.performance.detailed': 'Подробный',
   'settings.links.title': 'Открыть ссылки на чат в',
@@ -1689,8 +1707,9 @@ export const pt = {
   'chat.turnNavigation.jump': 'Ir para o turno {turn}',
   'chat.turnNavigation.jumpLoad': 'Carregar e ir para o turno {turn}',
   'chat.turnNavigation.turn': 'Turno {turn}',
-  'settings.performance.title': 'Desempenho e uso',
-  'settings.performance.description': 'Escolha quantas informações de desempenho e uso serão exibidas',
+  'settings.performance.title': 'Mostrar detalhes técnicos',
+  'settings.performance.description': 'Mostrar ou ocultar detalhes técnicos, de desempenho e de uso',
+  'settings.performance.off': 'Desativado',
   'settings.performance.compact': 'Compacto',
   'settings.performance.detailed': 'Detalhado',
   'settings.links.title': 'Abra links de bate-papo em',

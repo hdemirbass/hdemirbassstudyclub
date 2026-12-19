@@ -278,7 +278,7 @@ describe('PerformanceUsageRow', () => {
       usePerformanceUsage={bindSnapshotSelector(source)}
       setPerformanceUsage={setPerformanceUsage}
     />)
-    expect(screen.getByText('Performance & usage')).toBeDefined()
+    expect(screen.getByText('Show technical details')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Detailed' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Compact' }))
     expect(setPerformanceUsage).toHaveBeenCalledWith('compact')

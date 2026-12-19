@@ -4,13 +4,14 @@
 export const zh = {
   'panels.unpinTooltip': '从左侧栏取消固定',
   'panels.unpin': '从侧边栏取消固定{name}',
-  'session.new': '新会话',
-  'session.new.label': '新建会话',
+  'session.new': '新建聊天',
+  'session.new.label': '新建聊天',
   'toggle.open': '打开侧边栏',
   'toggle.collapse': '收起侧边栏',
   'panels.label': '全局面板',
+  'panels.studyTools': '学习工具',
   'navigation.label': '导航',
-  'panels.more': '高级',
+  'panels.more': '更多',
 } satisfies Record<string, string>
 
 /** The sidebar namespace key union. */
@@ -20,14 +21,24 @@ export type SidebarKey = keyof typeof zh
 export const en = {
   'panels.unpinTooltip': 'Unpin from left sidebar',
   'panels.unpin': 'Unpin {name} from sidebar',
-  'session.new': 'New Session',
-  'session.new.label': 'New session',
+  'session.new': 'New Chat',
+  'session.new.label': 'New chat',
   'toggle.open': 'Open sidebar',
   'toggle.collapse': 'Collapse sidebar',
   'panels.label': 'Global panels',
+  'panels.studyTools': 'Study Tools',
   'navigation.label': 'Navigation',
-  'panels.more': 'Advanced',
+  'panels.more': 'More',
 } satisfies Record<SidebarKey, string>
+
+/** Turkish sidebar labels for the localized study-tools group. */
+export const tr: Record<SidebarKey, string> = {
+  ...en,
+  'session.new': 'Yeni sohbet',
+  'session.new.label': 'Yeni sohbet',
+  'panels.studyTools': 'Çalışma araçları',
+  'panels.more': 'Daha fazla',
+}
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
@@ -38,6 +49,7 @@ export const ja = {
   'toggle.open': 'サイドバーを開く',
   'toggle.collapse': 'サイドバーを折りたたむ',
   'panels.label': 'グローバルパネル',
+  'panels.studyTools': '学習ツール',
   'navigation.label': 'ナビゲーション',
   'panels.more': '詳細',
 } satisfies Record<keyof typeof en, string>
@@ -51,6 +63,7 @@ export const es = {
   'toggle.open': 'Abrir barra lateral',
   'toggle.collapse': 'Contraer barra lateral',
   'panels.label': 'Paneles globales',
+  'panels.studyTools': 'Herramientas de estudio',
   'navigation.label': 'Navegación',
   'panels.more': 'Avanzado',
 } satisfies Record<keyof typeof en, string>
@@ -64,6 +77,7 @@ export const fr = {
   'toggle.open': 'Ouvrir la barre latérale',
   'toggle.collapse': 'Réduire la barre latérale',
   'panels.label': 'Panneaux globaux',
+  'panels.studyTools': 'Outils d’étude',
   'navigation.label': 'Navigation',
   'panels.more': 'Avancé',
 } satisfies Record<keyof typeof en, string>
@@ -77,6 +91,7 @@ export const de = {
   'toggle.open': 'Seitenleiste öffnen',
   'toggle.collapse': 'Seitenleiste einklappen',
   'panels.label': 'Globale Bereiche',
+  'panels.studyTools': 'Lernwerkzeuge',
   'navigation.label': 'Navigation',
   'panels.more': 'Erweitert',
 } satisfies Record<keyof typeof en, string>
@@ -90,6 +105,7 @@ export const ru = {
   'toggle.open': 'Открыть боковую панель',
   'toggle.collapse': 'Свернуть боковую панель',
   'panels.label': 'Глобальные панели',
+  'panels.studyTools': 'Учебные инструменты',
   'navigation.label': 'Навигация',
   'panels.more': 'Дополнительно',
 } satisfies Record<keyof typeof en, string>
@@ -103,6 +119,7 @@ export const pt = {
   'toggle.open': 'Abrir barra lateral',
   'toggle.collapse': 'Recolher barra lateral',
   'panels.label': 'Painéis globais',
+  'panels.studyTools': 'Ferramentas de estudo',
   'navigation.label': 'Navegação',
   'panels.more': 'Avançado',
 } satisfies Record<keyof typeof en, string>

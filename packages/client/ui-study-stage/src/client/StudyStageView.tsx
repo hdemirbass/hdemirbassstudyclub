@@ -73,6 +73,7 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
   const [studioOpen, setStudioOpen] = useState(false)
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
   const [mode, setMode] = useState<StudyMode>(library.mode === 'dual' ? 'dual' : 'single')
+  useEffect(() => { setMode(library.mode === 'dual' ? 'dual' : 'single') }, [library.mode])
   const [voiceState, setVoiceState] = useState<VoiceStageState | undefined>()
   useEffect(() => {
     const onVoiceState = (event: Event): void => {
@@ -80,8 +81,16 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
       if (detail && typeof detail.personaId === 'string' && typeof detail.mood === 'string'
         && TUTOR_MOODS.includes(detail.mood as TutorMood) && typeof detail.speaking === 'boolean') setVoiceState(detail)
     }
+    const onMode = (event: Event): void => {
+      const mode = (event as CustomEvent<unknown>).detail
+      if (mode === 'single' || mode === 'dual') setMode(mode)
+    }
     document.addEventListener('dsh-study-stage:voice-state', onVoiceState)
-    return () => document.removeEventListener('dsh-study-stage:voice-state', onVoiceState)
+    document.addEventListener('dsh-study-stage:mode', onMode)
+    return () => {
+      document.removeEventListener('dsh-study-stage:voice-state', onVoiceState)
+      document.removeEventListener('dsh-study-stage:mode', onMode)
+    }
   }, [])
 
   const subscribeReplies = useCallback((listener: () => void) => replies.subscribe(listener), [replies])

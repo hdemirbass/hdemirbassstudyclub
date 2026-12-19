@@ -1,15 +1,14 @@
-/** General Settings row for performance and usage detail. */
+/** General Settings toggle for developer-facing technical details. */
 
-import { useCallback } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PerformanceUsageMode } from '../../chat-settings.ts'
 import type { PerformanceUsageInjected } from '../contract/slots.ts'
-import type { ChatKey } from '../locale.ts'
-import { PreferenceRow } from './PreferenceRow.tsx'
+import { TechnicalDetailsRow } from './TechnicalDetailsRow.tsx'
 
 /** Registration-side performance and usage preference face. */
 export interface PerformanceUsageRowInjected extends PerformanceUsageInjected {
-  /** Change the performance and usage detail. */
+  /** Change whether technical details are shown. */
   setPerformanceUsage: (mode: PerformanceUsageMode) => void
 }
 
@@ -19,31 +18,13 @@ export type PerformanceUsageRowProps =
   & PropsLocale<'chat'>
   & InjectFace<PerformanceUsageRowInjected>
 
-const OPTIONS: readonly { id: PerformanceUsageMode; label: ChatKey }[] = [
-  { id: 'compact', label: 'settings.performance.compact' },
-  { id: 'detailed', label: 'settings.performance.detailed' },
-]
-
-/**
- * Render the performance and usage detail selector.
- * @param props - composed Settings slot props.
- * @returns the preference row.
- */
+/** Render the unified technical-detail switch. */
 export function PerformanceUsageRow({ usePerformanceUsage, setPerformanceUsage, t }: PerformanceUsageRowProps) {
   const mode = usePerformanceUsage(value => value)
-  const selectMode = useCallback((value: string) => { setPerformanceUsage(value as PerformanceUsageMode) },
-    [setPerformanceUsage])
-  const selectedLabel = mode === 'detailed'
-    ? 'settings.performance.detailed'
-    : 'settings.performance.compact'
-  return (
-    <PreferenceRow
-      title={t('settings.performance.title')}
-      description={t('settings.performance.description')}
-      value={mode}
-      selectedLabel={t(selectedLabel)}
-      options={OPTIONS.map(option => ({ id: option.id, label: t(option.label) }))}
-      onSelect={selectMode}
-    />
-  )
+  return <TechnicalDetailsRow
+    title={t('settings.performance.title')}
+    description={t('settings.performance.description')}
+    control={<Switch checked={mode !== 'off'} label={t('settings.performance.title')}
+      onChange={checked => { setPerformanceUsage(checked ? 'detailed' : 'off') }} />}
+  />
 }

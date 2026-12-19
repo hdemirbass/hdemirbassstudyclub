@@ -6,7 +6,23 @@ import { avatarFor, readCharacterLibrary, saveCharacterLibrary, subscribeCharact
 import { CharacterStudio } from './CharacterStudio.tsx'
 import css from './StudyStage.module.css'
 
-/** Compact global tutor selector and creator shown in the resident conversation header. */
+function TutorOption({ character, active, label, bio, onSelect, activeLabel }: {
+  character: ReturnType<typeof readCharacterLibrary>['characters'][number]
+  active: boolean
+  label: string
+  bio: string
+  onSelect: () => void
+  activeLabel: string
+}): ReactNode {
+  const image = useCharacterImage(avatarFor(character))
+  return <button type="button" role="option" aria-selected={active} className={css.tutorOption} onClick={onSelect}>
+    <img src={image} alt="" draggable={false} className={css.miniAvatar} />
+    <span className={css.tutorOptionText}><strong>{label}</strong><small>{bio}</small></span>
+    {active && <span aria-label={activeLabel} className={css.activeCheck}>✓</span>}
+  </button>
+}
+
+/** Compact tutor chooser shown in the conversation header. */
 export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
   useEffect(() => {
@@ -51,6 +67,7 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
     }
   }, [])
   const [studioOpen, setStudioOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const [mood, setMood] = useState<import('../characters.ts').TutorMood>('neutral')
   useEffect(() => {
     const onMood = (event: Event): void => {
@@ -63,26 +80,36 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
   const active = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]!
   const avatar = useCharacterImage(avatarFor(active))
   const reactionAvatar = useCharacterImage(avatarFor(active, mood))
+  const displayName = (name: string, id: string): string => id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(name) ? t('character.defaultName') : name
+  const selectTutor = (id: string): void => {
+    saveCharacterLibrary({ ...library, selectedId: id, mode: 'single' })
+    document.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: 'single' }))
+    setOpen(false)
+  }
   return <>
-    <div className={css.selector} aria-label={t('character.selector')}>
-      <img draggable={false} src={avatar} alt="" className={css.selectorAvatar} />
-      <div className={css.selectorDetails}><strong>{active.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(active.name) ? t('character.defaultName') : active.name}</strong><span>{active.bio || active.role}</span></div>
-      <label className={css.selectorSelect}><span className={css.visuallyHidden}>{t('character.selector')}</span>
-        <select value={library.mode === 'none' ? '__none__' : library.selectedId} onChange={event => {
-          const value = event.currentTarget.value
-          saveCharacterLibrary(value === '__none__' ? { ...library, mode: 'none' } : { ...library, selectedId: value, mode: 'single' })
-        }}>
-          <option value="__none__">{t('character.none')}</option>
-{library.characters.map(character => <option key={character.id} value={character.id}>{character.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(character.name) ? t('character.defaultName') : character.name}</option>)}
-        </select>
-      </label>
-      <Button size="sm" variant="outline" onClick={() => setStudioOpen(true)}>{t('character.manage')}</Button>
-      <details className={css.dualPicker}><summary>{t('mode.dual')}</summary><div>
-        {[0, 1].map(index => <label key={index}>{index === 0 ? t('character.tutorOne') : t('character.tutorTwo')}<select value={library.dualIds[index]} onChange={event => {
-          const dualIds = [...library.dualIds] as [string, string]; dualIds[index] = event.currentTarget.value
-          saveCharacterLibrary({ ...library, dualIds })
-        }}>{library.characters.map(character => <option key={character.id} value={character.id}>{character.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(character.name) ? t('character.defaultName') : character.name}</option>)}</select></label>)}
-      </div></details>
+    <div className={css.selectorRoot}>
+      <button type="button" className={css.selectorTrigger} aria-label={t('character.selector')} aria-haspopup="listbox"
+        aria-expanded={open} onClick={() => setOpen(value => !value)}>
+        <img src={avatar} alt="" draggable={false} className={css.selectorAvatar} />
+        <span className={css.selectorDetails}><strong>{library.mode === 'none' ? t('character.none') : displayName(active.name, active.id)}</strong></span>
+        <span aria-hidden="true" className={css.selectorChevron}>▾</span>
+      </button>
+      {open && <div className={css.tutorPopover}>
+        <div className={css.tutorList} role="listbox" aria-label={t('character.selector')}>
+          {library.characters.map(character => <TutorOption key={character.id} character={character} active={library.mode !== 'none' && library.mode !== 'dual' && active.id === character.id}
+            label={displayName(character.name, character.id)} bio={character.bio || character.role} activeLabel={t('character.active')}
+            onSelect={() => selectTutor(character.id)} />)}
+          <button type="button" className={css.tutorOption} aria-selected={library.mode === 'none'} onClick={() => {
+            saveCharacterLibrary({ ...library, mode: 'none' }); setOpen(false)
+          }}><span className={css.normalIcon} aria-hidden="true">○</span><span className={css.tutorOptionText}><strong>{t('character.none')}</strong><small>{t('character.normalModeHint')}</small></span></button>
+        </div>
+        <label className={css.dualToggle}><span>{t('mode.dual')}</span><input type="checkbox" checked={library.mode === 'dual'} onChange={event => {
+          const mode = event.currentTarget.checked ? 'dual' : 'single'
+          saveCharacterLibrary({ ...library, mode })
+          document.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: mode }))
+        }} /></label>
+        <Button size="sm" variant="outline" onClick={() => { setStudioOpen(true); setOpen(false) }}>{t('character.manage')}</Button>
+      </div>}
       <details className={css.reactionCard}>
         <summary>{t('reply.latest')}</summary>
         <div className={css.reactionBody}>

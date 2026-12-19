@@ -14,13 +14,19 @@ export class PerformanceUsagePolicy {
     const adopt = (): void => {
       const accepted = host.getSnapshot().value?.performanceUsage
       if (accepted !== undefined) this.mode.set(accepted)
+      if (typeof document !== 'undefined') {
+        document.documentElement.toggleAttribute('data-show-technical-details', this.mode.getSnapshot() !== 'off')
+      }
     }
     this.unsubscribe = host.subscribe(adopt)
     adopt()
   }
 
   /** Release the accepted-value subscription. */
-  dispose(): void { this.unsubscribe() }
+  dispose(): void {
+    this.unsubscribe()
+    if (typeof document !== 'undefined') document.documentElement.removeAttribute('data-show-technical-details')
+  }
 
   /**
    * Publish a choice immediately and queue its Host write.
@@ -29,6 +35,7 @@ export class PerformanceUsagePolicy {
   setMode(mode: PerformanceUsageMode): void {
     if (mode === this.mode.getSnapshot()) return
     this.mode.set(mode)
+    if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-show-technical-details', mode !== 'off')
     void this.host.set('performanceUsage', mode)
   }
 }

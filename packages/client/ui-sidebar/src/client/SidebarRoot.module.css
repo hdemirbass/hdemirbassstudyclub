@@ -703,6 +703,12 @@
   .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing { opacity: 0; }
 }
 
+.studyToolsGroup { margin: 2px 6px 8px; }
+.studyToolsGroup > summary { padding: 7px 10px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; border-radius: var(--dsw-radius-sm); }
+.studyToolsGroup > summary::-webkit-details-marker { display: none; }
+.studyToolsGroup[open] > summary, .studyToolsGroup > summary:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.studyToolsGroup .panelEntry { margin-inline: 0; }
+
 .panelList {
   grid-column: 2;
   grid-row: 2;

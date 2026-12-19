@@ -41,6 +41,7 @@ export function ConversationContent(props: ConversationContentProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pendingWorkspaceId, setPendingWorkspaceId] = useState<WorkspaceId | undefined>()
   const pickerAnchor = useRef<HTMLButtonElement>(null)
+  const heroSettingsRef = useRef<HTMLDetailsElement>(null)
 
   // Publishes the two live measurements floating View chrome reads off the
   // scroll body: the seat's height as --dsh-composer-height, so controls clear
@@ -133,7 +134,9 @@ export function ConversationContent(props: ConversationContentProps) {
 
   const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
   const heroWorkspaceRow = (
-    <div className={css.heroWorkspaceRow}>
+    <details ref={heroSettingsRef} className={css.heroSettings}>
+      <summary>{t('hero.settings')}</summary>
+      <div className={clsx(css.heroWorkspaceRow, css.heroSettingsBody)}>
       <WorkspaceChip
         buttonRef={pickerAnchor}
         label={chipTitle}
@@ -156,7 +159,9 @@ export function ConversationContent(props: ConversationContentProps) {
       })}
       {renderSlot('conversation.hero.agentPreset', {})}
       {sessionId === undefined ? null : <div className={css.heroOptions}>{renderSlot('conversation.hero.options', {})}</div>}
-    </div>
+      {zone !== undefined && renderSlot('conversation.input.dock', zone)}
+      </div>
+    </details>
   )
 
   // The placeholder chip ("Choose workspace") and the Workspace-trigger input travel
@@ -177,7 +182,7 @@ export function ConversationContent(props: ConversationContentProps) {
         disabled: true,
         placeholder: t('placeholder.workspace'),
         workspacePickerOpen: pickerOpen,
-        onRequestWorkspace: () => { setPickerOpen(true) },
+        onRequestWorkspace: () => { heroSettingsRef.current?.setAttribute('open', ''); setPickerOpen(true) },
       }
       : blocked
         // `blocked`, not `disabled`: the bar refuses input either way, but a
@@ -191,7 +196,7 @@ export function ConversationContent(props: ConversationContentProps) {
     <div className={clsx(css.composerStack, hero && css.composerHero)}>
       {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
       {hero && heroWorkspaceRow}
-      {zone !== undefined && renderSlot('conversation.input.dock', zone)}
+      {!hero && zone !== undefined && renderSlot('conversation.input.dock', zone)}
       {inputBar}
     </div>
   )
