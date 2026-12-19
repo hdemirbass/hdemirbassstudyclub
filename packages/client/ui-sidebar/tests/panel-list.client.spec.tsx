@@ -456,7 +456,7 @@ describe('sidebar entry click analytics', () => {
   })
 
   it('reports every More button click, whether it opens or closes the menu', async () => {
-    const { runtime, track, navigation, view } = await analyticsBench()
+    const { runtime, track, view } = await analyticsBench()
     await mountProbeActions(runtime)
     const more = await view.findByRole('button', { name: 'More' })
     fireEvent.click(more)
@@ -468,7 +468,7 @@ describe('sidebar entry click analytics', () => {
   })
 
   it('reports official panels opened from the More menu at the sidebar_more position', async () => {
-    const { runtime, layout, track, navigation, view } = await analyticsBench()
+    const { runtime, layout, track, view } = await analyticsBench()
     await mountProbeActions(runtime)
     await mountProbeActions(runtime, 'official', OfficialOpen)
     fireEvent.click(await view.findByRole('button', { name: 'More' }))
