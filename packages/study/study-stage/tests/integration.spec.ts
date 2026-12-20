@@ -6,7 +6,7 @@ import Tools from '@deepseek-ai/dsh-tools'
 import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
 import WebServer from '@deepseek-ai/dsh-host-webserver'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
 import * as StudyStage from '../src/index.ts'
 
 it('activates, prioritizes the exact API route, and assembles the synced persona', async () => {
