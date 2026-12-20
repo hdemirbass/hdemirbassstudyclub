@@ -26,10 +26,10 @@ function toggleWindowFullscreen(): void {
 }
 
 /**
- * Render the unified single-row conversation header. The sidebar toggle stays
- * reachable on the sessionless Home, Search routes to sidebar search, Expand
- * toggles window fullscreen, and the session slot contributes view tabs and
- * session actions without a second stacked row.
+ * Render the unified single-row conversation header. The left sidebar toggle and the
+ * subtle Standard mode label sit on the left (the only visible Standard mode label;
+ * AgentPresetLabel skips 'standard'), the session slot contributes view tabs and
+ * session actions without a second stacked row, and search and Expand sit on the right.
  * @param props - Session sources, locale seat, and child slot render shares.
  * @returns The persistent 52px header row.
  */
@@ -59,6 +59,7 @@ export function ConversationHeader({ sessionId, useSession, useConversation, ren
         >
           <IconPanelLeftOutlineRegular size={16} />
         </button>
+        <span className={css.standardModeLabel}>{t('header.standardMode')}</span>
       </div>
       <div className={css.headerLeading} data-conversation-header-leading="">
         {renderSlot('conversation.header.leading', {})}
@@ -67,7 +68,6 @@ export function ConversationHeader({ sessionId, useSession, useConversation, ren
         ? <div className={css.titleRow} />
         : renderSlot('conversation.session.header', { hideChrome: blank })}
       <div className={css.headerTrailingBar}>
-        <span className={css.standardModeLabel}>{t('header.standardMode')}</span>
         <button
           type="button"
           className={css.headerIconButton}

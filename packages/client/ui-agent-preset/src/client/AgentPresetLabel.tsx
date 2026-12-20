@@ -36,7 +36,9 @@ export type AgentPresetLabelProps =
   & InjectFace<AgentPresetLabelInjected>
 
 /**
- * Render this session's agent-preset name beside its title.
+ * Render a non-standard preset's name beside its title. The shell header
+ * already shows the one subtle Standard mode label (header.standardMode), so
+ * this chip never repeats it for preset 'standard'.
  * @param props - composed slot props.
  * @returns the label, or null when the session records no preset.
  */
@@ -55,7 +57,7 @@ export function AgentPresetLabel({
     if (preset !== undefined) void load()
   }, [preset, load])
 
-  if (preset === undefined) return null
+  if (preset === undefined || preset === 'standard') return null
 
   const option = options.find(entry => entry.id === preset)
   const text = option === undefined ? undefined : presetDisplayText(option, t)

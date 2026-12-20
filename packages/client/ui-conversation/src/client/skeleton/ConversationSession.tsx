@@ -155,7 +155,9 @@ export function ConversationSessionHeader({
       ...fixedTabs,
       ...tabs.filter(tab => !fixedOrder.includes(tab.id) && !unpinned.includes(tab.id)),
     ]
-    const visibleTabs = hasEntryActions ? preferred.slice(0, visibleViewLimit) : preferred
+    // Fixed views (Chat, Study Stage, Practice) never fold into More; only non-fixed extra views yield width.
+    const budget = Math.max(1, fixedTabs.length, visibleViewLimit)
+    const visibleTabs = hasEntryActions ? preferred.slice(0, budget) : preferred
     const visibleIds = new Set(visibleTabs.map(tab => tab.id))
     return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
   }, [tabs, unpinned, hasEntryActions, visibleViewLimit])

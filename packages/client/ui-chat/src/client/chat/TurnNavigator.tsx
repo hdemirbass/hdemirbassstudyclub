@@ -6,6 +6,7 @@ import {
 import { defaultRangeExtractor, elementScroll, observeElementOffset, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import type { TurnRailItem } from './turn-rail-items.ts'
+import { visibleAssistantText } from './visible-assistant-text.ts'
 import css from './TurnNavigator.module.css'
 
 interface TurnNavigatorProps {
@@ -274,9 +275,9 @@ function TurnNavigatorRail(
             } as CSSProperties}
           >
             <div className={css.previewPrompt}>
-              {preview.prompt || t('chat.turnNavigation.turn', { turn: preview.turn })}
+              {visibleAssistantText(preview.prompt).trim() || t('chat.turnNavigation.turn', { turn: preview.turn })}
             </div>
-            {preview.response !== '' && <div className={css.previewResponse}>{preview.response}</div>}
+            {visibleAssistantText(preview.response).trim() !== '' && <div className={css.previewResponse}>{visibleAssistantText(preview.response).trim()}</div>}
           </div>
         )}
       </nav>

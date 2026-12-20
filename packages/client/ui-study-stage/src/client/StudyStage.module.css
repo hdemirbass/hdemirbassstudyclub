@@ -7,7 +7,7 @@
 .status { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-secondary); }
 .footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 12px; }
 /* Study Stage, Character Studio, and tutor selector surfaces. */
-.root { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: 16px; height: 100%; padding: 16px; overflow: auto; background: var(--dsw-alias-bg-base); }
+.root { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: 16px; height: 100%; padding: 16px; padding-bottom: calc(24px + var(--dsh-composer-height, 152px)); scroll-padding-bottom: calc(24px + var(--dsh-composer-height, 152px)); overflow: auto; background: var(--dsw-alias-bg-base); }
 .shortcutPage { box-sizing: border-box; height: 100%; padding: 32px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
 .shortcutPage h1 { margin: 0; font-size: 22px; }
 .shortcutPage p { max-width: 640px; color: var(--dsw-alias-label-secondary); line-height: 1.6; }
@@ -28,17 +28,17 @@
 .profilePrompt { max-width: 190px; font-size: 11px; }
 
 .selectorRoot { position: relative; display: inline-flex; flex: none; align-items: center; }
-.selectorTrigger { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 2px; border: 0; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.selectorTrigger { display: flex; align-items: center; justify-content: center; box-sizing: border-box; gap: 6px; height: 32px; max-width: 220px; padding: 0 8px 0 4px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--dsw-specific-composer-surface); color: var(--dsw-alias-label-primary); cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (hover: hover) {
   .selectorTrigger:hover { background-color: var(--dsw-alias-interactive-bg-hover); }
 }
 .selectorTrigger[aria-expanded='true'] { background-color: var(--dsw-alias-interactive-bg-hover); }
-.selectorChevron { color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.selectorChevron { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); }
 .selector { display: flex; align-items: center; gap: 8px; max-width: min(640px, 65vw); padding: 5px 8px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background: var(--dsw-specific-composer-surface); color: var(--dsw-alias-label-primary); }
 
 .tutorPopover { position: absolute; z-index: 40; bottom: calc(100% + 8px); left: 0; display: grid; gap: 8px; width: min(300px, 88vw); box-sizing: border-box; padding: 8px; transform-origin: bottom left; animation: tutor-popover-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes tutor-popover-in {
-  from { opacity: 0; transform: scale(0.96); }
+  from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -57,7 +57,8 @@
 .normalIcon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--dsw-alias-label-secondary); }
 .dualToggle { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; color: var(--dsw-alias-label-primary); font-size: 13px; }
 
-.selectorAvatar { flex: 0 0 auto; width: 28px; height: 28px; object-fit: cover; border-radius: 50%; corner-shape: round; background: var(--dsw-specific-composer-surface); }
+.selectorAvatar { flex: 0 0 auto; width: 24px; height: 24px; object-fit: cover; border-radius: 50%; corner-shape: round; background: var(--dsw-specific-composer-surface); }
+.selectorName { max-width: 120px; overflow: hidden; color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .selectorDetails { display: flex; flex-direction: column; min-width: 0; font-size: 12px; line-height: 1.4; }
 .selectorDetails span { overflow: hidden; color: var(--dsw-alias-label-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .selectorSelect select, .dualPicker select { max-width: 140px; padding: 6px 8px; color: var(--dsw-alias-label-primary); background: var(--dsw-specific-composer-surface); border: 0.5px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-sm); }
@@ -96,10 +97,10 @@
 @media (max-width: 620px) { .selector { max-width: 96vw; gap: 5px; } }
 
 /* Character artwork is never a draggable file source in the chat drop zone. */
-.selectorAvatar, .miniAvatar, .moodPreview, .heroAvatar, .sprite { user-select: none; -webkit-user-drag: none; }
+.selectorAvatar, .miniAvatar, .moodPreview, .heroAvatar, .sprite { user-select: none; -webkit-user-drag: none; image-rendering: auto; }
 .reactionCard { width: 100%; box-sizing: border-box; padding: 4px 8px; border-top: 0.5px solid var(--dsw-alias-border-l1); font-size: 12px; color: var(--dsw-alias-label-secondary); }
 .reactionCard summary { cursor: pointer; user-select: none; padding-top: 4px; }
 .reactionBody { display: flex; align-items: center; gap: 8px; padding: 6px 0 2px; color: var(--dsw-alias-label-primary); }
 .reactionBody span { display: grid; gap: 2px; min-width: 0; }
 .reactionBody small { color: var(--dsw-alias-label-secondary); }
-.reactionAvatar { width: 36px; height: 36px; border-radius: 50%; corner-shape: round; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.reactionAvatar { width: 36px; height: 36px; border-radius: 50%; corner-shape: round; object-fit: cover; user-select: none; -webkit-user-drag: none; image-rendering: auto; }

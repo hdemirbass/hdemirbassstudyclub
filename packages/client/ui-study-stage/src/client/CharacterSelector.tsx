@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { Button, MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { avatarFor, readCharacterLibrary, saveCharacterLibrary, subscribeCharacterLibrary, useCharacterImage } from './character-store.ts'
+import { avatarFor, readCharacterLibrary, saveCharacterLibrary, subscribeCharacterLibrary, useCharacterThumbnail } from './character-store.ts'
 import { CharacterStudio } from './CharacterStudio.tsx'
 import css from './StudyStage.module.css'
 
@@ -14,7 +14,7 @@ function TutorOption({ character, active, label, bio, onSelect, activeLabel }: {
   onSelect: () => void
   activeLabel: string
 }): ReactNode {
-  const image = useCharacterImage(avatarFor(character))
+  const image = useCharacterThumbnail(avatarFor(character))
   return <button type="button" role="option" aria-selected={active} className={css.tutorOption} onClick={onSelect}>
     <img src={image} alt="" draggable={false} className={css.miniAvatar} />
     <span className={css.tutorOptionText}><strong>{label}</strong><small>{bio}</small></span>
@@ -22,8 +22,8 @@ function TutorOption({ character, active, label, bio, onSelect, activeLabel }: {
   </button>
 }
 
-/** Compact tutor chooser shown in the conversation header. */
-export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
+/** Compact tutor chooser above the session composer; on hero (`placement === 'hero'`) runs hooks/sync only. */
+export function CharacterSelector({ t, placement }: PropsLocale<'studyStage'> & { readonly placement?: 'hero' | 'session' }): ReactNode {
   const library = useSyncExternalStore(subscribeCharacterLibrary, readCharacterLibrary, readCharacterLibrary)
   useEffect(() => {
     let disposed = false
@@ -100,8 +100,10 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
     return () => window.removeEventListener('dsh-study-stage:chat-mood', onMood)
   }, [])
   const active = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]!
-  const avatar = useCharacterImage(avatarFor(active))
-  const reactionAvatar = useCharacterImage(avatarFor(active, mood))
+  const avatar = useCharacterThumbnail(avatarFor(active))
+  const reactionAvatar = useCharacterThumbnail(avatarFor(active, mood))
+  // Keep every hook and the active-tutor sync effect above running on Welcome; only omit the small trigger pill there.
+  if (placement === 'hero') return null
   const displayName = (name: string, id: string): string => id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(name) ? t('character.defaultName') : name
   const selectTutor = (id: string): void => {
     saveCharacterLibrary({ ...library, selectedId: id, mode: 'single' })
@@ -113,6 +115,10 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
       <button type="button" className={css.selectorTrigger} aria-label={t('character.selector')} title={displayName(active.name, active.id)} aria-haspopup="listbox"
         aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <img src={avatar} alt="" draggable={false} className={css.selectorAvatar} />
+        <span className={css.selectorName}>{displayName(active.name, active.id)}</span>
+        <svg className={css.selectorChevron} width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       {open && <MenuSurface className={css.tutorPopover}>
         <div className={css.tutorList} role="listbox" aria-label={t('character.selector')}>

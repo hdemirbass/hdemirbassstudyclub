@@ -46,6 +46,7 @@
   display: flex;
   flex: none;
   align-items: center;
+  gap: 6px;
 }
 
 .headerIconButton {
@@ -268,6 +269,7 @@
 
 .viewTabs {
   display: flex;
+  flex: none;
   flex-wrap: nowrap;
   align-items: center;
   gap: 2px;
@@ -281,6 +283,7 @@
 
 .tab {
   position: relative;
+  flex: none;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -819,6 +822,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  list-style: none;
   min-height: 28px;
   padding: 4px 12px;
   border-radius: var(--dsw-radius-md);
@@ -840,15 +845,15 @@
 
 .heroSettingsBody {
   position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: 0;
   display: grid;
   gap: 8px;
   min-width: 260px;
   max-width: min(360px, 90vw);
   padding: 12px;
-  transform: translateX(-50%);
-  transform-origin: center bottom;
+  transform-origin: top left;
   border-width: 0.5px;
   border-style: solid;
   border-color: var(--dsw-alias-border-l2);
@@ -861,11 +866,11 @@
 @keyframes hero-settings-enter {
   from {
     opacity: 0;
-    transform: translateX(-50%) scale(0.95);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) scale(1);
+    transform: scale(1);
   }
 }
 
