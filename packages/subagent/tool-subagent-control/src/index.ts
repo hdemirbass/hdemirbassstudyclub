@@ -94,7 +94,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       try {
         const names = ctx.subagents.namesOf(agent)
         let identity = names.parent === undefined
-          ? `You are the root agent. Your name is ${JSON.stringify(names.self)}.`
+          ? `You are the root agent. Your internal agent routing name is ${JSON.stringify(names.self)}; this is not necessarily your public identity.`
           : `You are a subagent delegated by agent ${JSON.stringify(names.parent)}.\n`
             + `Your name is ${JSON.stringify(names.self)}.\n`
             + `The root agent of your collaboration tree is ${JSON.stringify(ROOT_AGENT_NAME)}.`

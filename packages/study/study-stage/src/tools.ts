@@ -46,7 +46,7 @@ export function registerStudyStageTools(ctx: Context): () => void {
   register('whiteboard_draw', 'Draw a stroke on the learner’s Study Stage whiteboard. Coordinates are normalized from zero to one, with the origin at the top left.', {
     points: {
       type: 'array', required: true, description: 'Two to 500 ordered points forming one stroke.',
-      items: { type: 'object', required: true, additionalProperties: false, properties: {
+      items: { type: 'object', additionalProperties: false, properties: {
         x: { type: 'number', required: true, description: 'Horizontal position from 0 to 1.' },
         y: { type: 'number', required: true, description: 'Vertical position from 0 to 1.' },
       } },

@@ -273,7 +273,7 @@ describe('dsh-tool-subagent-control', () => {
     for (const agent of [parent, fork]) {
       const built = await ctx.systemPrompt.assemble({ agent, scope: agent })
       expect(built.contexts.find(context => context.name === 'subagent:identity')?.text).toBe(
-        'You are the root agent. Your name is "lead".\n\n'
+        'You are the root agent. Your internal agent routing name is "lead"; this is not necessarily your public identity.\n\n'
         + 'To message other agents, use send_message({ agent: "<agent-name>", message: "..." }).\n'
         + 'Use list_agents({}) to find your collaborator agents and their names.',
       )
@@ -323,7 +323,7 @@ describe('dsh-tool-subagent-control', () => {
     const filtered = await ctx.systemPrompt.assemble({ agent: parent, scope: parent, toolStep: ToolStep.capture(ctx.tools, parent) })
     expect(filtered.tools.some(tool => tool.name === 'list_agents')).toBe(false)
     const context = renderContextSnapshot(filtered)
-    expect(context).toContain('You are the root agent. Your name is "lead".')
+    expect(context).toContain('You are the root agent. Your internal agent routing name is "lead"; this is not necessarily your public identity.')
     expect(context).toContain('Use list_agents')
     expect(context).toContain('To message other agents')
   })
