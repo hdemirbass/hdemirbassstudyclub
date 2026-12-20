@@ -139,7 +139,7 @@ describe('useCharacterThumbnail', () => {
     }
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (cb: BlobCallback, type?: string) {
-      cb(new Blob([`webp:${type ?? ''}`], { type }))
+      cb(new Blob([`webp:${type ?? ''}`], type !== undefined ? { type } : undefined))
     } as typeof HTMLCanvasElement.prototype.toBlob)
     const bitmapStub = vi.fn(async () => ({ width: 1200, height: 800, close: vi.fn() }))
     vi.stubGlobal('createImageBitmap', bitmapStub)
