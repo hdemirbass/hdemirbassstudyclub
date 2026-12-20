@@ -12,11 +12,12 @@ import type { WorkspaceDirectoryEntry } from '@deepseek-ai/dsh-api-workspace-fil
 import type { StudyStageTranslate } from './StudyStageView.tsx'
 import { StudyPdfPreview } from './StudyPdfPreview.tsx'
 import { studyBoardCommands, type StudyGraphFunction } from './study-tool-events.ts'
+import { consumeStudyToolTab, STUDY_TOOL_TAB_EVENT, type StudyToolTabId } from './tool-navigation.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { EventStore } from './replies.ts'
 import css from './StudyTools.module.css'
 
-type ToolTab = 'whiteboard' | 'graph' | 'reading'
+type ToolTab = StudyToolTabId
 type GraphFunction = StudyGraphFunction
 export type StudyWorkspaceRemote = Pick<ClientRemote['workspaceFiles'], 'list' | 'readBytes'>
 interface StudyWorkspaceFile {
@@ -72,7 +73,18 @@ function assertPptxBounds(data: Uint8Array): void {
 
 /** Interactive native tools live in the Stage view and retain mounted state while switching tabs. */
 export function StudyTools({ t, inputActions, events, sessionId, workspaceFiles }: { readonly t: StudyStageTranslate; readonly inputActions: InputActions; readonly events: EventStore; readonly sessionId: SessionId; readonly workspaceFiles: StudyWorkspaceRemote }): ReactNode {
-  const [tab, setTab] = useState<ToolTab>('whiteboard')
+  const [tab, setTab] = useState<ToolTab>(() => consumeStudyToolTab() ?? 'whiteboard')
+  useEffect(() => {
+    const onSelectTool = (event: Event): void => {
+      const next = (event as CustomEvent<{ tab?: unknown }>).detail?.tab
+      if (next === 'whiteboard' || next === 'graph' || next === 'reading') {
+        consumeStudyToolTab()
+        setTab(next)
+      }
+    }
+    window.addEventListener(STUDY_TOOL_TAB_EVENT, onSelectTool)
+    return () => { window.removeEventListener(STUDY_TOOL_TAB_EVENT, onSelectTool) }
+  }, [])
   const [latex, setLatex] = useState('\\int_0^1 x^2\\,dx = \\frac{1}{3}')
   const [graph, setGraph] = useState<GraphFunction>('sin')
   const [range, setRange] = useState(10)

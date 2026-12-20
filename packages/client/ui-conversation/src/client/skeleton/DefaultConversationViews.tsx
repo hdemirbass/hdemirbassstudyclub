@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { ConversationSessionSlotProps } from '../contract/slots.ts'
 import { conversationPhase } from '../contract/snapshot.ts'
-import { resolveActiveView } from '../view-selection.ts'
+import { DEFAULT_VIEW_ID, resolveActiveView } from '../view-selection.ts'
 import { restoredViewRequest } from '../stores.ts'
 import css from './ConversationRoot.module.css'
 
@@ -31,8 +31,9 @@ export function DefaultConversationViews({
     // The Session input owns content before this persistence writer is attached.
   }, [inputActions])
 
-  if (session.blank && conversationPhase(session, conversation) === 'blank') return null
   const viewId = view ?? active?.id
+  const isChatSurface = viewId === undefined || viewId === DEFAULT_VIEW_ID
+  if (isChatSurface && session.blank && conversationPhase(session, conversation) === 'blank') return null
   return (
     <div className={css.viewArea}>
       {viewId !== undefined && renderSlot('conversation.view', {

@@ -9,6 +9,17 @@ const PLAN_NEXT_ACTION_EN = 'describe your task to generate plan'
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
+  'header.standardMode': "标准模式",
+  'header.tab.chat': "对话",
+  'header.tab.studyStage': "学习舞台",
+  'header.tab.practice': "练习",
+  'header.toggleSidebar': "切换侧边栏",
+  'header.search': "搜索会话",
+  'header.expand': "切换全屏",
+  'header.moreViews': "更多视图",
+  'input.attachFiles': "添加文件",
+  'dock.tokens': "tokens",
+  'dock.cacheHit': "缓存命中",
   'quote.remove': '移除引用',
   'shortcut.newline': '换行',
   'shortcut.complementary': '使用互补的 Queue／Steer 方式',
@@ -435,6 +446,17 @@ export type ConversationKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
+  'header.standardMode': "Standard mode",
+  'header.tab.chat': "Chat",
+  'header.tab.studyStage': "Study Stage",
+  'header.tab.practice': "Practice",
+  'header.toggleSidebar': "Toggle sidebar",
+  'header.search': "Search sessions",
+  'header.expand': "Toggle fullscreen",
+  'header.moreViews': "More views",
+  'input.attachFiles': "Attach files",
+  'dock.tokens': "tokens",
+  'dock.cacheHit': "Cache hit",
   'quote.remove': 'Remove quote',
   'shortcut.newline': 'New line',
   'shortcut.complementary': 'Use the complementary Queue / Steer action',
@@ -861,6 +883,17 @@ export const en = {
 /** Turkish study welcome dictionary with English fallbacks for the remaining synchronized keys. */
 export const tr: Record<ConversationKey, string> = {
   ...en,
+  'header.standardMode': "Standart mod",
+  'header.tab.chat': "Sohbet",
+  'header.tab.studyStage': "Çalışma Sahnesi",
+  'header.tab.practice': "Pratik",
+  'header.toggleSidebar': "Kenar çubuğunu aç/kapat",
+  'header.search': "Oturum ara",
+  'header.expand': "Tam ekran",
+  'header.moreViews': "Daha fazla görünüm",
+  'input.attachFiles': "Dosya ekle",
+  'dock.tokens': "token",
+  'dock.cacheHit': "Önbellek isabeti",
   'placeholder.default': 'Bir soru sor veya çalışma oturumuna devam et',
   'placeholder.hero': 'Herhangi bir şey sor...',
   'hero.headline': 'Bugün ne öğrenmek istersin?',
@@ -869,6 +902,17 @@ export const tr: Record<ConversationKey, string> = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'header.standardMode': "標準モード",
+  'header.tab.chat': "チャット",
+  'header.tab.studyStage': "学習ステージ",
+  'header.tab.practice': "練習",
+  'header.toggleSidebar': "サイドバーを切り替え",
+  'header.search': "セッションを検索",
+  'header.expand': "フルスクリーン切替",
+  'header.moreViews': "その他のビュー",
+  'input.attachFiles': "ファイルを添付",
+  'dock.tokens': "トークン",
+  'dock.cacheHit': "キャッシュヒット",
   'quote.remove': '引用を削除',
   'shortcut.newline': '改行',
   'shortcut.complementary': '補助のキュー / 実行中の指示変更を使用',
@@ -1292,6 +1336,17 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  'header.standardMode': "Modo estándar",
+  'header.tab.chat': "Chat",
+  'header.tab.studyStage': "Study Stage",
+  'header.tab.practice': "Práctica",
+  'header.toggleSidebar': "Alternar barra lateral",
+  'header.search': "Buscar sesiones",
+  'header.expand': "Alternar pantalla completa",
+  'header.moreViews': "Más vistas",
+  'input.attachFiles': "Adjuntar archivos",
+  'dock.tokens': "tokens",
+  'dock.cacheHit': "Acierto de caché",
   'quote.remove': 'Eliminar cotización',
   'shortcut.newline': 'Nueva linea',
   'shortcut.complementary': 'Usar la acción alternativa de poner en cola o redirigir',
@@ -1717,6 +1772,17 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  'header.standardMode': "Mode standard",
+  'header.tab.chat': "Chat",
+  'header.tab.studyStage': "Study Stage",
+  'header.tab.practice': "Pratique",
+  'header.toggleSidebar': "Basculer la barre latérale",
+  'header.search': "Rechercher des séances",
+  'header.expand': "Plein écran",
+  'header.moreViews': "Plus de vues",
+  'input.attachFiles': "Joindre des fichiers",
+  'dock.tokens': "jetons",
+  'dock.cacheHit': "Cache",
   'quote.remove': 'Supprimer le devis',
   'shortcut.newline': 'Nouvelle ligne',
   'shortcut.complementary': 'Utiliser l’action alternative de mise en attente ou de guidage',
@@ -2142,6 +2208,17 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  'header.standardMode': "Standardmodus",
+  'header.tab.chat': "Chat",
+  'header.tab.studyStage': "Study Stage",
+  'header.tab.practice': "Übung",
+  'header.toggleSidebar': "Seitenleiste umschalten",
+  'header.search': "Sitzungen suchen",
+  'header.expand': "Vollbild umschalten",
+  'header.moreViews': "Weitere Ansichten",
+  'input.attachFiles': "Dateien anhängen",
+  'dock.tokens': "Tokens",
+  'dock.cacheHit': "Cache-Treffer",
   'quote.remove': 'Zitat entfernen',
   'shortcut.newline': 'Neue Zeile',
   'shortcut.complementary': 'Die alternative Aktion zum Vormerken oder Lenken verwenden',
@@ -2567,6 +2644,17 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  'header.standardMode': "Стандартный режим",
+  'header.tab.chat': "Чат",
+  'header.tab.studyStage': "Учебная сцена",
+  'header.tab.practice': "Практика",
+  'header.toggleSidebar': "Переключить боковую панель",
+  'header.search': "Поиск сессий",
+  'header.expand': "Полный экран",
+  'header.moreViews': "Ещё виды",
+  'input.attachFiles': "Прикрепить файлы",
+  'dock.tokens': "токены",
+  'dock.cacheHit': "Попадание в кэш",
   'quote.remove': 'Удалить цитату',
   'shortcut.newline': 'Новая линия',
   'shortcut.complementary': 'Использовать альтернативное действие: поставить в очередь или направить',
@@ -2992,6 +3080,17 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  'header.standardMode': "Modo padrão",
+  'header.tab.chat': "Chat",
+  'header.tab.studyStage': "Study Stage",
+  'header.tab.practice': "Prática",
+  'header.toggleSidebar': "Alternar barra lateral",
+  'header.search': "Pesquisar sessões",
+  'header.expand': "Alternar tela cheia",
+  'header.moreViews': "Mais vistas",
+  'input.attachFiles': "Anexar arquivos",
+  'dock.tokens': "tokens",
+  'dock.cacheHit': "Cache",
   'quote.remove': 'Remover cotação',
   'shortcut.newline': 'Nova linha',
   'shortcut.complementary': 'Usar a ação alternativa de enfileirar ou orientar',

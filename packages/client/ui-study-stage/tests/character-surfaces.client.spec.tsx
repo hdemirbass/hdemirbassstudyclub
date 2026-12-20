@@ -18,7 +18,9 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', async () => {
   const Input = (props: Record<string, unknown>): ReactNode => React.createElement('input', props)
   const Pill = ({ children }: { children?: ReactNode }): ReactNode => React.createElement('span', null, children)
   const SegmentedTabs = (): ReactNode => React.createElement('div', null)
-  return { Button, Input, Pill, SegmentedTabs }
+  const MenuSurface = ({ children, className, ...props }: { children?: ReactNode; className?: string } & Record<string, unknown>): ReactNode =>
+    React.createElement('div', { ...props, className }, children)
+  return { Button, Input, Pill, SegmentedTabs, MenuSurface }
 })
 vi.mock('../src/client/StudyTools.tsx', async () => {
   const React = await import('react')

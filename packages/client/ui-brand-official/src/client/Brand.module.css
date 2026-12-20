@@ -1,26 +1,29 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
-  color: #ffffff;
+  color: var(--dsw-alias-label-primary);
+}
+
+.name {
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  min-height: 19px;
-  padding: 0 6px;
-  border: 1px solid #ffffff;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #000000;
-  font-size: 8px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: 0.08em;
+  min-height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-specific-brand-badge-bg);
+  color: var(--dsw-specific-brand-badge-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.06em;
 }

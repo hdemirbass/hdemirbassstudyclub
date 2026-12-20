@@ -91,6 +91,8 @@
 }
 
 .sectionLabel {
+  font-size: 12px;
+  font-weight: 500;
   position: relative;
   left: -1px;
   flex: none;

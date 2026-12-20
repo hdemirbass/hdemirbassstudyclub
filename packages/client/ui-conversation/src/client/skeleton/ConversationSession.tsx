@@ -8,10 +8,14 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
   ConversationSessionHeaderSlotProps, ConversationSessionSlotProps, ConversationViewActionsOwnerProps,
 } from '../contract/slots.ts'
+import type { ViewTab } from '../contract/views.ts'
 import { resolveActiveView } from '../view-selection.ts'
 import { FIXED_VIEW_ID } from '../view-pins.ts'
 import { DefaultConversationViews } from './DefaultConversationViews.tsx'
-import { CONVERSATION_VIEW_SELECTION_EVENT } from '../view-navigation.ts'
+import {
+  CONVERSATION_VIEW_SELECTION_EVENT, clearQueuedConversationView, clearShellView,
+  consumeQueuedConversationView, publishShellView,
+} from '../view-navigation.ts'
 import css from './ConversationRoot.module.css'
 
 /** Full props composed from the strict session body contract. */
@@ -143,9 +147,13 @@ export function ConversationSessionHeader({
     return () => { observer.disconnect() }
   }, [showTabs, hasEntryActions])
   const { visibleTabs, moreTabs } = useMemo(() => {
+    const fixedOrder = [FIXED_VIEW_ID, 'study-stage', 'study-practice']
+    const fixedTabs = fixedOrder
+      .map(id => tabs.find(tab => tab.id === id))
+      .filter((tab): tab is ViewTab => tab !== undefined)
     const preferred = [
-      ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
-      ...tabs.filter(tab => tab.id !== FIXED_VIEW_ID && !unpinned.includes(tab.id)),
+      ...fixedTabs,
+      ...tabs.filter(tab => !fixedOrder.includes(tab.id) && !unpinned.includes(tab.id)),
     ]
     const visibleTabs = hasEntryActions ? preferred.slice(0, visibleViewLimit) : preferred
     const visibleIds = new Set(visibleTabs.map(tab => tab.id))
@@ -154,6 +162,40 @@ export function ConversationSessionHeader({
   const currentInMore = moreTabs.some(tab => tab.id === active?.id)
   return (
     <>
+      {showTabs && (
+        // data-conversation-tabs: marks the tab strip, which the window-chrome
+        // geometry and the browser coverage lane anchor on.
+        <div ref={tabRow} className={css.tabs}>
+          <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
+            {visibleTabs.map(viewTab => (
+              <button
+                key={viewTab.id}
+                type="button"
+                role="tab"
+                aria-selected={viewTab.id === active?.id}
+                className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
+                onClick={() => { selectView(viewTab.id) }}
+              >
+                <ViewTabLabel label={viewTab.label} />
+              </button>
+            ))}
+          </div>
+          {hasEntryActions && (
+            <ViewsMoreMenu
+              label={t('session.moreViews')}
+              current={currentInMore}
+              entries={moreTabs.map(viewTab => ({
+                id: viewTab.id, label: viewTab.label,
+                pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
+              }))}
+              onOpen={selectView}
+              onPinnedChange={setPinned}
+              renderSlot={renderSlot}
+            />
+          )}
+        </div>
+      )}
+
       <div className={css.titleRow}>
         {!hideChrome && (
           <>
@@ -229,39 +271,6 @@ export function ConversationSessionHeader({
           {renderSlot('conversation.session.header.corner', {})}
         </div>
       </div>
-      {showTabs && (
-        // data-conversation-tabs: marks the tab strip, which the window-chrome
-        // geometry and the browser coverage lane anchor on.
-        <div ref={tabRow} className={css.tabs}>
-          <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
-            {visibleTabs.map(viewTab => (
-              <button
-                key={viewTab.id}
-                type="button"
-                role="tab"
-                aria-selected={viewTab.id === active?.id}
-                className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
-                onClick={() => { selectView(viewTab.id) }}
-              >
-                <ViewTabLabel label={viewTab.label} />
-              </button>
-            ))}
-          </div>
-          {hasEntryActions && (
-            <ViewsMoreMenu
-              label={t('session.moreViews')}
-              current={currentInMore}
-              entries={moreTabs.map(viewTab => ({
-                id: viewTab.id, label: viewTab.label,
-                pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
-              }))}
-              onOpen={selectView}
-              onPinnedChange={setPinned}
-              renderSlot={renderSlot}
-            />
-          )}
-        </div>
-      )}
     </>
   )
 }
@@ -273,13 +282,23 @@ export function ConversationSessionHeader({
  * @returns the active view area, or null while the Session remains blank.
  */
 export function ConversationSession(props: ConversationSessionProps) {
-  const { selectView } = props
+  const { sessionId, selectView, useStore } = props
+  const selectedView = useStore(s => s.view)
+  useEffect(() => {
+    publishShellView(sessionId, selectedView ?? 'chat')
+    return () => { clearShellView(sessionId) }
+  }, [sessionId, selectedView])
   useEffect(() => {
     const onSelect = (event: Event): void => {
       const detail = (event as CustomEvent<{ view?: unknown }>).detail
-      if (typeof detail?.view === 'string') selectView(detail.view)
+      if (typeof detail?.view === 'string') {
+        clearQueuedConversationView()
+        selectView(detail.view)
+      }
     }
     window.addEventListener(CONVERSATION_VIEW_SELECTION_EVENT, onSelect)
+    const queued = consumeQueuedConversationView()
+    if (queued !== undefined) selectView(queued)
     return () => { window.removeEventListener(CONVERSATION_VIEW_SELECTION_EVENT, onSelect) }
   }, [selectView])
   return <DefaultConversationViews {...props} />

@@ -2,7 +2,7 @@
 export const NS = 'examEngine'
 
 export const en = {
-  'view.label': 'Practice', 'sidebar.title': 'Exam & Flashcards', 'sidebar.description': 'Open flashcards, timed exams, Language Class, and progress in the active session.', 'sidebar.open': 'Open practice in the current session', 'tutor.card.save': 'Save flashcard', 'tutor.card.saved': 'Saved to your Workspace deck.', 'tutor.card.saveError': 'Could not save this card. Please retry.', 'title': 'Study Practice', 'subtitle': 'Build a steady learning habit, one question at a time.',
+  'view.label': 'Practice', 'sidebar.title': 'Exam & Flashcard Engine', 'sidebar.description': 'Open flashcards, timed exams, Language Class, and progress in the active session.', 'sidebar.open': 'Open practice in the current session', 'tutor.card.save': 'Save flashcard', 'tutor.card.saved': 'Saved to your Workspace deck.', 'tutor.card.saveError': 'Could not save this card. Please retry.', 'title': 'Study Practice', 'subtitle': 'Build a steady learning habit, one question at a time.',
   'tab.overview': 'Overview', 'tab.flashcards': 'Flashcards', 'tab.exams': 'Exams', 'tab.runner': 'In progress', 'tab.review': 'Review mistakes',
   'xp': 'XP', 'streak': 'Daily streak', 'hearts': 'Hearts', 'due': 'Due cards', 'day': 'days',
   'start.flashcards': 'Review due cards', 'start.exams': 'Choose an exam', 'empty.flashcards': 'No flashcards yet. Add one below or ask your tutor to save a card from a reply.',
@@ -22,7 +22,7 @@ export const en = {
 export type ExamEngineKey = keyof typeof en
 
 export const tr: Record<ExamEngineKey, string> = {
-  'view.label': 'Pratik', 'sidebar.title': 'Sınav ve Bilgi Kartları', 'sidebar.description': 'Etkin oturumda bilgi kartlarını, süreli sınavları, Dil Dersini ve ilerlemeyi aç.', 'sidebar.open': 'Pratiği geçerli oturumda aç', 'tutor.card.save': 'Bilgi kartını kaydet', 'tutor.card.saved': 'Çalışma Alanındaki kart destene kaydedildi.', 'tutor.card.saveError': 'Kart kaydedilemedi. Lütfen yeniden dene.', 'title': 'Çalışma Pratiği', 'subtitle': 'Her seferinde bir soruyla düzenli öğrenme alışkanlığı kur.',
+  'view.label': 'Pratik', 'sidebar.title': 'Sınav ve bilgi kartı motoru', 'sidebar.description': 'Etkin oturumda bilgi kartlarını, süreli sınavları, Dil Dersini ve ilerlemeyi aç.', 'sidebar.open': 'Pratiği geçerli oturumda aç', 'tutor.card.save': 'Bilgi kartını kaydet', 'tutor.card.saved': 'Çalışma Alanındaki kart destene kaydedildi.', 'tutor.card.saveError': 'Kart kaydedilemedi. Lütfen yeniden dene.', 'title': 'Çalışma Pratiği', 'subtitle': 'Her seferinde bir soruyla düzenli öğrenme alışkanlığı kur.',
   'tab.overview': 'Genel bakış', 'tab.flashcards': 'Bilgi kartları', 'tab.exams': 'Sınavlar', 'tab.runner': 'Devam ediyor', 'tab.review': 'Hataları incele',
   xp: 'XP', streak: 'Günlük seri', hearts: 'Can', due: 'Bekleyen kart', day: 'gün',
   'start.flashcards': 'Bekleyen kartları çalış', 'start.exams': 'Sınav seç', 'empty.flashcards': 'Henüz bilgi kartı yok. Aşağıdan ekle veya öğretmeninden bir yanıttan kart kaydetmesini iste.',
@@ -40,7 +40,7 @@ export const tr: Record<ExamEngineKey, string> = {
 }
 
 export const zh: Record<ExamEngineKey, string> = {
-  'view.label': '练习', 'sidebar.title': '考试与闪卡', 'sidebar.description': '在当前会话中打开闪卡、计时考试、语言课堂和学习进度。', 'sidebar.open': '在当前会话中打开练习', 'tutor.card.save': '保存闪卡', 'tutor.card.saved': '已保存到此学习空间的卡片组。', 'tutor.card.saveError': '无法保存卡片，请重试。', title: '学习练习', subtitle: '一次一道题，养成持续学习的习惯。',
+  'view.label': '练习', 'sidebar.title': '考试与闪卡引擎', 'sidebar.description': '在当前会话中打开闪卡、计时考试、语言课堂和学习进度。', 'sidebar.open': '在当前会话中打开练习', 'tutor.card.save': '保存闪卡', 'tutor.card.saved': '已保存到此学习空间的卡片组。', 'tutor.card.saveError': '无法保存卡片，请重试。', title: '学习练习', subtitle: '一次一道题，养成持续学习的习惯。',
   'tab.overview': '概览', 'tab.flashcards': '闪卡', 'tab.exams': '考试', 'tab.runner': '进行中', 'tab.review': '复习错题',
   xp: '经验值', streak: '连续学习', hearts: '爱心', due: '待复习卡片', day: '天',
   'start.flashcards': '复习到期卡片', 'start.exams': '选择考试', 'empty.flashcards': '还没有闪卡。可在下方添加，或请导师从回复中保存卡片。',

@@ -50,6 +50,7 @@ import { InputBar } from './skeleton/InputBar.tsx'
 import { todoDockEntry } from './skeleton/TodoPanel.tsx'
 import { installStopShortcut } from './stop-shortcut.ts'
 import { TRAJECTORY_VIEW_ID, resolveActiveView } from './view-selection.ts'
+import { CONVERSATION_TITLEBAR_ACTION_EVENT, type ConversationTitlebarAction } from './view-navigation.ts'
 import { createViewPins } from './view-pins.ts'
 import { en, ja, es, fr, de, ru, pt, tr, NS, zh, type ConversationKey } from './locales.ts'
 import { CONVERSATION_SETTINGS_NAMESPACE, type ConversationSettings } from '../submission-settings.ts'
@@ -333,8 +334,27 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     },
   })
 
+  ctx.effect(() => {
+    const onTitlebarAction = (event: Event): void => {
+      const action = (event as CustomEvent<{ action?: ConversationTitlebarAction }>).detail?.action
+      const layout = ctx.get('layout') as { toggleSidebar?: () => void } | undefined
+      if (action === 'toggle-sidebar') {
+        layout?.toggleSidebar?.()
+        return
+      }
+      if (action === 'search') {
+        window.setTimeout(() => {
+          document.querySelector<HTMLButtonElement>('[data-sidebar-search-button]')?.click()
+        }, 0)
+      }
+    }
+    window.addEventListener(CONVERSATION_TITLEBAR_ACTION_EVENT, onTitlebarAction)
+    return () => { window.removeEventListener(CONVERSATION_TITLEBAR_ACTION_EVENT, onTitlebarAction) }
+  }, 'ui-conversation: unified titlebar actions')
+
   const shellInjected: ConversationShellInjected = {
     openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
+    startSession: () => { (workspaceNavigation as WorkspaceNavigation & { startSession?: () => void }).startSession?.() },
   }
 
   const registerConversationRoot = () => slots.register({
@@ -352,6 +372,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       'conversation.session': { kind: 'single', scope: 'session' },
       'conversation.composer': { kind: 'chain', scope: 'session' },
       'conversation.composer.bar': { kind: 'single', scope: 'session-maybe' },
+      'conversation.composer.tutor': { kind: 'single', scope: 'session-maybe' },
       'conversation.input.dock': { kind: 'list', scope: 'session' },
       'conversation.hero.frame': { kind: 'hoc', scope: 'root' },
       'conversation.hero.brand.mark': { kind: 'single', scope: 'root' },
@@ -451,6 +472,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
 
   const registerHeader = () => slots.register({
     name: 'conversation.header',
+    locale: NS,
     children: {
       'conversation.header.leading': { kind: 'single', scope: 'root' },
       'conversation.session.header': { kind: 'single', scope: 'session' },

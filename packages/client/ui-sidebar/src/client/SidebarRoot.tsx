@@ -8,7 +8,7 @@
  * same top-down order) on one fade that ends with the slide. The bottom-pinned
  * settings control only fades. The workspace/session browsing region between
  * global panel rows and the foot is the `sidebar.workspaces` registrant's,
- * and the foot holds `sidebar.settings` plus `sidebar.footer.action`; the shell
+ * and the foot holds fixed Plugins/More rows plus `sidebar.settings`; the shell
  * hands them the wide flag (plus an expand request callback for the browser).
  * Through the browser's hookContext, the shell also hands it the scroller hook
  * that continues wheel scrolling over the sidebar viewport into its list.
@@ -22,9 +22,9 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import clsx from 'clsx'
 import {
-  FishLogo, IconAppsAddOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
+  IconEllipsisOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
   IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys,
-  Tooltip, useModalLayer,
+  Tooltip, useModalLayer, FishLogo,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
@@ -37,7 +37,13 @@ import css from './SidebarRoot.module.css'
 
 /** Wide-content unmount delay; matches the 150ms wide-content fade-out. */
 const COLLAPSE_SETTLE_MS = 150
-const STUDY_TOOL_PANEL_IDS = new Set(['study-stage-launcher', 'character-studio', 'exam-practice-launcher'])
+const STUDY_TOOL_PANEL_IDS = new Set([
+  'study-reading-desk', 'study-whiteboard', 'study-graphing', 'exam-practice-launcher', 'character-studio', 'study-stage-launcher',
+])
+const STUDY_TOOL_PANEL_ORDER: readonly string[] = [
+  'study-reading-desk', 'study-whiteboard', 'study-graphing',
+  'study-stage-launcher', 'exam-practice-launcher', 'character-studio',
+]
 
 type PanelRowProps =
   Pick<SidebarPanelMetadata, 'id' | 'label'>
@@ -89,8 +95,8 @@ function PanelRow({
         <button type="button" className={css.panelUnpin} aria-label={unpinLabel} onClick={(event) => {
           // Unpin is rendered only while this navigation also renders More.
           const navigation = event.currentTarget.closest('nav') as HTMLElement
-          const more = navigation.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement
-          focusWithoutRing(more)
+          const more = navigation.querySelector('button[aria-haspopup="menu"]')
+          if (more instanceof HTMLElement) focusWithoutRing(more)
           setPinned(id, false)
         }}>
           <IconPinFillRegular size={14} />
@@ -120,7 +126,7 @@ function PanelMoreMenu({ wide, label, entries, onOpen, onPinnedChange, trackEntr
               trackEntryClick({ menu_name: 'more', position: 'sidebar' })
               setOpen(value => !value)
             }}>
-            <span className={css.panelGlyph} aria-hidden="true"><IconAppsAddOutlineRegular size={wide ? 16 : 18} /></span>
+            <span className={css.panelGlyph} aria-hidden="true"><IconEllipsisOutlineRegular size={wide ? 16 : 18} /></span>
             {wide && <span className={clsx(css.panelTitle, css.wide)}>{label}</span>}
           </button>
         </Tooltip>
@@ -156,7 +162,9 @@ export function SidebarRoot({
   renderFactorySlot,
 }: SidebarRootComponentProps) {
   const panels = usePanels(snapshot => snapshot)
-  const studyPanels = panels.filter(({ id }) => STUDY_TOOL_PANEL_IDS.has(id))
+  const studyPanels = STUDY_TOOL_PANEL_ORDER
+    .map(id => panels.find(panel => panel.id === id))
+    .filter((panel): panel is SidebarPanelMetadata => panel !== undefined)
   const primaryPanels = panels.filter(({ id }) => id !== FIXED_PANEL_ID && !STUDY_TOOL_PANEL_IDS.has(id))
   const pluginPanel = panels.find(({ id }) => id === FIXED_PANEL_ID)
   const unpinned = useEntryPins(ids => ids)
@@ -251,11 +259,6 @@ export function SidebarRoot({
         aria-keyshortcuts={shortcut?.aria}
         onClick={() => { toggleSidebar() }}
       >
-        {!wide && !windowsTitlebar && (
-          <span className={css.railMark} aria-hidden="true">
-            {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
-          </span>
-        )}
         {/* Rail icons render at 18 (figma rail spec); expanded keeps the glyph-native sizes. */}
         <IconPanelLeftOutlineRegular className={css.panelIcon} size={wide || windowsTitlebar ? 16 : 18} />
         {!wide && renderSlot('sidebar.toggle.badge', {})}
@@ -286,35 +289,19 @@ export function SidebarRoot({
           traffic lights and keeps the toggle at the sidebar's top-right. */}
       {darwinDesktop && <div className={css.topStrip} data-window-drag>{toggle}</div>}
       <div className={css.logoRow} data-window-drag>
-        {/* Expanded, the brand doubles as a New Session shortcut while the
-            access snapshot allows `session/create` — except on macOS, where
-            it stays part of the logo row's window-drag surface. */}
-        {wide && (() => {
-          const identity = (
+        {wide && (
+          <span className={clsx(css.brand, css.wide)}>
             <span className={css.brandIdentity} aria-hidden="true">
               <span className={css.brandMark}>
-                {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
+                {renderSlot('sidebar.brand.mark', { size: 22 }, { fallback: <FishLogo size={22} /> })}
               </span>
               <span className={css.brandName}>
-                {renderSlot('sidebar.brand.name', {}, { fallback: <span className={css.fallbackBrandName}>{t('brand.localBuild')}</span> })}
+                {renderSlot('sidebar.brand.name', {}, { fallback: <span className={css.fallbackBrandName}>{t('brand.fullName')}</span> })}
               </span>
             </span>
-          )
-          return darwinDesktop || !canStartSession
-            ? <span className={clsx(css.brand, css.wide)}>{identity}</span>
-            : (
-              <button
-                type="button"
-                className={clsx(css.brand, css.wide)}
-                aria-label={t('session.new.label')}
-                aria-keyshortcuts={newShortcut?.aria}
-                onClick={openNewSession}
-              >
-                {identity}
-              </button>
-            )
-        })()}
-        {!darwinDesktop && toggle}
+          </span>
+        )}
+      {!darwinDesktop && toggle}
       </div>
 
       {/* The label fades before the hover/focus shortcut, including on translucent backgrounds. */}
@@ -354,22 +341,13 @@ export function SidebarRoot({
         >
           {panels.length > 0 && (
             <nav className={css.panelList} aria-label={t('panels.label')}>
-              {primaryPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+              {studyPanels.map(({ id, label }) => (
                 <PanelRow key={id} id={id} label={label} wide={wide}
                   unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
-                  canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
+                  canUnpin={false} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
                   trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />
               ))}
-              {wide && studyPanels.length > 0 && <details className={css.studyToolsGroup}>
-                <summary>{t('panels.studyTools')}</summary>
-                {studyPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
-                  <PanelRow key={id} id={id} label={label} wide={wide}
-                    unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
-                    canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
-                    trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />
-                ))}
-              </details>}
-              {!wide && studyPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+              {primaryPanels.filter(({ id }) => !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
                 <PanelRow key={id} id={id} label={label} wide={wide}
                   unpinLabel={t('panels.unpin', { name: label })} unpinTooltip={t('panels.unpinTooltip')}
                   canUnpin={hasEntryActions} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
@@ -395,10 +373,9 @@ export function SidebarRoot({
             canUnpin={false} setPinned={setPinned} usePanelInfo={usePanelInfo} selectPanel={selectPanel}
             trackEntryClick={trackEntryClick} renderFactorySlot={renderFactorySlot} />}
           {hasEntryActions && <PanelMoreMenu wide={wide} label={t('panels.more')}
-            entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
+            entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID && !STUDY_TOOL_PANEL_IDS.has(id))
               .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
             onOpen={openPanel} onPinnedChange={setPinned} trackEntryClick={trackEntryClick} renderSlot={renderSlot} />}
-          {renderSlot('sidebar.footer.action', { wide })}
         </div>
         <div className={css.settingsArea}>
           {renderSlot('sidebar.settings', { wide })}

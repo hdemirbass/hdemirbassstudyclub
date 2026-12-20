@@ -3,7 +3,7 @@
 
 import type { ReactNode, Ref } from 'react'
 import {
-  FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
+  IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
@@ -72,19 +72,15 @@ export interface HeroShellProps {
   children?: ReactNode
 }
 
-/** Static StudyClub book mark fallback. */
-function HeroFish() {
+/** Neutral 88px squircle book mark used when no tutor avatar registrant is mounted. */
+function HeroFallbackMark() {
   return (
-    <svg
-      className={css.fish}
-      width={34}
-      height={(34 * FISH_LOGO_VIEWBOX.height) / FISH_LOGO_VIEWBOX.width}
-      viewBox={`0 0 ${FISH_LOGO_VIEWBOX.width} ${FISH_LOGO_VIEWBOX.height}`}
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d={FISH_LOGO_PATH} fill="currentColor" />
-    </svg>
+    <span className={css.heroFallback} aria-hidden="true">
+      <svg width={34} height={34} viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M8 4v16" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    </span>
   )
 }
 
@@ -99,7 +95,7 @@ export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps)
       <div className={css.stack}>
         <div className={css.headline}>
           <span className={css.fishHitbox}>
-            {renderSlot('conversation.hero.brand.mark', { size: 88 }, { fallback: <HeroFish /> })}
+            {renderSlot('conversation.hero.brand.mark', { size: 88 }, { fallback: <HeroFallbackMark /> })}
           </span>
           <span className={css.titleGroup}>
             <span>{headline ?? t('hero.headline')}</span>

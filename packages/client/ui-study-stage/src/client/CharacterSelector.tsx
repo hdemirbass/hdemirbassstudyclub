@@ -1,6 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { avatarFor, readCharacterLibrary, saveCharacterLibrary, subscribeCharacterLibrary, useCharacterImage } from './character-store.ts'
 import { CharacterStudio } from './CharacterStudio.tsx'
@@ -74,6 +74,22 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
   }, [])
   const [studioOpen, setStudioOpen] = useState(false)
   const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent): void => {
+      if (rootRef.current !== null && !rootRef.current.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
   const [mood, setMood] = useState<import('../characters.ts').TutorMood>('neutral')
   useEffect(() => {
     const onMood = (event: Event): void => {
@@ -93,19 +109,17 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
     setOpen(false)
   }
   return <>
-    <div className={css.selectorRoot}>
-      <button type="button" className={css.selectorTrigger} aria-label={t('character.selector')} aria-haspopup="listbox"
+    <div ref={rootRef} className={css.selectorRoot}>
+      <button type="button" className={css.selectorTrigger} aria-label={t('character.selector')} title={displayName(active.name, active.id)} aria-haspopup="listbox"
         aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <img src={avatar} alt="" draggable={false} className={css.selectorAvatar} />
-        <span className={css.selectorDetails}><strong>{library.mode === 'none' ? t('character.none') : displayName(active.name, active.id)}</strong></span>
-        <span aria-hidden="true" className={css.selectorChevron}>▾</span>
       </button>
-      {open && <div className={css.tutorPopover}>
+      {open && <MenuSurface className={css.tutorPopover}>
         <div className={css.tutorList} role="listbox" aria-label={t('character.selector')}>
           {library.characters.map(character => <TutorOption key={character.id} character={character} active={library.mode !== 'none' && library.mode !== 'dual' && active.id === character.id}
             label={displayName(character.name, character.id)} bio={character.bio || character.role} activeLabel={t('character.active')}
             onSelect={() => selectTutor(character.id)} />)}
-          <button type="button" className={css.tutorOption} aria-selected={library.mode === 'none'} onClick={() => {
+          <button type="button" role="option" aria-selected={library.mode === 'none'} className={css.tutorOption} onClick={() => {
             saveCharacterLibrary({ ...library, mode: 'none' }); setOpen(false)
           }}><span className={css.normalIcon} aria-hidden="true">○</span><span className={css.tutorOptionText}><strong>{t('character.none')}</strong><small>{t('character.normalModeHint')}</small></span></button>
         </div>
@@ -114,15 +128,15 @@ export function CharacterSelector({ t }: PropsLocale<'studyStage'>): ReactNode {
           saveCharacterLibrary({ ...library, mode })
           document.dispatchEvent(new CustomEvent('dsh-study-stage:mode', { detail: mode }))
         }} /></label>
+        <details className={css.reactionCard}>
+          <summary>{t('reply.latest')}</summary>
+          <div className={css.reactionBody}>
+            <img draggable={false} className={css.reactionAvatar} src={reactionAvatar} alt="" />
+            <span><strong>{active.name}</strong><small>{t(`mood.${mood}`)}</small></span>
+          </div>
+        </details>
         <Button size="sm" variant="outline" onClick={() => { setStudioOpen(true); setOpen(false) }}>{t('character.manage')}</Button>
-      </div>}
-      <details className={css.reactionCard}>
-        <summary>{t('reply.latest')}</summary>
-        <div className={css.reactionBody}>
-          <img draggable={false} className={css.reactionAvatar} src={reactionAvatar} alt="" />
-          <span><strong>{active.name}</strong><small>{t(`mood.${mood}`)}</small></span>
-        </div>
-      </details>
+      </MenuSurface>}
     </div>
     <CharacterStudio open={studioOpen} onClose={() => setStudioOpen(false)} library={library} t={t} />
   </>
