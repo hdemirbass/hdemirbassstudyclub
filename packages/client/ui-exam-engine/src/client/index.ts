@@ -40,14 +40,15 @@ export function apply(ctx: Context): void {
     inject: (_sessionId: SessionId): ExamPracticeInjected => ({ remote: ctx.remote.examEngine }),
   }, ExamPracticeView))
   const onOpen = (): void => {
-    ctx.layout.selectPanel('conversation' as MainPanelId)
+    try { window.sessionStorage.setItem('dsh:pending-conversation-view', 'study-practice') } catch { /* storage optional */ }
+    ctx.layout.selectPanel(null)
     window.setTimeout(() => {
       window.dispatchEvent(new CustomEvent('dsh:conversation-select-view', { detail: { view: 'study-practice' } }))
-    }, 0)
+    }, 80)
   }
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-    name: 'sidebar.panellist', id: 'exam-practice-launcher' as MainPanelId, order: -1, locale: NS,
-    label: () => t('sidebar.title'),
+    name: 'sidebar.panellist', id: 'exam-practice-launcher' as MainPanelId, order: -3, locale: NS,
+    label: () => t('view.label'),
   }, PracticePanelIcon))
   ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main', key: 'exam-practice-launcher' as MainPanelId, locale: NS,

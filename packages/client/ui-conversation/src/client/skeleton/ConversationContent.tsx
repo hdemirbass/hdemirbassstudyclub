@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
+import { IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
 import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
@@ -135,7 +136,7 @@ export function ConversationContent(props: ConversationContentProps) {
   const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
   const heroWorkspaceRow = (
     <details ref={heroSettingsRef} className={css.heroSettings}>
-      <summary>{t('hero.settings')}</summary>
+      <summary><IconSettingsOutlineRegular size={14} />{t('hero.settings')}</summary>
       <div className={clsx(css.heroWorkspaceRow, css.heroSettingsBody)}>
       <WorkspaceChip
         buttonRef={pickerAnchor}
@@ -195,7 +196,10 @@ export function ConversationContent(props: ConversationContentProps) {
   const composerBar = (
     <div className={clsx(css.composerStack, hero && css.composerHero)}>
       {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
-      {hero && heroWorkspaceRow}
+      <div className={css.composerAboveRow}>
+        <div className={css.composerTutorSeat}>{renderSlot('conversation.composer.tutor', { placement: hero ? 'hero' : 'session' })}</div>
+        {hero && heroWorkspaceRow}
+      </div>
       {!hero && zone !== undefined && renderSlot('conversation.input.dock', zone)}
       {inputBar}
     </div>

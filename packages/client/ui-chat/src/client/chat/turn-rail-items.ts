@@ -9,6 +9,7 @@
 import type {} from '@deepseek-ai/dsh-session-turn-outline/client'
 import { SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type { TurnNavigationItem } from '../contract/snapshot.ts'
+import { visibleAssistantText } from './visible-assistant-text.ts'
 
 /** One rail mark: a loaded Turn scrolls to its row; an unloaded one pages history through its seq first. */
 export interface TurnRailItem {
@@ -24,6 +25,11 @@ export interface TurnRailItem {
 }
 
 const EMPTY_ITEMS: readonly TurnRailItem[] = []
+
+/** Strip tutor mood tags from a rail hover preview and tidy the spaces they leave. */
+function railPreview(text: string): string {
+  return visibleAssistantText(text).replace(/[ \t]{2,}/g, ' ').trim()
+}
 
 /**
  * Structurally narrow one wire outline entry (projection values cross the
@@ -70,8 +76,8 @@ export function mergeTurnRailItems(
     if (entry === undefined) continue
     byTurn.set(entry.turn, {
       turn: entry.turn,
-      prompt: entry.prompt,
-      response: entry.response,
+      prompt: railPreview(entry.prompt),
+      response: railPreview(entry.response),
       anchor: { kind: 'unloaded', seq: entry.seq },
     })
   }
@@ -79,8 +85,8 @@ export function mergeTurnRailItems(
     const preview = byTurn.get(item.turn)
     byTurn.set(item.turn, {
       turn: item.turn,
-      prompt: item.prompt !== '' ? item.prompt : preview?.prompt ?? '',
-      response: item.response !== '' ? item.response : preview?.response ?? '',
+      prompt: railPreview(item.prompt !== '' ? item.prompt : preview?.prompt ?? ''),
+      response: railPreview(item.response !== '' ? item.response : preview?.response ?? ''),
       anchor: { kind: 'loaded', key: item.anchorKey },
     })
   }

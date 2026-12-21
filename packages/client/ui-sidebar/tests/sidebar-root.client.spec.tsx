@@ -340,7 +340,7 @@ describe('SidebarRoot shell', () => {
     expect(b.regionOwner().wide).toBe(true)
     // The settings seat rides the same wide flag (ui-settings renders the row).
     expect(b.settingsOwner().wide).toBe(true)
-    expect(b.footerActionOwner().wide).toBe(true)
+    expect(screen.queryByTestId('footer-action-seat')).toBeNull()
     expect(b.sessionActionOwner().wide).toBe(true)
     // The HOC layer receives the New-session row content as its children.
     expect(b.sessionActionChildren()).toBeTruthy()
@@ -361,7 +361,7 @@ describe('SidebarRoot shell', () => {
     vi.advanceTimersByTime(200)
     b.rerender({})
     expect(b.regionOwner().wide).toBe(false)
-    expect(b.footerActionOwner().wide).toBe(false)
+    expect(screen.queryByTestId('footer-action-seat')).toBeNull()
     expect(b.sessionActionOwner().wide).toBe(false)
     expect(screen.getByTestId('region')).toBeTruthy()
     b.regionOwner().expandSidebar()

@@ -25,10 +25,15 @@
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
-/* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
-   opaque fill here would sit on top of it and block the window vibrancy. */
+/* Solid macOS sidebar surface on every platform. */
 :global([data-platform='darwin']) .root {
-  background: transparent;
+  background: var(--dsw-specific-sidebar-fill);
+}
+
+.root.quietBars {
+  --dsh-scrollbar-thumb: transparent;
+  --dsh-scrollbar-thumb-hover: transparent;
+  transition: --dsh-scrollbar-thumb 200ms linear 500ms, --dsh-scrollbar-thumb-hover 200ms linear 500ms;
 }
 
 /* Rail geometry (figma rail spec): 36x36 control boxes centered in the 56px
@@ -92,88 +97,111 @@
 }
 
 :global([data-windows-titlebar]) .collapsed .newSession {
-  position: fixed;
-  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
-  left: 48px;
+  container-type: inline-size;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 34px;
+  padding: 0 10px;
   margin: 0;
+  box-sizing: border-box;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-specific-input-major);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .newSession:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* The rail stacks the occupant's controls under the New session icon. */
+.collapsed .newSessionRow {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+
+.collapsed :where(:scope, *) .newSession {
+  flex: none;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: none;
-  z-index: 30;
-  -webkit-app-region: no-drag;
+  margin: 0;
+  gap: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+  transition: none;
 }
 
-:global([data-windows-titlebar]) .railIn .iconButton,
-:global([data-windows-titlebar]) .railIn .newSession {
-  animation: none;
+@media (hover: hover) {
+  .collapsed :where(:scope, *) .newSession:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 
-:global([data-windows-titlebar]) .collapsed .toggle,
-:global([data-windows-titlebar]) .collapsed .newSession {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-secondary);
+.newSessionLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-:global([data-windows-titlebar]) .collapsed .toggle .panelIcon {
-  display: inline;
+.collapsed :where(:scope, *) .newSessionLabel {
+  max-width: 0;
 }
 
-/* Scrollbars in the column are a pointer affordance: the shell adds this
-   class whenever the pointer is not inside (SidebarRoot.tsx tracks it),
-   and rebinding ui-theme's indirection pair to `transparent` takes the thumb
-   out of every scroll region nested under it — the workspace browser's
-   session list. `transparent` rather than `display: none` on the bar:
-   the reservation (`scrollbar-gutter: stable` on the list) stays in force, so
-   revealing the thumb never reflows a row. Rebinding contract and the two
-   rendering paths it reaches: ui-theme's README.
-   The thumb stays drawn for 500ms after the pointer leaves, then fades out
-   linearly over 200ms; an eased or shorter fade of this pale thumb completes
-   most of its change in a few frames and reads as a cut. Only the quiet state
-   carries the transition, so a reveal is immediate and a pointer that returns
-   during the delay sees no change. The collapse rule's `transition: width`
-   below replaces this one, so a leave during collapse or expand hides at once. */
-.root.quietBars {
-  --dsh-scrollbar-thumb: transparent;
-  --dsh-scrollbar-thumb-hover: transparent;
-  transition:
-    --dsh-scrollbar-thumb 200ms linear 500ms,
-    --dsh-scrollbar-thumb-hover 200ms linear 500ms;
+.newSessionLabelMask { flex: 1; min-width: 0; display: flex; justify-content: center; }
+
+.newSessionContent { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; }
+.newSessionContent > svg { flex: none; }
+
+.newSessionShortcut {
+  opacity: 0;
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
+  font-weight: 400;
 }
 
-/* The width follows the frame's track easing, which its owner props report. */
-.root[data-sidebar-animating] {
-  transition: width var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+.newSession:focus-visible .newSessionShortcut {
+  opacity: 1;
 }
 
-/* Collapse phase 1: the whole frozen-width content fades out in place over
-   150ms; at settle the children unmount/snap to the rail layout. */
+@media (hover: hover) {
+  .newSession:hover .newSessionShortcut {
+    opacity: 1;
+  }
+}
+
 .fading > * {
   opacity: 0;
-  transition: opacity 150ms var(--ds-ease-in-out);
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Wide-only content fades back in on expand remount. */
 .wide {
-  animation: wide-in 200ms var(--ds-ease-in-out);
+  animation: wide-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes wide-in {
   from { opacity: 0; }
 }
 
-/* At the 150ms rail settle, the upper controls enter from the former
-   rail right edge over the remaining 150ms of the AppFrame track transition.
-   The bottom-pinned settings seat shares their opacity timeline but stays
-   horizontally fixed. Only a live collapse gets .railIn; a cold collapsed
-   render stays static. The New Session row animates each direct output of its
-   slot. Only the slot's children outlets are transparent: a layer's own wrapper
-   moves as one item, not together with a second animation on its descendants.
-   A layer from another package sits between `.railIn` and this package's
-   content in that outlet, which starts this package's style scope again;
-   naming `:scope` lets `.railIn` match outside the scope, and `:where()`
-   keeps the specificity. The `.collapsed` rules for the New session button
-   below use the same form. */
 .railIn .iconButton,
 .railIn .newSessionRow > :global([data-slot='sidebar.session.action']) > *,
 .railIn .newSessionRow [data-slot-children='sidebar.session.action']:where(:scope, *):not(:where(
@@ -203,11 +231,6 @@
   from { opacity: 0; }
 }
 
-/* macOS hiddenInset titlebar: the strip spans the column's top edge (negative
-   margins cancel the root padding) so it clears the traffic lights at
-   (16, 18). The strip marks itself `data-window-drag` in markup (SidebarRoot), so
-   its own run is the column's draggable geometry and no frame band has to match
-   the strip's height; the toggle inside subtracts via the base.css rule. */
 .topStrip {
   flex: none;
   display: flex;
@@ -216,9 +239,6 @@
   height: 52px;
   box-sizing: border-box;
   margin: -6px calc(-1 * var(--dsh-sidebar-inline-padding)) 0;
-  /* The 2px foot centres the 28px toggle at y 25, level with the collapsed
-     seat (ui-layout .leadingSeat, top 11) and the conversation title row, so
-     collapse/expand never shifts it vertically. */
   padding: 0 12px 2px;
 }
 
@@ -226,36 +246,19 @@
   transform: translateX(4px);
 }
 
-/* Window fullscreen hides the traffic lights (html[data-fullscreen], desktop
-   preload): the toggle takes their spot at the strip's left edge. */
 :global([data-fullscreen]) .topStrip {
   justify-content: flex-start;
 }
 
-/* The strip's full 52px foot leaves the wordmark too low; the content column
-   tucks 12px back under it, still clear of the toggle (28px control centered
-   in the strip ends at y 40). */
 .topStrip + .logoRow {
   margin-top: -12px;
 }
 
-/* Logo row: 8px vertical and leading padding, with no trailing padding or
-   bottom margin. Expanded keeps the panel toggle at the
-   right edge; the rail gives every control the same base left anchor before
-   the shared entry translation is applied. macOS hiddenInset titlebar: the row
-   is marked `data-window-drag` in markup (SidebarRoot), so ui-web base.css's
-   single darwin rule carries the drag over its own box — below the top strip
-   (40–100px: the strip's 52px foot with the row's -12px tuck). The brand rides
-   that box (SidebarRoot renders the wordmark as a plain span there, so the
-   drag-row controls rule never subtracts it); the dedicated New Session
-   button below keeps the pointer and keyboard paths. Safe as a drag
-   source: it precedes the sidebar's overlay slots in document order, so their
-   no-drag still wins. */
 .logoRow {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 8px;
   height: 60px;
   padding: 8px 0 8px 8px;
@@ -269,48 +272,25 @@
   padding: 0;
   margin-bottom: 12px;
   justify-content: flex-start;
-  /* The settled rail's 36px toggle is wider than this 35px row; the base row's clip would cut
-     the control's right edge, so the rail stops clipping once the slide has settled. */
   overflow: visible;
 }
 
-/* Brand group (figma I133:7632): the full wordmark rides the text ink
-   (figma flows: the main-screen instance is black; blue is brand
-   emphasis only). A button only in behavior (New Session shortcut): the
-   pointer cursor is the sole affordance — no hover chrome on the mark. */
 .brand {
   flex: 1;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   overflow: hidden;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-/* On macOS the brand is a window-drag surface, not a New Session button;
-   a pointer cursor would promise a click that drags the window instead. */
-:global([data-platform='darwin']) .brand {
   cursor: default;
+  user-select: none;
 }
 
-/* Mark and name share a baseline; each slot owns only its artwork and width. */
 .brandIdentity {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 24px;
   min-width: 0;
-}
-
-.brandMark {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .brandName {
@@ -322,12 +302,36 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 24px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+}
+
+.brandWordmark {
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brandBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-specific-brand-badge-bg);
+  color: var(--dsw-specific-brand-badge-ink);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .fallbackBrandName {
   font-size: 17px;
-  letter-spacing: 0px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -345,6 +349,7 @@
   background: transparent;
   cursor: pointer;
   color: var(--dsw-alias-label-secondary);
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
@@ -353,8 +358,6 @@
   }
 }
 
-/* The toggle is flush with .logoRow, which clips its own overflow, so an outward ring loses
-   the pixels that leave the row. Draw this control's ring inside its own box instead. */
 .iconButton.toggle:focus-visible {
   outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: -2px;
@@ -363,29 +366,13 @@
 .collapsed .iconButton {
   width: 36px;
   height: 36px;
-  /* Rail hovers share the panel rows' and New Session's 12px rounding. */
-  border-radius: var(--dsw-radius-md);
-}
-
-/* The collapsed rail keeps the study-book mark stable through hover/focus;
-   clicking the control still expands the sidebar. */
-.collapsed .toggle .panelIcon {
-  display: none;
-}
-
-.railMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Rail icons ride the primary ink (figma rail spec); expanded keeps the
-   secondary icon-button ink. */
-.collapsed .iconButton {
   color: var(--dsw-alias-label-primary);
 }
 
-/* New session fills the row; the session-action HOC layer renders it, then the occupant's controls. */
+.panelIcon {
+  flex: none;
+}
+
 .newSessionRow {
   flex: none;
   display: flex;
@@ -394,133 +381,30 @@
   margin: 0 calc(var(--dsh-sidebar-paint-inset) + 1px) 6px;
 }
 
-/* New Session: 38px bar, 12px radius (figma 133:7634 geometry, squared-off
-   corners); collapsed it renders as the rail's plain icon control. */
 .newSession {
-  container-type: inline-size;
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  height: 38px;
-  padding: 8px 12px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
   margin: 0;
   box-sizing: border-box;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--dsw-alias-border-l1);
   border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-button-elevated-fill);
+  background: var(--dsw-specific-input-major);
   color: var(--dsw-alias-label-primary);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 22px;
+  line-height: 20px;
   cursor: pointer;
   overflow: hidden;
-}
-
-@media (hover: hover) {
-  .newSession:hover {
-    background: var(--dsw-alias-button-floating-hover);
-  }
-}
-
-:global([data-platform='darwin']) :where(.root:not([role='dialog'])) .newSession {
-  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
-}
-
-/* macOS: the themed elevated fill reads as a foreign slab on the vibrancy
-   sidebar; a white wash sits in the glass like native macOS sidebar
-   controls; the glass tokens lower its alpha in dark mode. Window fullscreen
-   paints the opaque Web sidebar fill, so the Web control fills return. */
-:global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession {
-  background: var(--dsw-specific-sidebar-glass-fill);
-}
-
-@media (hover: hover) {
-  :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-hover);
-  }
-}
-
-/* The rail stacks the occupant's controls under the New session icon. */
-.collapsed .newSessionRow {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  margin: 0 0 12px;
-}
-
-.collapsed :where(:scope, *) .newSession {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  margin: 0;
-  gap: 0;
-  border-color: transparent;
-  background: transparent;
-}
-
-@media (hover: hover) {
-  .collapsed :where(:scope, *) .newSession:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
-  }
-}
-
-:global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession {
-  background: var(--dsw-specific-sidebar-glass-collapsed-fill);
-}
-
-@media (hover: hover) {
-  :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-collapsed-hover);
-  }
-}
-
-.newSessionLabel {
-  max-width: 200px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.collapsed :where(:scope, *) .newSessionLabel {
-  max-width: 0;
-}
-
-.newSessionLabelMask { flex: 1; min-width: 0; }
-
-.newSession:focus-visible .newSessionLabelMask:has(+ .newSessionShortcut) {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
-}
-
-@media (hover: hover) {
-  .newSession:hover .newSessionLabelMask:has(+ .newSessionShortcut) {
-    overflow: hidden;
-    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
-  }
-}
-.newSessionContent { display: flex; width: 100cqw; align-items: center; justify-content: center; gap: 6px; }
-.newSessionContent > svg { flex: none; }
-
-.newSessionShortcut {
-  opacity: 0;
-  display: inline-flex;
-  flex: none;
-  pointer-events: none;
-  font-weight: 400;
-}
-
-.newSession:focus-visible .newSessionShortcut {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .newSession:hover .newSessionShortcut {
-    opacity: 1;
-  }
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scrollRegion {
@@ -581,7 +465,7 @@
   inset-inline: 0;
   bottom: 0;
   height: 24px;
-  background: linear-gradient(to bottom, transparent, var(--dsw-specific-sidebar-fill));
+  background: transparent;
   pointer-events: none;
 }
 
@@ -703,12 +587,6 @@
   .panelEntry:has(.panelUnpin):has(:focus-visible) .panelTrailing { opacity: 0; }
 }
 
-.studyToolsGroup { margin: 2px 6px 8px; }
-.studyToolsGroup > summary { padding: 7px 10px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; border-radius: var(--dsw-radius-sm); }
-.studyToolsGroup > summary::-webkit-details-marker { display: none; }
-.studyToolsGroup[open] > summary, .studyToolsGroup > summary:hover { background: var(--dsw-alias-interactive-bg-hover); }
-.studyToolsGroup .panelEntry { margin-inline: 0; }
-
 .panelList {
   grid-column: 2;
   grid-row: 2;
@@ -768,6 +646,7 @@
 }
 
 .panelGlyph {
+  color: var(--dsw-alias-label-secondary);
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -775,6 +654,7 @@
 }
 
 .panelTitle {
+  font-size: 13px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -819,8 +699,12 @@
    button geometry and hover chrome. */
 .footArea {
   flex: none;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--dsw-alias-border-l1);
 }
 
 .settingsArea,
@@ -832,6 +716,9 @@
 
 .footerActions {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
 }
 
 .collapsed .footArea {
@@ -866,5 +753,10 @@
   /* The delay is not motion: keep it and drop only the fade. */
   .root.quietBars {
     transition-duration: 0s;
+  }
+
+  .newSession,
+  .iconButton {
+    transition: none;
   }
 }

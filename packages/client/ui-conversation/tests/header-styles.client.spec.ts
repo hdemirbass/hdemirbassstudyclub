@@ -11,13 +11,13 @@ describe('conversation header geometry', () => {
     expect(narrow).toContain('padding-left: 0')
   })
 
-  it('keeps the single-line header at the shared 76px height', () => {
-    expect(css.match(/\.header\s*\{([^}]*)\}/)?.[1]).toContain('min-height: 76px')
-    expect(css.match(/\.viewTabs\s*\{([^}]*)\}/)?.[1]).toContain('min-height: 25px')
-    // The tab's 35px press target sits 10px above its 25px row through a negative top margin.
-    expect(css.match(/\.tab\s*\{([^}]*)\}/)?.[1]).toContain('min-height: 35px')
-    expect(css.match(/\.tab\s*\{([^}]*)\}/)?.[1]).toContain('margin: -10px calc(-1 * var(--dsh-tab-hit-inline)) 0')
-    expect(css.match(/\.tab\s*\{([^}]*)\}/)?.[1]).toContain('padding: 10px var(--dsh-tab-hit-inline) 9px')
+  it('keeps the unified single-line header at 52px with compact segmented tabs', () => {
+    const header = css.match(/\.header\s*\{([^}]*)\}/)?.[1]
+    expect(header).toContain('min-height: 52px')
+    expect(header).toContain('height: 52px')
+    expect(css.match(/\.viewTabs\s*\{([^}]*)\}/)?.[1]).toContain('min-height: 28px')
+    expect(css.match(/\.tab\s*\{([^}]*)\}/)?.[1]).toContain('min-height: 26px')
+    expect(css.match(/\.tabActive\s*\{([^}]*)\}/)?.[1]).toContain('background: var(--dsw-alias-interactive-bg-active)')
   })
 
   it('clips overflowing title actions and fades them inside the gap before the next control', () => {
@@ -32,8 +32,8 @@ describe('conversation header geometry', () => {
     expect(css.match(/^\.headerCorner\s*\{([^}]*)\}/m)?.[1]).toContain('margin-left: 8px')
   })
 
-  it('uses 32px between view labels without changing the action gap', () => {
-    expect(css.match(/\.viewTabs\s*\{([^}]*)\}/)?.[1]).toContain('gap: 32px')
-    expect(css.match(/\.tabs\s*\{([^}]*)\}/)?.[1]).toContain('gap: 16px 20px')
+  it('uses compact segmented spacing without expanding the header height', () => {
+    expect(css.match(/\.viewTabs\s*\{([^}]*)\}/)?.[1]).toContain('gap: 2px')
+    expect(css.match(/\.tabs\s*\{([^}]*)\}/)?.[1]).toContain('gap: 8px')
   })
 })

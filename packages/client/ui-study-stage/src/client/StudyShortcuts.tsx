@@ -1,7 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button, IconThinkOutlineRegular, IconUserOutlineRegular,
+  Button, IconDataOutlineRegular, IconEditOutlineRegular, IconListPenOutlineRegular,
+  IconThinkOutlineRegular, IconUserOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { CharacterStudio } from './CharacterStudio.tsx'
@@ -16,6 +17,21 @@ export function StudyStagePanelIcon({ size }: PropsRuntime<'sidebar.panellist'>)
 /** Character Studio launcher icon shown in the global panel list. */
 export function CharacterStudioPanelIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
   return <IconUserOutlineRegular size={size} />
+}
+
+/** Reading Desk launcher icon shown inside Study Tools. */
+export function ReadingDeskPanelIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
+  return <IconListPenOutlineRegular size={size} />
+}
+
+/** Whiteboard launcher icon shown inside Study Tools. */
+export function WhiteboardPanelIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
+  return <IconEditOutlineRegular size={size} />
+}
+
+/** Graphing Calculator launcher icon shown inside Study Tools. */
+export function GraphingPanelIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
+  return <IconDataOutlineRegular size={size} />
 }
 
 /** Props for a root-panel shortcut that opens a Session-bound Conversation View. */

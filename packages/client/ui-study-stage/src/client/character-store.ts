@@ -270,3 +270,140 @@ export function useCharacterImage(reference: string | undefined): string | undef
   }, [reference])
   return resolved
 }
+
+
+const THUMBNAIL_SIZE = 256
+const THUMBNAIL_QUALITY_TIMEOUT_MS = 5_000
+
+/** Blob-promise cache keyed by immutable stored reference — never caches object URLs. */
+const thumbnailCache = new Map<string, Promise<Blob | undefined>>()
+
+function readImageKey(db: IDBDatabase, key: string): Promise<Blob | undefined> {
+  return new Promise<Blob | undefined>((resolve, reject) => {
+    const request = db.transaction(IMAGE_STORE, 'readonly').objectStore(IMAGE_STORE).get(key)
+    request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : undefined)
+    request.onerror = () => reject(request.error ?? new Error('Could not load this character photo.'))
+  })
+}
+
+function writeImageKey(db: IDBDatabase, key: string, blob: Blob): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(IMAGE_STORE, 'readwrite')
+    transaction.objectStore(IMAGE_STORE).put(blob, key)
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error ?? new Error('Could not save this character photo.'))
+    transaction.onabort = () => reject(transaction.error ?? new Error('Could not save this character photo.'))
+  })
+}
+
+function canvas2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  try { return canvas.getContext('2d') } catch { return null }
+}
+
+function encodeCanvas(canvas: HTMLCanvasElement, type: string): Promise<Blob | undefined> {
+  return new Promise<Blob | undefined>((resolve) => {
+    let settled = false
+    const finish = (blob: Blob | undefined): void => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(blob)
+    }
+    const timer = setTimeout(() => finish(undefined), THUMBNAIL_QUALITY_TIMEOUT_MS)
+    try {
+      canvas.toBlob(blob => finish(blob ?? undefined), type)
+    } catch {
+      finish(undefined)
+    }
+  })
+}
+
+/** Square center-crop downscale to 256×256 (step halving for large images); WebP first, PNG fallback. */
+async function makeThumbnailBlob(source: Blob): Promise<Blob | undefined> {
+  if (typeof document === 'undefined' || typeof createImageBitmap !== 'function') return undefined
+  let bitmap: ImageBitmap | undefined
+  try {
+    bitmap = await createImageBitmap(source)
+    const width = bitmap.width
+    const height = bitmap.height
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return undefined
+    let side = Math.floor(Math.min(width, height))
+    let sourceX = Math.max(0, Math.floor((width - side) / 2))
+    let sourceY = Math.max(0, Math.floor((height - side) / 2))
+    let drawable: CanvasImageSource = bitmap
+    while (side > THUMBNAIL_SIZE * 2) {
+      const nextSide = Math.max(THUMBNAIL_SIZE, Math.floor(side / 2))
+      const stepCanvas = document.createElement('canvas')
+      stepCanvas.width = nextSide
+      stepCanvas.height = nextSide
+      const ctx = canvas2d(stepCanvas)
+      if (ctx === null) return undefined
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(drawable, sourceX, sourceY, side, side, 0, 0, nextSide, nextSide)
+      drawable = stepCanvas
+      sourceX = 0
+      sourceY = 0
+      side = nextSide
+    }
+    const out = document.createElement('canvas')
+    out.width = THUMBNAIL_SIZE
+    out.height = THUMBNAIL_SIZE
+    const outCtx = canvas2d(out)
+    if (outCtx === null) return undefined
+    outCtx.imageSmoothingEnabled = true
+    outCtx.imageSmoothingQuality = 'high'
+    outCtx.drawImage(drawable, sourceX, sourceY, side, side, 0, 0, THUMBNAIL_SIZE, THUMBNAIL_SIZE)
+    return (await encodeCanvas(out, 'image/webp')) ?? (await encodeCanvas(out, 'image/png'))
+  } catch {
+    return undefined
+  } finally {
+    try { bitmap?.close() } catch { /* already closed or closed by browser */ }
+  }
+}
+
+/** Read the cached thumbnail from the existing store, or lazily backfill `${ref}:thumb` from the full image. */
+async function loadThumbnailBlob(reference: string): Promise<Blob | undefined> {
+  const thumbKey = `${reference}:thumb`
+  const db = await openDatabase()
+  const cached = await readImageKey(db, thumbKey)
+  if (cached !== undefined) return cached
+  const full = await readImageKey(db, reference)
+  if (full === undefined) return undefined
+  const thumb = await makeThumbnailBlob(full)
+  if (thumb === undefined) return undefined
+  try { await writeImageKey(db, thumbKey, thumb) } catch { /* caching to IndexedDB is best-effort */ }
+  return thumb
+}
+
+function cachedThumbnailBlob(reference: string): Promise<Blob | undefined> {
+  let pending = thumbnailCache.get(reference)
+  if (pending === undefined) {
+    pending = loadThumbnailBlob(reference).catch(() => undefined)
+    thumbnailCache.set(reference, pending)
+  }
+  return pending
+}
+
+/** Resolve a downscaled thumbnail object URL for small avatars, falling back to the full image when unavailable. */
+export function useCharacterThumbnail(reference: string | undefined): string | undefined {
+  const fullImage = useCharacterImage(reference)
+  const [thumbUrl, setThumbUrl] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    let active = true
+    let objectUrl: string | undefined
+    setThumbUrl(undefined)
+    if (reference !== undefined && reference.startsWith(IMAGE_REFERENCE)) {
+      void cachedThumbnailBlob(reference).then(blob => {
+        if (!active || blob === undefined) return
+        objectUrl = URL.createObjectURL(blob)
+        setThumbUrl(objectUrl)
+      })
+    }
+    return () => {
+      active = false
+      if (objectUrl !== undefined) URL.revokeObjectURL(objectUrl)
+    }
+  }, [reference])
+  return thumbUrl ?? fullImage
+}

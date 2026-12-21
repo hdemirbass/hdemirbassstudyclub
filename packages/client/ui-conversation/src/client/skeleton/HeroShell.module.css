@@ -55,6 +55,23 @@
   flex: none;
   align-items: center;
   justify-content: center;
+  width: 88px;
+  height: 88px;
+}
+
+.heroFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  box-sizing: border-box;
+  border-width: 0.5px;
+  border-style: solid;
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-specific-composer-surface);
+  color: var(--dsw-alias-label-primary);
 }
 
 /* The static study mark uses the headline's primary ink. */

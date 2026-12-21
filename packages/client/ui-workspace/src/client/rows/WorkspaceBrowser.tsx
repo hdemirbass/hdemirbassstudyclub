@@ -23,7 +23,7 @@ import {
   AnimatedRows, HoverCardGroup, IconArchiveCheckOutlineRegular, IconArchiveOffOutlineRegular, IconArchiveOutlineRegular,
   IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular,
   IconFlatListOutlineRegular, IconFolderCloseRegular, IconProjectAddOutlineRegular,
-  IconQueueOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular,
+  IconQueueOutlineRegular, IconSearchOutlineRegular,
   IconWorkspaceTreeOutlineRegular, Menu, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
@@ -199,7 +199,7 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
             aria-label={t('viewOptions.label')}
             onClick={() => { setOpen(v => !v) }}
           >
-            <IconSlidersTwoOutlineRegular />
+            <IconChevronsUpDownOutlineRegular size={16} />
           </button>
         </Tooltip>
       )}
@@ -1286,6 +1286,7 @@ export function WorkspaceBrowser({
                 <button
                   type="button"
                   className={css.searchButton}
+                  data-sidebar-search-button=""
                   aria-label={t('search.sessions.aria')}
                   aria-keyshortcuts={searchShortcut?.aria}
                   aria-expanded={searchExpanded}
@@ -1293,7 +1294,7 @@ export function WorkspaceBrowser({
                     requestSearch()
                   }}
                 >
-                  <IconSearchOutlineRegular size={searchExpanded ? 11 : 14} />
+                  <IconSearchOutlineRegular size={16} />
                 </button>
               </Tooltip>
               <input

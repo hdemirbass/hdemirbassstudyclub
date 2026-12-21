@@ -380,16 +380,24 @@ describe('the chip introduce cue', () => {
 })
 
 describe('the session-header label', () => {
-  it('names the preset the session runs, and never offers a switch', async () => {
+  it('names a non-standard preset the session runs, and never offers a switch', async () => {
     const { load } = renderLabel({
       blank: false,
-      projectionValues: { agentPreset: 'standard' },
-    })
+      projectionValues: { agentPreset: 'minimal' },
+    }, { options: [{ id: 'standard' }, { id: 'minimal' }] })
 
     await waitFor(() => { expect(load).toHaveBeenCalledTimes(1) })
     // A control here would promise a switch the host refuses outright.
     expect(screen.queryByRole('button')).toBeNull()
-    expect(screen.getByTitle(en.presetStandardDescription).textContent).toBe(en.presetStandardName)
+    expect(screen.getByTitle(en.presetMinimalDescription).textContent).toBe(en.presetMinimalName)
+  })
+
+  it('leaves the standard preset to the shell header\'s single Standard mode label', () => {
+    const { view } = renderLabel({
+      blank: false,
+      projectionValues: { agentPreset: 'standard' },
+    })
+    expect(view.container.firstChild).toBeNull()
   })
 
   it('falls back to the id, and to the generic hint, when metadata is absent', () => {
@@ -401,12 +409,12 @@ describe('the session-header label', () => {
   it('shows the id until the roster resolves it', () => {
     renderLabel({
       blank: false,
-      projectionValues: { agentPreset: 'standard' },
+      projectionValues: { agentPreset: 'minimal' },
     }, { options: [] })
 
     // The session's own summary is the authority on which preset it runs; the
     // roster only supplies the display name, and its arrival is a later frame.
-    expect(screen.getByTitle(en.headerHint).textContent).toBe('standard')
+    expect(screen.getByTitle(en.headerHint).textContent).toBe('minimal')
   })
 
   it('renders nothing, and reads no roster, when the session records no preset', async () => {

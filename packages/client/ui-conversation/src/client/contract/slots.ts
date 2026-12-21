@@ -235,6 +235,18 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     }
     /** Resident navigation container, including when no Session is selected. */
     'conversation.header': { kind: 'single'; scope: 'session-maybe' }
+    /**
+     * Tutor control seat just above the input card, mounted on both the blank Welcome surface and a
+     * Session composer row. Pass `placement: 'hero'` on Welcome and `placement: 'session'` (or omit
+     * `placement`) in a Session; the component receives that `placement` plus the standard session-maybe
+     * props. This is a `single` seat, so a later registration replaces the shipped `CharacterSelector`
+     * occupant. On `'hero'` the shipped selector returns `null` after mounting its hooks and active-tutor
+     * sync because Welcome's tutor portrait already renders in `conversation.hero.brand.mark`; on
+     * `'session'` (or omitted) it renders the tutor chip with avatar, name, and menu. When nothing
+     * registers or the occupant returns `null`, `.composerTutorSeat:empty` collapses and the input card
+     * renders without the row above it.
+     */
+    'conversation.composer.tutor': { kind: 'single'; scope: 'session-maybe'; owner: ConversationComposerTutorOwner }
     /** Strict per-Session title, actions, and View navigation. */
     'conversation.session.header': {
       kind: 'single'
@@ -385,6 +397,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
         'conversation.session': { kind: 'single'; scope: 'session' }
         'conversation.composer': { kind: 'chain'; scope: 'session' }
         'conversation.composer.bar': { kind: 'single'; scope: 'session-maybe' }
+        'conversation.composer.tutor': { kind: 'single'; scope: 'session-maybe' }
         'conversation.input.dock': { kind: 'list'; scope: 'session' }
         'conversation.hero.frame': { kind: 'hoc'; scope: 'root' }
         'conversation.hero.brand.mark': { kind: 'single'; scope: 'root' }
@@ -499,6 +512,8 @@ export type WorkspaceSelectedHandler = (workspaceId: WorkspaceId, adopt: Workspa
 export interface ConversationShellInjected {
   /** Open the Workspace's blank Session as the main Session. */
   openWorkspace: WorkspaceSelectedHandler
+  /** Start a blank Session in the current or most recent Workspace when launchers need one. */
+  startSession?: () => void
 }
 
 /** Business callbacks injected into the shared Conversation content. */
@@ -724,6 +739,14 @@ export interface HeroFrameOwnerProps {
   hero: boolean
 }
 
+/**
+ * Context share passed to the `conversation.composer.tutor` occupant by its host surface.
+ */
+export interface ConversationComposerTutorOwner {
+  /** `'hero'` on the blank Welcome surface (shipped selector omits its small pill); `'session'` or omitted above the Session composer. */
+  readonly placement?: 'hero' | 'session'
+}
+
 /** Brand-mark presentation selected by the blank home. */
 export interface HeroBrandMarkOwnerProps {
   /** Requested square edge in pixels. */
@@ -779,6 +802,7 @@ export type ConversationSessionSlotProps =
 export type ConversationHeaderProps =
   PropsRuntime<'conversation.header'>
   & PropsRenderSlots<'conversation.header.leading' | 'conversation.session.header'>
+  & PropsLocale<'conversation'>
 
 /** Full props of the strict Session header. */
 export type ConversationSessionHeaderSlotProps =

@@ -18,8 +18,10 @@ import { CharacterSelector } from './CharacterSelector.tsx'
 import { TutorHeroAvatar } from './TutorHeroAvatar.tsx'
 import { withCharacterErrorBoundary } from './CharacterErrorBoundary.tsx'
 import {
-  CharacterStudioPage, CharacterStudioPanelIcon, ConversationViewShortcut, StudyStagePanelIcon,
+  CharacterStudioPage, CharacterStudioPanelIcon, ConversationViewShortcut, GraphingPanelIcon,
+  ReadingDeskPanelIcon, StudyStagePanelIcon, WhiteboardPanelIcon,
 } from './StudyShortcuts.tsx'
+import { requestStudyToolTab, STUDY_TOOL_TAB_EVENT, type StudyToolTabId } from './tool-navigation.ts'
 
 const SafeStudyStageView = withCharacterErrorBoundary(StudyStageView)
 const SafeCharacterSelector = withCharacterErrorBoundary(CharacterSelector)
@@ -46,17 +48,18 @@ export function apply(ctx: Context): void {
       return { replies: binding.eventSource, locale: ctx.locale, workspaceFiles: ctx.remote.workspaceFiles }
     },
   }, SafeStudyStageView))
-  ctx.slots.inject('conversation.header.leading', () => ctx.slots.register({
-    name: 'conversation.header.leading', locale: NS,
+  ctx.slots.inject('conversation.composer.tutor', () => ctx.slots.register({
+    name: 'conversation.composer.tutor', locale: NS,
   }, SafeCharacterSelector))
   ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
     name: 'conversation.hero.brand.mark',
   }, SafeTutorHeroAvatar))
   const openConversationView = (view: string): void => {
-    ctx.layout.selectPanel('conversation' as MainPanelId)
+    try { window.sessionStorage.setItem('dsh:pending-conversation-view', view) } catch { /* storage optional */ }
+    ctx.layout.selectPanel(null)
     window.setTimeout(() => {
       window.dispatchEvent(new CustomEvent('dsh:conversation-select-view', { detail: { view } }))
-    }, 0)
+    }, 80)
   }
   const registerViewShortcut = (id: string, order: number, labelKey: 'shortcut.studyStage', icon: typeof StudyStagePanelIcon, view: string): void => {
     const label = (): string => t(labelKey)
@@ -71,7 +74,28 @@ export function apply(ctx: Context): void {
   }
   // Sidebar orders are ascending; these three product actions must precede the
   // fixed Plugins destination (order 0), immediately after New Session.
-  registerViewShortcut('study-stage-launcher', -3, 'shortcut.studyStage', StudyStagePanelIcon, 'study-stage')
+  registerViewShortcut('study-stage-launcher', -4, 'shortcut.studyStage', StudyStagePanelIcon, 'study-stage')
+  const registerStudyToolLauncher = (
+    id: string, tab: StudyToolTabId, label: () => string, icon: typeof ReadingDeskPanelIcon, order: number,
+  ): void => {
+    const onOpen = (): void => {
+      requestStudyToolTab(tab)
+      openConversationView('study-stage')
+      window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent(STUDY_TOOL_TAB_EVENT, { detail: { tab } }))
+      }, 60)
+    }
+    ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+      name: 'sidebar.panellist', id: id as MainPanelId, order, locale: NS, label,
+    }, icon))
+    ctx.slots.inject('main', () => ctx.slots.register({
+      name: 'main', key: id as MainPanelId, locale: NS,
+      inject: () => ({ label: label(), description: t('shortcut.description'), onOpen }),
+    }, ConversationViewShortcut))
+  }
+  registerStudyToolLauncher('study-reading-desk', 'reading', () => t('tools.reading'), ReadingDeskPanelIcon, -7)
+  registerStudyToolLauncher('study-whiteboard', 'whiteboard', () => t('tools.whiteboard'), WhiteboardPanelIcon, -6)
+  registerStudyToolLauncher('study-graphing', 'graph', () => t('tools.graph'), GraphingPanelIcon, -5)
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: 'character-studio' as MainPanelId, order: -2, locale: NS,
     label: () => t('shortcut.characters'),

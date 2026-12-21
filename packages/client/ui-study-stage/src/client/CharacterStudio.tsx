@@ -3,7 +3,7 @@ import type { ChangeEvent, ReactNode } from 'react'
 import { Button, Input, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TUTOR_MOODS, type TutorMood } from '../characters.ts'
 import type { CharacterLibrary, TutorCharacter } from './character-store.ts'
-import { avatarFor, saveCharacterLibrary, storeCharacterImage, useCharacterImage } from './character-store.ts'
+import { avatarFor, saveCharacterLibrary, storeCharacterImage, useCharacterThumbnail } from './character-store.ts'
 import type { StudyStageTranslate } from './StudyStageView.tsx'
 import css from './StudyStage.module.css'
 
@@ -15,7 +15,7 @@ function CharacterRow({ character, onEdit, onDelete, t }: {
   readonly onDelete?: (() => void) | undefined
   readonly t: StudyStageTranslate
 }): ReactNode {
-  const avatar = useCharacterImage(avatarFor(character))
+  const avatar = useCharacterThumbnail(avatarFor(character))
   return <article className={css.characterRow}>
     <img draggable={false} src={avatar} alt="" className={css.miniAvatar} />
     <div className={css.characterRowText}><strong>{character.id === 'study-guide' && ['Study Guide', 'Çalışma Rehberi'].includes(character.name) ? t('character.defaultName') : character.name}</strong><small>{character.bio}</small></div>
@@ -31,7 +31,7 @@ function MoodPhotoField({ mood, value, t, onClear, onUpload }: {
   readonly onClear: () => void
   readonly onUpload: (event: ChangeEvent<HTMLInputElement>) => void
 }): ReactNode {
-  const preview = useCharacterImage(value)
+  const preview = useCharacterThumbnail(value)
   return <div className={css.moodPhotoField}>
     <label htmlFor={`character-mood-${mood}`}>
       <span>{t(`mood.${mood}`)}</span>
