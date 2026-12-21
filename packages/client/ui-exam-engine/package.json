@@ -74,6 +74,7 @@
     "@deepseek-ai/dsh-exam-engine": "workspace:*",
     "@deepseek-ai/dsh-session": "workspace:*",
     "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "pdfjs-dist": "6.3.289",
     "react": "^19.3.1"
   }
 }
