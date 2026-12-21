@@ -13,10 +13,11 @@
  * trigger instead of a parallel tree.
  */
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState , type ReactNode } from 'react'
 import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
 import clsx from 'clsx'
 import {
+  IconPaperclipOutlineRegular,
   focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the `useMobile` standard prop merge.
@@ -531,6 +532,18 @@ export const InputBar = memo(function InputBar({
               hidden
               onChange={onPickFiles}
             />
+            <Tooltip label={t('input.attachFiles')} side="top" delayMs={500} portal>
+              <button
+                type="button"
+                className={css.attach}
+                aria-label={t('input.attachFiles')}
+                disabled={!canAcceptDrop}
+                onMouseDown={keepFocus}
+                onClick={() => { fileInputRef.current?.click() }}
+              >
+                <IconPaperclipOutlineRegular size={16} />
+              </button>
+            </Tooltip>
             <div className={css.modes}>
               {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
               {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
@@ -602,9 +615,38 @@ export const InputBar = memo(function InputBar({
       <div className={css.dock} data-composer-dock>
         {variant === 'composer' && input !== undefined && sessionId !== undefined
           ? renderSlot('conversation.composer.dock', {})
-          : null}
+          : <DockUsageReadout useProjection={useProjection} t={t} />}
         {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
       </div>
     </div>
   )
 })
+
+interface TokenUsageReading {
+  uncachedInputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+  outputTokens: number
+}
+
+function formatDockCount(value: number): string {
+  if (value < 1_000) return String(value)
+  if (value < 1_000_000) return `${(Math.round(value / 100) / 10).toString()}k`
+  return `${(Math.round(value / 100_000) / 10).toString()}M`
+}
+
+/** Compact mono token total and cache-hit share for hero and embedded docks. */
+function DockUsageReadout({ useProjection, t }: Pick<Parameters<typeof ContextMeter>[0], 'useProjection' | 't'>): ReactNode {
+  const usage = useProjection('tokenUsage') as TokenUsageReading | undefined
+  if (usage === undefined) return null
+  const billedInput = usage.uncachedInputTokens + usage.cacheReadTokens + usage.cacheWriteTokens
+  const total = billedInput + usage.outputTokens
+  if (total === 0) return null
+  const hit = billedInput > 0 ? Math.round((usage.cacheReadTokens / billedInput) * 1000) / 10 : undefined
+  return (
+    <span className={css.usageReadout} data-composer-usage="">
+      <span>{t('dock.tokens')} {formatDockCount(total)}</span>
+      {hit !== undefined && <span>{t('dock.cacheHit')} {hit}%</span>}
+    </span>
+  )
+}

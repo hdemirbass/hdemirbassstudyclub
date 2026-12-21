@@ -8,6 +8,7 @@ import type { ChatNodeOwnerProps, ChatViewSlotProps, UseDisclosure, UsePresentat
 import type { AssistantBlock } from '../contract/snapshot.ts'
 import { markdownLabels } from '../markdown-labels.ts'
 import { ReasoningRow } from './ReasoningRow.tsx'
+import { visibleAssistantText } from './visible-assistant-text.ts'
 import css from './AssistantMarkdown.module.css'
 
 /**
@@ -27,12 +28,7 @@ export function localPathMediaUrl(base: string, value: string): string | undefin
   return fileMediaUrl(base, path)
 }
 
-const MOOD_TAG = /\[mood:[a-z]+\]/giu
-
-/** Tutor control tags are model metadata, not user-visible conversation prose. */
-export function visibleAssistantText(text: string): string {
-  return text.replace(MOOD_TAG, '').replace(/^[ \t]+|[ \t]+$/gmu, '')
-}
+export { visibleAssistantText } from './visible-assistant-text.ts'
 
 export interface AssistantMarkdownProps extends
   Pick<PropsRenderSlots<'conversation.chat.reasoning.body' | 'conversation.chat.message.images'>, 'renderSlot'>,
