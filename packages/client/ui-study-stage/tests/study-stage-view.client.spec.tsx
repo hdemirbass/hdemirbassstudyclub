@@ -64,7 +64,9 @@ function installLibrary(mode: 'single' | 'dual' = 'single'): void {
   })
 }
 
-function makeProps(latestText?: string, mode: 'single' | 'dual' = 'single') {
+type StudyStageViewProps = Parameters<typeof StudyStageView>[0]
+
+function makeProps(latestText?: string, mode: 'single' | 'dual' = 'single'): { props: Parameters<typeof StudyStageView>[0]; setDraft: ReturnType<typeof vi.fn> } {
   const setDraft = vi.fn()
   const entries: readonly unknown[] = latestText === undefined ? [] : [{
     type: 'event',
@@ -80,15 +82,23 @@ function makeProps(latestText?: string, mode: 'single' | 'dual' = 'single') {
   const locale: LocaleStore = { getSnapshot: () => localeSnapshot, subscribe: () => () => {} }
   const workspaceFiles = { list: vi.fn(), readBytes: vi.fn() } as unknown as StudyWorkspaceRemote
   installLibrary(mode)
+  const ownerProps: Pick<StudyStageViewProps, 'inspectCall' | 'inspectRequest' | 'viewRequest' | 'openView' | 'completeViewRequest'> = {
+    inspectCall: undefined,
+    inspectRequest: undefined,
+    viewRequest: null,
+    openView: () => {},
+    completeViewRequest: () => {},
+  }
   return {
     props: {
+      ...ownerProps,
       replies,
       locale,
       workspaceFiles,
       sessionId: 'session-view-test' as SessionId,
       inputActions: { setDraft } as never,
       t,
-    },
+    } as StudyStageViewProps,
     setDraft,
   }
 }

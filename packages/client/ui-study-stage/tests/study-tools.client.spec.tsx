@@ -29,24 +29,12 @@ interface DrawOp {
   readonly composite: string
 }
 
-interface FakeContext {
-  globalAlpha: number
-  globalCompositeOperation: string
-  strokeStyle: string
-  fillStyle: string
-  lineWidth: number
-  lineCap: string
-  lineJoin: string
-  font: string
-  textAlign: string
-  textBaseline: string
-  ops: DrawOp[]
-  log(op: string, extra?: Partial<DrawOp>): void
-  [method: string]: unknown
+interface FrameLog {
+  readonly ops: DrawOp[]
 }
 
-function makeFakeContext(): FakeContext {
-  const ctx: Record<string, unknown> = {
+function makeFakeContext(): FrameLog & Record<string, unknown> {
+  const ctx = {
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
     strokeStyle: '',
@@ -60,22 +48,24 @@ function makeFakeContext(): FakeContext {
     ops: [] as DrawOp[],
   }
   const record = (op: string): ((...args: unknown[]) => void) => (...args: unknown[]) => {
-    (ctx.ops as DrawOp[]).push({
+    const strokeColor: string | undefined = op === 'stroke' || op === 'strokeRect' ? ctx.strokeStyle : undefined
+    ctx.ops.push({
       op,
-      alpha: ctx['globalAlpha'] as number,
-      composite: ctx['globalCompositeOperation'] as string,
-      stroke: typeof args[0] === 'string' ? undefined : String(ctx['strokeStyle']),
-      fill: String(ctx['fillStyle']),
+      alpha: ctx.globalAlpha,
+      composite: ctx.globalCompositeOperation,
+      fill: ctx.fillStyle,
+      ...(strokeColor !== undefined ? { stroke: strokeColor } : {}),
       ...(op === 'fillText' ? { text: String(args[0]) } : {}),
     })
   }
+  const methods: Record<string, (...args: unknown[]) => void> = {}
   for (const method of ['clearRect', 'fillRect', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'arc', 'stroke', 'fill', 'setLineDash', 'setTransform', 'drawImage', 'fillText', 'save', 'restore']) {
-    ctx[method] = record(method)
+    methods[method] = record(method)
   }
-  return ctx as unknown as FakeContext
+  return Object.assign(ctx, methods) as FrameLog & Record<string, unknown>
 }
 
-function lastFrameOps(ctx: FakeContext): DrawOp[] {
+function lastFrameOps(ctx: FrameLog): DrawOp[] {
   let index = -1
   ctx.ops.forEach((entry, i) => { if (entry.op === 'clearRect') index = i })
   return ctx.ops.slice(index + 1)
@@ -83,7 +73,7 @@ function lastFrameOps(ctx: FakeContext): DrawOp[] {
 
 let host: HTMLDivElement
 let root: Root
-let contexts: Map<HTMLCanvasElement, FakeContext>
+let contexts: Map<HTMLCanvasElement, FrameLog & Record<string, unknown>>
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
