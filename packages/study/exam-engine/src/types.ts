@@ -47,6 +47,92 @@ export interface ExamPack {
   readonly questions: readonly ExamQuestion[]
 }
 
+/** Exam family used to group metadata and weak topics in the Mistake Notebook. */
+export type ExamCategory = 'YKS/TYT' | 'YKS/AYT' | 'IELTS' | 'Other'
+
+/** Timer behavior of one PDF optical-sheet session. */
+export type ExamTimerMode = 'countdown' | 'stopwatch'
+
+/** Library progress state of an exam entry. */
+export type PdfExamStatus = 'not-started' | 'in-progress' | 'completed'
+
+/** Where PDF bytes live, independent of the progress record in PracticeState. */
+export type ExamOrigin = 'local' | 'uploaded' | 'indexeddb'
+
+/** Surface that serves the exam bytes to the viewer. */
+export type ExamStorageKind = 'host' | 'indexeddb'
+
+/** Library entry kind: a PDF with an optical sheet, or a validated JSON exam pack. */
+export type LibraryExamKind = 'pdf' | 'json'
+
+/** Muted source badge shown on Overview and Library rows. */
+export type ExamSourceBadge = 'local' | 'uploaded' | 'json'
+
+/** Learner configuration chosen before starting one PDF exam session. */
+export interface PdfExamConfig {
+  readonly questionCount: number
+  readonly choiceCount: number
+  readonly timerMode: ExamTimerMode
+  readonly durationSeconds: number
+  readonly yksPenalty: boolean
+}
+
+/** Auto-saved optical sheet state so closing the app preserves an unfinished session. */
+export interface PdfExamProgress {
+  readonly answers: Record<string, string>
+  readonly flags: readonly number[]
+  readonly page: number
+  readonly elapsedSeconds: number
+  readonly paused: boolean
+  readonly startedAt: number
+  readonly updatedAt: number
+}
+
+/**
+ * Persisted grading outcome of a PDF exam.
+ * `wrongItems` and `blankItems` hold 1-based question numbers for the Mistake Notebook;
+ * `answers` and `answerKey` map 1-based question numbers (string keys) to choice letters.
+ */
+export interface PdfExamResult {
+  readonly correct: number
+  readonly wrong: number
+  readonly blank: number
+  readonly net: number
+  readonly wrongItems: readonly number[]
+  readonly blankItems: readonly number[]
+  readonly answers: Record<string, string>
+  readonly answerKey: Record<string, string>
+  /** 1-based question numbers the learner marked as resolved in the Mistake Notebook. */
+  readonly resolvedItems?: readonly number[] | undefined
+  readonly category: ExamCategory
+  readonly completedAt: number
+}
+
+/** Compact summary of one completed attempt used by the Net score trend. */
+export interface PdfExamHistoryPoint {
+  readonly completedAt: number
+  readonly correct: number
+  readonly wrong: number
+  readonly blank: number
+  readonly net: number
+}
+
+/** Per-exam metadata, setup, auto-saved progress, and latest result; `key` is `host:<fileName>` or `idb:<id>`. */
+export interface PdfExamRecord {
+  readonly key: string
+  readonly fileName: string
+  readonly title: string
+  readonly category: ExamCategory
+  readonly origin: ExamOrigin
+  readonly size: number
+  readonly status: PdfExamStatus
+  readonly updatedAt: number
+  readonly config?: PdfExamConfig | undefined
+  readonly progress?: PdfExamProgress | undefined
+  readonly lastResult?: PdfExamResult | undefined
+  readonly history?: readonly PdfExamHistoryPoint[] | undefined
+}
+
 /** Per-Workspace learning state; no Session ids or workspace paths are persisted in the value. */
 export interface PracticeState {
   readonly xp: number
@@ -56,6 +142,52 @@ export interface PracticeState {
   readonly lastActiveDate: string
   readonly flashcards: readonly Flashcard[]
   readonly exams: readonly ExamPack[]
+  readonly pdfExams?: readonly PdfExamRecord[] | undefined
+}
+
+/** One Host-backed exam row after merging sandbox files with Workspace metadata and progress. */
+export interface LibraryExamSummary {
+  readonly key: string
+  readonly fileName: string
+  readonly title: string
+  readonly category: ExamCategory
+  readonly badge: ExamSourceBadge
+  readonly storage: ExamStorageKind
+  readonly kind: LibraryExamKind
+  readonly size: number
+  readonly status: PdfExamStatus
+  readonly questionCount: number
+  readonly answeredCount: number
+  readonly updatedAt: number
+  readonly config?: PdfExamConfig | undefined
+  readonly progress?: PdfExamProgress | undefined
+  readonly lastResult?: PdfExamResult | undefined
+  readonly pack?: ExamPack | undefined
+}
+
+/** Result of `listExamLibrary`; `sandboxAvailable` is false when Host folder I/O is unavailable. */
+export interface ListExamLibraryResponse {
+  readonly exams: readonly LibraryExamSummary[]
+  readonly sandboxAvailable: boolean
+  readonly folderLabel: string
+}
+
+/** Result of storing an uploaded PDF on the Host and recording its Workspace metadata. */
+export interface UploadExamPdfResponse {
+  readonly state: PracticeState
+  readonly exam: LibraryExamSummary
+}
+
+/** Binary-safe read of one sandbox PDF (`Uint8Array` is transferred as an RPC attachment). */
+export interface ReadExamPdfResponse {
+  readonly fileName: string
+  readonly data: Uint8Array
+}
+
+/** Result of grading an optical sheet and persisting its record. */
+export interface GradePdfExamResponse {
+  readonly state: PracticeState
+  readonly result: PdfExamResult
 }
 
 /** Request envelope deliberately carries a Session id, never a client-chosen Workspace id. */
@@ -81,5 +213,17 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'exam-engine/exam-limit': {}
     /** The submitted answer value is invalid. */
     'exam-engine/invalid-answer': {}
+    /** A PDF exam filename or byte payload is invalid or attempts to leave the sandbox folder. */
+    'exam-engine/invalid-file': {}
+    /** The requested local exam file no longer exists in the sandbox exams folder. */
+    'exam-engine/file-not-found': {}
+    /** A PDF upload or local file exceeds the size limit. */
+    'exam-engine/file-limit': {}
+    /** A PDF session or metadata record failed validation. */
+    'exam-engine/invalid-progress': {}
+    /** An answer key is incomplete or contains choices outside the configured range. */
+    'exam-engine/invalid-key': {}
+    /** The Host could not reach or write to the sandbox exam library folder. */
+    'exam-engine/storage-failed': {}
   }
 }

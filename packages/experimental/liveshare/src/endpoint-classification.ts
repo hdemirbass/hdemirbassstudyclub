@@ -199,6 +199,14 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'examEngine/reviewFlashcard': 'owner-only', // owner Workspace study deck
   'examEngine/saveExam': 'owner-only', // owner Workspace exam packs
   'examEngine/recordAnswer': 'owner-only', // owner Workspace exam progress
+  'examEngine/listExamLibrary': 'owner-only', // owner Workspace exam metadata and sandbox folder scan
+  'examEngine/uploadExamPdf': 'owner-only', // owner uploads PDF bytes into owner study sandbox folder
+  'examEngine/readExamPdf': 'owner-only', // owner reads owner sandbox PDF bytes
+  'examEngine/savePdfExamProgress': 'owner-only', // owner PDF progress and metadata
+  'examEngine/updateExamMetadata': 'owner-only', // owner PDF title and category metadata
+  'examEngine/gradePdfExam': 'owner-only', // owner optical sheet results persisted to owner Workspace
+  'examEngine/deleteExamFile': 'owner-only', // owner-confirmed deletion inside owner sandbox folder
+  'examEngine/setPdfMistakeResolved': 'owner-only', // owner Mistake Notebook resolution flags
   'speech/configure': 'owner-only', // owner voice input
   'readAloud/configure': 'owner-only', // owner preference
   'readAloud/follow': 'owner-only', // owner read-aloud; synthesis is billed to the owner
