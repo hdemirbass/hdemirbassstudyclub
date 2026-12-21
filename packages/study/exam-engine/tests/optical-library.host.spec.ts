@@ -432,6 +432,7 @@ describe('Logic rules and Zod schemas', () => {
     const empty = emptyPracticeState()
     expect(empty).toEqual({
       xp: 0, dailyXp: 0, dailyStreak: 0, hearts: STARTING_HEARTS, lastActiveDate: '', flashcards: [], exams: [], pdfExams: [],
+      studySheets: [],
     })
     expect(STARTING_HEARTS).toBe(5)
     expect(ANSWER_XP).toBe(10)

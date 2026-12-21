@@ -4,11 +4,13 @@ import type {
 } from '@deepseek-ai/dsh-exam-engine/types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  base64ToBytes, bytesToBase64, categoryLabelKey, CHOICE_COUNT_OPTIONS, DAILY_FLASHCARD_GOAL, dueFlashcards,
-  examOriginForRow, filterLibraryRows, flashcardsToTsv, formatNet, formatTimer, indexedDbPdfKey, LIBRARY_FILTERS,
-  looksLikePdfBytes, mergeLibraryRows, mergePdfExamRecords, netPolylinePoints, netTrendScores, normalizeChoiceCount,
-  practiceStateWithRecords, readBrowserFileBytes, resolvedPdfMistakes, rowBadgeLabelKey, rowPrimaryAction,
-  rowStatusDetail, uniqueUploadName, unresolvedPdfMistakes, weakCategories, type IndexedDbPdfMeta,
+  ANKI_TSV_HEADERS, base64ToBytes, bytesToBase64, categoryLabelKey, CHOICE_COUNT_OPTIONS, DAILY_FLASHCARD_GOAL,
+  discoveredFlashcardTags, dueFlashcards, examOriginForRow, filterFlashcards, filterLibraryRows,
+  flashcardDuplicateKey, flashcardDueStatus, flashcardsToAnkiTsv, formatNet, formatTimer, indexedDbPdfKey,
+  LIBRARY_FILTERS, looksLikePdfBytes, mergeLibraryRows, mergePdfExamRecords, netPolylinePoints, netTrendScores,
+  normalizeChoiceCount, parseAnkiTsv, practiceStateWithRecords, readBrowserFileBytes, resolvedPdfMistakes,
+  rowBadgeLabelKey, rowPrimaryAction, rowStatusDetail, uniqueUploadName, unresolvedPdfMistakes, weakCategories,
+  type IndexedDbPdfMeta,
 } from '../src/client/pdf-model.ts'
 
 const config = (overrides: Partial<PdfExamConfig> = {}): PdfExamConfig => ({
@@ -137,8 +139,10 @@ describe('mergeLibraryRows', () => {
 
     const keys = rows.map(r => r.key)
     expect(rows.filter(r => r.kind === 'json').map(r => r.pack?.id ?? r.fileName)).toEqual([
-      'pack-tyt', 'host-pack-id', 'tyt-pack', 'ielts-pack', 'custom-1',
+      'pack-tyt', 'host-pack-id', 'tyt-pack', 'custom-1',
     ])
+    // Built-in sample packs are dropped from the library defaults entirely.
+    expect(keys).not.toContain('ielts-pack')
     expect(rows.filter(r => r.fileName === 'a.pdf')).toHaveLength(1)
     expect(keys).not.toContain('host:other.pdf')
     expect(rows.some(r => r.fileName === 'b.pdf')).toBe(true)
@@ -383,15 +387,100 @@ describe('mistakes, weak categories, flashcards, practice state', () => {
     expect(weakCategories([])).toEqual([])
   })
 
-  it('filters due flashcards and serializes clean AnkiDroid TSV', () => {
+  it('filters due flashcards, chips, and search queries', () => {
     const cards = [card({ id: 'a', dueAt: 10 }), card({ id: 'b', dueAt: 20 }), card({ id: 'c', dueAt: 5 })]
     expect(dueFlashcards(cards, 10).map(c => c.id)).toEqual(['a', 'c'])
-    expect(flashcardsToTsv([])).toBe('')
-    expect(flashcardsToTsv([
-      { front: '  hello\tworld  ', back: 'line1\r\nline2\n  end' },
-      { front: 'B', back: 'C' },
-    ])).toBe('hello world\tline1 line2 end\nB\tC\n')
     expect(DAILY_FLASHCARD_GOAL).toBe(30)
+
+    const tagged = [
+      card({ id: '1', front: 'Mitochondria', back: 'Powerhouse', tags: ['biology'], deck: 'Science' }),
+      card({ id: '2', front: ' derivatives', back: 'rates of change', tags: ['math', 'calculus'] }),
+      card({ id: '3', front: 'Derivative rule', back: 'chain rule', tags: ['MATH'] }),
+    ]
+    expect(discoveredFlashcardTags(tagged)).toEqual(['biology', 'calculus', 'math', 'MATH'])
+    expect(filterFlashcards(tagged, '', '')).toHaveLength(3)
+    expect(filterFlashcards(tagged, 'math', '').map(c => c.id)).toEqual(['2'])
+    expect(filterFlashcards(tagged, 'Science', '').map(c => c.id)).toEqual(['1'])
+    expect(filterFlashcards(tagged, '', 'CHAIN').map(c => c.id)).toEqual(['3'])
+    expect(filterFlashcards(tagged, '', 'biology').map(c => c.id)).toEqual(['1'])
+
+    const now = 10 * 24 * 60 * 60 * 1000
+    expect(flashcardDueStatus(card({ dueAt: now - 1 }), now)).toEqual({ due: true, days: 0 })
+    expect(flashcardDueStatus(card({ dueAt: now }), now)).toEqual({ due: true, days: 0 })
+    expect(flashcardDueStatus(card({ dueAt: now + 2 * 24 * 60 * 60 * 1000 + 1 }), now)).toEqual({ due: false, days: 3 })
+  })
+
+  it('exports AnkiDroid TSV with native headers and safe quoting', () => {
+    expect(flashcardsToAnkiTsv([])).toBe(`${ANKI_TSV_HEADERS.join('\n')}\n`)
+    const exported = flashcardsToAnkiTsv([
+      card({ front: '  hello\tworld  ', back: 'line1\r\nline2\n  end', tags: ['math'], deck: 'School' }),
+      card({ front: 'B', back: 'C' }),
+    ])
+    const lines = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4']
+    // The multiline back stays CSV-quoted, so it spans physical lines by design.
+    expect(exported).toBe(
+      [
+        ...lines,
+        'School\t"  hello\tworld  "\t"line1\r\nline2\n  end"\tmath',
+        '\tB\tC\t',
+        '',
+      ].join('\n'),
+    )
+    // \(...\) and \[...\] math delimiters survive without escaping.
+    const mathRow = flashcardsToAnkiTsv([card({ front: '\\(x^2\\)', back: '\\[\\frac{1}{2}\\]' })]).split('\n')[4]
+    expect(mathRow).toBe('\t\\(x^2\\)\t\\[\\frac{1}{2}\\]\t')
+  })
+
+  it('round-trips AnkiDroid TSV exports through the parser', () => {
+    const original = [
+      card({ front: 'Hello world', back: 'line1\nline2 end', tags: ['math'], deck: 'School' }),
+      card({ front: 'B', back: 'C' }),
+    ]
+    const parsed = parseAnkiTsv(flashcardsToAnkiTsv(original))
+    expect(parsed.error).toBeUndefined()
+    expect(parsed.separator).toBe('\t')
+    expect(parsed.cards).toHaveLength(2)
+    expect(parsed.cards[0]).toEqual({ deck: 'School', front: 'Hello world', back: 'line1\nline2 end', tags: ['math'] })
+    expect(parsed.cards[1]).toEqual({ deck: undefined, front: 'B', back: 'C', tags: [] })
+  })
+
+  it('parses Anki headers, quoted multiline fields, and 2/3/4-column layouts', () => {
+    const fourCol = parseAnkiTsv('Science\tWhat is 1+1?\tTwo\tmath easy')
+    expect(fourCol.cards[0]).toEqual({ deck: 'Science', front: 'What is 1+1?', back: 'Two', tags: ['math', 'easy'] })
+
+    const threeCol = parseAnkiTsv('Front,Back,Tags\nA,B,bio\n"x, y","z; w",')
+    expect(threeCol.separator).toBe(',')
+    expect(threeCol.cards[0]).toEqual({ deck: undefined, front: 'A', back: 'B', tags: ['bio'] })
+    expect(threeCol.cards[1]).toEqual({ deck: undefined, front: 'x, y', back: 'z; w', tags: [] })
+
+    const twoCol = parseAnkiTsv('plain front\tplain back\n\n# a skipped comment')
+    expect(twoCol.cards).toEqual([{ deck: undefined, front: 'plain front', back: 'plain back', tags: [] }])
+
+    const deckHeader = parseAnkiTsv('#separator:Pipe\n#deck column:1\n#tags column:4\nmydeck|q|extra|mytags')
+    expect(deckHeader.separator).toBe('|')
+    expect(deckHeader.cards[0]).toEqual({ deck: 'mydeck', front: 'q', back: 'extra', tags: ['mytags'] })
+  })
+
+  it('reports typed errors for empty and card-less TSV input', () => {
+    expect(parseAnkiTsv('')).toEqual({ cards: [], separator: '\t', error: 'empty' })
+    expect(parseAnkiTsv('   \n')).toEqual({ cards: [], separator: '\t', error: 'empty' })
+    expect(parseAnkiTsv('#separator:tab\n#html:true\n').error).toBe('no-cards')
+    expect(parseAnkiTsv('#separator:tab\n\n\t\t\n').error).toBe('no-cards')
+  })
+
+  it('builds stable duplicate keys and clamps oversized parsed fields', () => {
+    expect(flashcardDuplicateKey('  Hello   World ', 'Back')).toBe('hello world\u241fback')
+    expect(flashcardDuplicateKey('HELLO WORLD', 'back')).toBe(flashcardDuplicateKey('hello world', 'Back'))
+
+    const longFront = 'x'.repeat(2100)
+    const manyTags = Array.from({ length: 20 }, (_, i) => `tag${i}`).join(' ')
+    const parsed = parseAnkiTsv(`Alpha\tBeta\t${manyTags}`)
+    expect(parsed.cards).toHaveLength(1)
+    expect(parsed.cards[0]?.tags).toHaveLength(12)
+    // Oversized fronts are clamped to the Host limit, not dropped.
+    const clamped = parseAnkiTsv(`${longFront}\tBack`)
+    expect(clamped.cards).toHaveLength(1)
+    expect(clamped.cards[0]?.front).toHaveLength(2000)
   })
 
   it('merges practice state with records preserving xp and flashcards', () => {

@@ -90,9 +90,9 @@ describe('plugin entries', () => {
     expect(viewInjected.remote).toBe(remoteExamEngine)
 
     expect(sideSlot.options['id']).toBe('exam-practice-launcher')
-    expect(sideSlot.options['order']).toBe(-1)
+    expect(sideSlot.options['order']).toBe(-3)
     expect(sideSlot.component).toBe(PracticePanelIcon)
-    expect((sideSlot.options['label'] as () => string)()).toBe(en['sidebar.title'])
+    expect((sideSlot.options['label'] as () => string)()).toBe(en['view.label'])
 
     expect(mainSlot.options['key']).toBe('exam-practice-launcher')
     expect(mainSlot.component).toBe(PracticeShortcut)
@@ -104,7 +104,7 @@ describe('plugin entries', () => {
       }, { once: true })
     })
     mainInjected.onOpen()
-    expect(layoutSelectPanel).toHaveBeenCalledWith('conversation')
+    expect(layoutSelectPanel).toHaveBeenCalledWith(null)
     const fired = await eventPromise
     expect(fired.detail).toEqual({ view: 'study-practice' })
   })

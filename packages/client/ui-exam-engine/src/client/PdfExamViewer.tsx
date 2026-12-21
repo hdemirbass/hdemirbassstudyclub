@@ -18,7 +18,7 @@ import {
   DEFAULT_QUESTION_COUNT, gradeOpticalAnswers, hasCompleteAnswerKey, isChoiceLetter, MAX_DURATION_MINUTES,
   MAX_QUESTION_COUNT, MIN_DURATION_MINUTES, MIN_QUESTION_COUNT, normalizeChoiceCount, parseAnswerKey,
 } from './optical.ts'
-import { examOriginForRow, formatNet, formatTimer } from './pdf-model.ts'
+import { examOriginForRow, formatNet, formatTimer, unwrapRemote } from './pdf-model.ts'
 import { cachePdfRecord, readStoredPdfBytes } from './pdf-store.ts'
 import { openPdfDocument } from './pdf-runtime.ts'
 import type { PdfDocumentSession } from './pdf-runtime.ts'
@@ -59,14 +59,6 @@ function initialModeFor(row: LibraryExamSummary): SheetMode {
   if (row.status === 'completed' && row.lastResult !== undefined) return 'review'
   if (row.status === 'in-progress') return 'active'
   return 'setup'
-}
-
-function unwrapValue<T>(response: unknown): T | undefined {
-  if (typeof response !== 'object' || response === null) return undefined
-  const record = response as Record<string, unknown>
-  if (record.ok === false) return undefined
-  if ('value' in record && record.value !== undefined) return record.value as T
-  return response as T
 }
 
 /** Build a clean `PdfExamRecord` suitable for Host schema validation and IndexedDB cloning. */
@@ -201,7 +193,7 @@ export function PdfExamViewer({
     void cachePdfRecord(record)
     if (notifyParent) onRecordChange(record)
     void remote.savePdfExamProgress({ sessionId, record }).then(response => {
-      const updatedState = unwrapValue<PracticeState>(response)
+      const updatedState = unwrapRemote<PracticeState>(response)
       if (notifyParent && updatedState !== undefined) onRecordChange(record, updatedState)
     }).catch(() => undefined)
     return record
@@ -297,7 +289,7 @@ export function PdfExamViewer({
       } else {
         try {
           const response = await remote.readExamPdf({ sessionId, fileName: row.fileName })
-          const payload = unwrapValue<{ data: Uint8Array }>(response)
+          const payload = unwrapRemote<{ data: Uint8Array }>(response)
           if (payload !== undefined && payload.data !== undefined) bytes = new Uint8Array(payload.data)
         } catch { bytes = null }
       }
@@ -510,7 +502,7 @@ export function PdfExamViewer({
           answers,
           answerKey: cleanKeyMap,
         })
-        const payload = unwrapValue<{ state: PracticeState; result: PdfExamResult }>(response)
+        const payload = unwrapRemote<{ state: PracticeState; result: PdfExamResult }>(response)
         if (payload !== undefined && payload.result !== undefined) {
           gradedResult = payload.result
           hostState = payload.state

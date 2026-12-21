@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import type { ExamPack, Flashcard, PdfExamRecord, PracticeState, ReviewGrade } from './types.ts'
+import type { ExamPack, Flashcard, PdfExamRecord, PracticeState, ReviewGrade, StudySheetRecord } from './types.ts'
 import { examPackSchema } from './exam-validation.ts'
 
 export { examPackSchema }
@@ -13,6 +13,7 @@ export const flashcardSchema = z.object({
   front: z.string().min(1).max(2000),
   back: z.string().min(1).max(4000),
   tags: z.array(z.string().min(1).max(48)).max(12),
+  deck: z.string().min(1).max(64).optional(),
   createdAt: z.number().int().nonnegative(),
   dueAt: z.number().int().nonnegative(),
   intervalDays: z.number().int().min(0).max(365),
@@ -21,7 +22,7 @@ export const flashcardSchema = z.object({
 }).strict()
 
 /** Zod schema for allowed flashcard review grades. */
-export const reviewGradeSchema = z.enum(['again', 'hard', 'good']) satisfies z.ZodType<ReviewGrade>
+export const reviewGradeSchema = z.enum(['again', 'hard', 'good', 'easy']) satisfies z.ZodType<ReviewGrade>
 
 const answerLetterMapSchema = z.record(z.string().max(8), z.string().max(8))
 const examCategorySchema = z.enum(['YKS/TYT', 'YKS/AYT', 'IELTS', 'Other'])
@@ -86,6 +87,17 @@ export const pdfExamRecordSchema = z.object({
   history: z.array(pdfExamHistoryPointSchema).max(50).optional(),
 }).strict() satisfies z.ZodType<PdfExamRecord>
 
+/** Zod schema for one persisted question-free study sheet and its reading position. */
+export const studySheetRecordSchema = z.object({
+  key: z.string().min(1).max(260),
+  fileName: z.string().min(1).max(180),
+  title: z.string().min(1).max(160),
+  origin: z.enum(['local', 'uploaded', 'indexeddb']),
+  size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  updatedAt: z.number().int().nonnegative(),
+  lastPage: z.number().int().min(1).max(100000).optional(),
+}).strict() satisfies z.ZodType<StudySheetRecord>
+
 /** Zod schema for the persisted exam engine practice state. */
 export const practiceStateSchema = z.object({
   xp: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
@@ -96,6 +108,7 @@ export const practiceStateSchema = z.object({
   flashcards: z.array(flashcardSchema).max(10000),
   exams: z.array(examPackSchema).max(100),
   pdfExams: z.array(pdfExamRecordSchema).max(500).optional(),
+  studySheets: z.array(studySheetRecordSchema).max(200).optional(),
 }).strict() satisfies z.ZodType<PracticeState>
 
 /** Storage domain descriptor and domain table for exam engine practice data. */

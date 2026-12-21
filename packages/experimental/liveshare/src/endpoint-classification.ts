@@ -207,6 +207,14 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'examEngine/gradePdfExam': 'owner-only', // owner optical sheet results persisted to owner Workspace
   'examEngine/deleteExamFile': 'owner-only', // owner-confirmed deletion inside owner sandbox folder
   'examEngine/setPdfMistakeResolved': 'owner-only', // owner Mistake Notebook resolution flags
+  'examEngine/listStudySheets': 'owner-only', // owner Workspace study-sheet list and sandbox folder scan
+  'examEngine/uploadStudySheetPdf': 'owner-only', // owner uploads study-sheet PDF bytes into owner sandbox folder
+  'examEngine/readStudySheetPdf': 'owner-only', // owner reads owner sandbox study-sheet PDF bytes
+  'examEngine/saveStudySheetProgress': 'owner-only', // owner study-sheet reading position
+  'examEngine/deleteStudySheet': 'owner-only', // owner-confirmed study-sheet deletion inside owner sandbox folder
+  'examEngine/updateFlashcard': 'owner-only', // owner Workspace study deck card content
+  'examEngine/deleteFlashcard': 'owner-only', // owner Workspace study deck card removal
+  'examEngine/importFlashcards': 'owner-only', // owner Workspace AnkiDroid import batch
   'speech/configure': 'owner-only', // owner voice input
   'readAloud/configure': 'owner-only', // owner preference
   'readAloud/follow': 'owner-only', // owner read-aloud; synthesis is billed to the owner
