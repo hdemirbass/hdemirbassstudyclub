@@ -247,6 +247,11 @@ async function readCharacterImage(reference: string): Promise<Blob | undefined> 
   })
 }
 
+/** Read a stored image reference for local export without moving image bytes into metadata storage. */
+export async function readCharacterImageForExport(reference: string): Promise<Blob | undefined> {
+  return await readCharacterImage(reference)
+}
+
 /** Resolve an IndexedDB reference to a revocable object URL for an image element. */
 export function useCharacterImage(reference: string | undefined): string | undefined {
   const [resolved, setResolved] = useState<string | undefined>(() => reference?.startsWith(IMAGE_REFERENCE) ? undefined : reference)

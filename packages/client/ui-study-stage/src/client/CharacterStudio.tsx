@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { readCharacterImageForExport } from './character-store.ts'
+import { createPortal } from 'react-dom'
 import type { ChangeEvent, DragEvent as ReactDragEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { TUTOR_MOODS, type TutorMood } from '../characters.ts'
 import type { CharacterLibrary, TutorCharacter } from './character-store.ts'
@@ -7,6 +9,34 @@ import type { StudyStageTranslate } from './StudyStageView.tsx'
 import css from './CharacterStudio.module.css'
 
 const moods: readonly TutorMood[] = TUTOR_MOODS
+
+async function photoDataUrl(reference: string | undefined): Promise<string | undefined> {
+  if (reference === undefined) return undefined
+  if (!reference.startsWith('dsh-character-image:')) return reference.startsWith('data:image/') ? reference : undefined
+  const blob = await readCharacterImageForExport(reference)
+  if (blob === undefined) return undefined
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('Could not read a saved character photo.'))
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not encode a saved character photo.'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+async function exportBundle(characters: readonly TutorCharacter[], all: boolean): Promise<void> {
+  const records = await Promise.all((all ? characters : characters.slice(0, 1)).map(async character => ({
+    ...character,
+    ...(character.avatar === undefined ? {} : { avatar: await photoDataUrl(character.avatar) }),
+    moods: Object.fromEntries(await Promise.all(Object.entries(character.moods).map(async ([mood, image]) => [mood, await photoDataUrl(image)]))),
+  })))
+  const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), characters: records }, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `hdemirbass-characters-${all ? 'all' : 'character'}.json`
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
 
 function emptyDraft(): TutorCharacter {
   return { id: '', name: '', bio: '', role: '', personality: '', moods: {} }
@@ -126,15 +156,21 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
   const [profileDragActive, setProfileDragActive] = useState(false)
   const profileInputRef = useRef<HTMLInputElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
   const profilePreview = useCharacterThumbnail(draft.avatar)
 
   useEffect(() => {
-    if (!open || embedded) return
+    if (!open || embedded || typeof document === 'undefined') return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => { document.removeEventListener('keydown', onKeyDown) }
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
   }, [open, embedded, onClose])
 
   if (!open) return null
@@ -183,6 +219,47 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
     // React clears currentTarget after dispatch; retain the DOM node before awaiting IDB.
     const input = event.currentTarget
     void storeDraftImage(input.files?.[0], input, mood)
+  }
+
+  const importCharacters = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    if (!file) return
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      if (typeof parsed !== 'object' || parsed === null || !('version' in parsed) || parsed.version !== 1 || !('characters' in parsed) || !Array.isArray(parsed.characters)) throw new Error('Choose a valid character export file.')
+      const incoming = parsed.characters as unknown[]
+      if (library.characters.length + incoming.length > 20) throw new Error('The character limit is 20. Remove a character before importing.')
+      const existing = new Set(library.characters.map(item => item.id))
+      const imported: TutorCharacter[] = []
+      for (const raw of incoming) {
+        if (typeof raw !== 'object' || raw === null || !('name' in raw) || typeof raw.name !== 'string' || raw.name.length > 48
+          || !('bio' in raw) || typeof raw.bio !== 'string' || raw.bio.length > 180 || !('role' in raw) || typeof raw.role !== 'string'
+          || !('personality' in raw) || typeof raw.personality !== 'string' || !('moods' in raw) || typeof raw.moods !== 'object' || raw.moods === null) throw new Error('The character export contains invalid metadata.')
+        const image = async (value: unknown): Promise<string | undefined> => {
+          if (value === undefined) return undefined
+          if (typeof value !== 'string' || !/^data:image\/[\w.+-]+;base64,/u.test(value)) throw new Error('The character export contains an invalid photo.')
+          const response = await fetch(value)
+          const blob = await response.blob()
+          return await storeCharacterImage(blob)
+        }
+        const id = typeof raw.id === 'string' && !existing.has(raw.id) ? raw.id : `character-${crypto.randomUUID()}`
+        existing.add(id)
+        const moods: Partial<Record<TutorMood, string>> = {}
+        for (const [mood, value] of Object.entries(raw.moods)) {
+          if (TUTOR_MOODS.includes(mood as TutorMood)) {
+            const stored = await image(value)
+            if (stored !== undefined) moods[mood as TutorMood] = stored
+          }
+        }
+        const avatar = await image('avatar' in raw ? raw.avatar : undefined)
+        imported.push({ id, name: raw.name, bio: raw.bio, role: raw.role, personality: raw.personality, moods,
+          ...(typeof raw.voiceId === 'string' ? { voiceId: raw.voiceId } : {}), ...(avatar === undefined ? {} : { avatar }) })
+      }
+      saveCharacterLibrary({ ...library, characters: [...library.characters, ...imported] })
+      setError('')
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not import this character file.') }
+    finally { input.value = '' }
   }
 
   const removeProfilePhoto = (): void => {
@@ -263,6 +340,12 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
         <div className={css.studioHeaderCopy}>
           <h2 id="character-studio-title" className={css.studioTitle}>{t('character.studio')}</h2>
           <p className={css.studioSubtitle}>{t('character.studioHint')}</p>
+        </div>
+        <div className={css.studioFooterActions}>
+          <button type="button" className={css.cancelButton} onClick={() => { void exportBundle(editing ? [editing] : [draft.name ? draft : library.characters[0]!], false).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) }}>Export</button>
+          <button type="button" className={css.cancelButton} onClick={() => { void exportBundle(library.characters, true).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) }}>Export all</button>
+          <button type="button" className={css.cancelButton} onClick={() => importInputRef.current?.click()}>Import</button>
+          <input ref={importInputRef} type="file" accept=".json,application/json" className={css.visuallyHidden} onChange={event => { void importCharacters(event) }} />
         </div>
       </header>
       <div className={css.studioBody}>
@@ -394,5 +477,6 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
     </section>
   )
   if (embedded) return <div className={css.studioPage}>{panel}</div>
-  return <div className={css.modalBackdrop} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>{panel}</div>
+  if (typeof document === 'undefined' || !document.body) return null
+  return createPortal(<div className={css.modalBackdrop} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>{panel}</div>, document.body)
 }

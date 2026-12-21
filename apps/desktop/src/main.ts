@@ -287,7 +287,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
     show,
     title: PRODUCT_NAME,
     ...(process.platform === 'win32' && primary ? {
-      backgroundColor: chromeFallbackFill(),
+      backgroundColor: '#1C1C1E',
       titleBarStyle: 'hidden' as const,
       titleBarOverlay: { height: WINDOWS_TITLEBAR_HEIGHT, color: chromeFallbackFill(),
         symbolColor: nativeTheme.shouldUseDarkColors ? '#f9fafb' : '#0f1115' },
