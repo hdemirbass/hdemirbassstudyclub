@@ -1,7 +1,7 @@
 /** Native split-screen character stage with Single and Dual-Tutor modes. */
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import type { ReactNode, SyntheticEvent } from 'react'
-import { Button, Input, Pill, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { KeyboardEvent, ReactNode, SyntheticEvent } from 'react'
+import { SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -30,8 +30,18 @@ interface VoiceStageState { readonly personaId: string; readonly mood: TutorMood
 type VoiceStageEvent = CustomEvent<VoiceStageState>
 export type StudyStageTranslate = PropsLocale<'studyStage'>['t']
 
-/** One persona card; its PNG slot falls back to the bundled SVG placeholder. */
-function CharacterCard({ persona, mood, speaking, language, t, onSpriteError }: {
+function UsersIcon(): ReactNode {
+  return (
+    <svg width={13} height={13} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="5.5" cy="5" r="2.2" />
+      <path d="M1.8 13.2c0-2.2 1.6-3.7 3.7-3.7s3.7 1.5 3.7 3.7" />
+      <path d="M10.2 2.9a2.2 2.2 0 0 1 0 4.2M11.4 9.6c1.7.3 2.8 1.7 2.8 3.6" />
+    </svg>
+  )
+}
+
+/** Ambient portrait frame with a non-draggable crisp foreground image and mood badge. */
+function CharacterPortrait({ persona, mood, speaking, language, t, onSpriteError }: {
   readonly persona: CharacterPersona
   readonly mood: TutorMood
   readonly speaking: boolean
@@ -42,26 +52,47 @@ function CharacterCard({ persona, mood, speaking, language, t, onSpriteError }: 
   const sprite = resolveCharacterSprite(persona, mood, CHARACTER_FALLBACK_SPRITES)
   const image = useCharacterImage(sprite.url)
   const fallbackImage = useCharacterImage(sprite.fallbackUrl)
+  const src = image ?? fallbackImage
   const moodKey = `mood.${mood}` as StudyStageKey
   return (
-    <section className={css.card} data-persona={persona.id} data-mood={mood} data-speaking={speaking}>
-      <div className={css.body}>
+    <div className={css.portraitFrame} data-persona={persona.id} data-mood={mood} data-speaking={speaking}>
+      {src !== undefined && (
+        <img
+          className={css.portraitBackdrop}
+          src={src}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          onError={event => { if (fallbackImage !== undefined) onSpriteError(event, fallbackImage) }}
+        />
+      )}
+      {src !== undefined && (
         <img
           className={css.sprite}
-          src={image ?? fallbackImage}
+          src={src}
           alt={persona.name[language]}
+          draggable={false}
           data-fallback={sprite.isFallback ? 'true' : 'false'}
           onError={event => { if (fallbackImage !== undefined) onSpriteError(event, fallbackImage) }}
         />
-        <strong className={css.personaName}>{persona.name[language]}</strong>
-        <p className={css.text}>{persona.description[language]}</p>
-        <div className={css.badges}>
-          <Pill active>{persona.role[language]}</Pill>
-          <Pill>{t(moodKey)}</Pill>
-          {sprite.isFallback && <Pill>{t('character.fallback')}</Pill>}
-        </div>
+      )}
+      <span className={css.moodBadge}>{t(moodKey)}</span>
+    </div>
+  )
+}
+
+function PersonaMeta({ persona, language }: {
+  readonly persona: CharacterPersona
+  readonly language: ProductLanguage
+}): ReactNode {
+  return (
+    <div className={css.personaMeta}>
+      <strong className={css.personaName}>{persona.name[language]}</strong>
+      {persona.description[language] !== '' && <p className={css.personaBio}>{persona.description[language]}</p>}
+      <div className={css.badges}>
+        <span className={css.roleBadge}>{persona.role[language]}</span>
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -126,10 +157,7 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
       window.dispatchEvent(new CustomEvent('dsh-study-stage:chat-mood', { detail: { mood: latestReply.mood } }))
     }
   }, [latestReply?.id, latestReply?.mood])
-  const stageMood = (persona: CharacterPersona, index: number): TutorMood => {
-    if (voiceState?.personaId === persona.id) return voiceState.mood
-    return mode === 'dual' && index === 1 ? 'thinking' : mood
-  }
+  const stageMood = (persona: CharacterPersona): TutorMood => voiceState?.personaId === persona.id ? voiceState.mood : mood
 
   const modeItems = useMemo<readonly [SegmentedTab<StudyMode>, ...SegmentedTab<StudyMode>[]]>(() => [
     { value: 'single', label: t('mode.single'), id: 'study-stage-single', panelId: 'study-stage-single-panel' },
@@ -154,66 +182,93 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
     inputActions.setDraft(`${t(mode === 'dual' ? 'dual.prompt' : 'single.prompt')}\n${guidance}\n${focus}`.trim())
   }, [focus, inputActions, library, mode, selectedCharacter, t])
 
+  const onFocusKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      applyFocus()
+    }
+  }, [applyFocus])
+
   return (
     <section className={css.root} aria-label={t('stage.title')}>
-      <div className={css.column}>
+      <div className={css.stageContent}>
         <header className={css.header}>
-          <div>
-            <strong className={css.title}>{t('stage.title')}</strong>
-            <p className={css.text}>{t('stage.subtitle')}</p>
+          <div className={css.headerCopy}>
+            <h1 className={css.stageTitle}>{t('stage.title')}</h1>
+            <p className={css.stageSubtitle}>{t('stage.subtitle')}</p>
           </div>
           <div className={css.headerActions}>
-            <Button size="sm" variant="outline" onClick={() => setStudioOpen(true)}>{t('character.manage')}</Button>
+            <button type="button" className={css.manageButton} onClick={() => setStudioOpen(true)}>
+              <UsersIcon />
+              <span>{t('character.manage')}</span>
+            </button>
             <SegmentedTabs
-            className={css.modeTabs}
-            items={modeItems}
-            value={mode}
-            onChange={onModeChange}
-            label={t('mode.label')}
-            size="sm"
-          />
+              className={css.modeTabs}
+              items={modeItems}
+              value={mode}
+              onChange={onModeChange}
+              label={t('mode.label')}
+              size="sm"
+            />
           </div>
         </header>
-        <div className={css.spriteRow} id={mode === 'dual' ? 'study-stage-dual-panel' : 'study-stage-single-panel'}>
-          {stagePersonas.map((persona, index) => (
-            <CharacterCard
-              key={persona.id}
-              persona={persona}
-              mood={stageMood(persona, index)}
-              speaking={voiceState?.personaId === persona.id && voiceState.speaking}
-              language={language}
-              t={t}
-              onSpriteError={onSpriteError}
-            />
-          ))}
-        </div>
-      </div>
-
-      <aside className={css.column}>
-        <StudyTools t={t} inputActions={inputActions} events={replies} sessionId={sessionId} workspaceFiles={workspaceFiles} />
-        <section className={css.card}>
-          <div className={css.body}>
-            <strong className={css.title}>{t('notes.label')}</strong>
-            <div className={css.inputRow}>
-              <Input
-                className={css.input ?? ''}
-                value={focus}
-                onChange={event => setFocus(event.currentTarget.value)}
-                placeholder={t('notes.placeholder')}
-                aria-label={t('notes.label')}
-              />
-              <Button variant="outline" size="sm" onClick={applyFocus}>{t('notes.apply')}</Button>
+        <div className={css.mainGrid}>
+          <section className={css.personaCard}>
+            <div
+              className={mode === 'dual' ? css.portraitGridDual : css.portraitGrid}
+              id={mode === 'dual' ? 'study-stage-dual-panel' : 'study-stage-single-panel'}
+              role="tabpanel"
+              aria-labelledby={mode === 'dual' ? 'study-stage-dual' : 'study-stage-single'}
+            >
+              {stagePersonas.map((persona, index) => (
+                <CharacterPortrait
+                  key={`${persona.id}:${index}`}
+                  persona={persona}
+                  mood={stageMood(persona)}
+                  speaking={voiceState?.personaId === persona.id && voiceState.speaking}
+                  language={language}
+                  t={t}
+                  onSpriteError={onSpriteError}
+                />
+              ))}
             </div>
-            <p className={css.status}>{t('reply.latest')}</p>
-            <p className={css.text}>{latestReply?.text ?? t('reply.empty')}</p>
-          </div>
-        </section>
-
+            {mode === 'dual'
+              ? (
+                <div className={css.dualMeta}>
+                  {stagePersonas.map((persona, index) => (
+                    <PersonaMeta key={`${persona.id}:${index}`} persona={persona} language={language} />
+                  ))}
+                </div>
+              )
+              : <PersonaMeta persona={singlePersona} language={language} />}
+            <div className={css.divider} />
+            <div className={css.noteSection}>
+              <span className={css.sectionLabel}>{t('reply.latest')}</span>
+              <p className={css.replyText}>{latestReply?.text ?? t('reply.empty')}</p>
+            </div>
+            <div className={css.focusBlock}>
+              <label className={css.sectionLabel} htmlFor="study-focus-question">{t('notes.label')}</label>
+              <div className={css.inputRow}>
+                <input
+                  id="study-focus-question"
+                  type="text"
+                  className={css.input}
+                  value={focus}
+                  onChange={event => setFocus(event.currentTarget.value)}
+                  onKeyDown={onFocusKeyDown}
+                  placeholder={t('notes.placeholder')}
+                />
+                <button type="button" className={css.actionButton} onClick={applyFocus}>{t('notes.apply')}</button>
+              </div>
+            </div>
+          </section>
+          <StudyTools t={t} inputActions={inputActions} events={replies} sessionId={sessionId} workspaceFiles={workspaceFiles} />
+        </div>
         <details className={css.details}>
           <summary>{t('details.title')}</summary>
           <p>{t('details.body')}</p>
         </details>
-      </aside>
+      </div>
       <CharacterStudio open={studioOpen} onClose={() => setStudioOpen(false)} library={library} t={t} />
     </section>
   )
