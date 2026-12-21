@@ -200,7 +200,7 @@ describe('StudyStageView native stage', () => {
     expect(document.getElementById('character-studio-title')).toBeNull()
     await act(async () => { buttonByText(host, 'Characters').click() })
     expect(document.getElementById('character-studio-title')).not.toBeNull()
-    await act(async () => { buttonByText(document.body, 'Close').click() })
+    await act(async () => { buttonByText(document.body, 'Cancel').click() })
     expect(document.getElementById('character-studio-title')).toBeNull()
   })
 })
