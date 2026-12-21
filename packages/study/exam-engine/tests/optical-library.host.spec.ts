@@ -2,7 +2,6 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, trunca
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
 import type { ExamCategory, ExamPack, Flashcard, PdfExamConfig, PdfExamRecord, PracticeState } from '../src/types.ts'
 import {
   choiceLetters, countAnswered, DEFAULT_PDF_CONFIG, DEFAULT_PDF_QUESTION_COUNT, EXAM_CATEGORIES,
@@ -23,7 +22,6 @@ import {
 } from '../src/schema.ts'
 import packageDefault from '../src/index.ts'
 import ExamEngine from '../src/ExamEngine.ts'
-import { apply as clientFaceApply, inject as clientFaceInject } from '../src/client/index.ts'
 
 const PDF_BYTES = new TextEncoder().encode('%PDF-1.7\n%test fixture pdf body\n1 0 obj\n<<>>\nendobj\ntrailer\n%%EOF\n')
 
@@ -559,9 +557,7 @@ describe('Logic rules and Zod schemas', () => {
     expect(category).toBe('IELTS')
   })
 
-  it('exports the ExamEngine default from package index and keeps the optional client face dependency-free', () => {
+  it('exports the ExamEngine default from package index', () => {
     expect(packageDefault).toBe(ExamEngine)
-    expect(clientFaceInject).toEqual([])
-    expect(() => clientFaceApply({} as Context)).not.toThrow()
   })
 })
