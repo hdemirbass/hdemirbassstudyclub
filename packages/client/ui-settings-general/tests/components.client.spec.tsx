@@ -18,6 +18,7 @@ import { DesktopChannelRow, DesktopChannelToast } from '../src/client/DesktopCha
 import { DesktopChannelSource } from '../src/client/desktop-channel-source.ts'
 import type { DesktopChannelChangeResult, DesktopChannelState } from '../src/types.ts'
 import { DeveloperToolsRow } from '../src/client/DeveloperToolsRow.tsx'
+import { AiLocalShellRow } from '../src/client/AiLocalShellRow.tsx'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
 import { SettingsDocumentStore } from '../src/client/settings-document-store.ts'
@@ -101,6 +102,25 @@ it('toggles developer tools using the accepted setting and disables duplicate wr
   }))
   render(<DeveloperToolsRow {...kit} t={t} useDeveloperTools={bindSnapshotSelector(state)} setEnabled={setEnabled} />)
   const toggle = screen.getByRole('switch', { name: 'Show coding view' })
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  fireEvent.click(toggle)
+  expect(setEnabled).toHaveBeenCalledWith(true)
+  expect(toggle.hasAttribute('disabled')).toBe(true)
+  finish()
+  await waitFor(() => { expect(toggle.getAttribute('aria-checked')).toBe('true') })
+  expect(toggle.hasAttribute('disabled')).toBe(false)
+})
+
+it('toggles AI local shell access from the accepted setting and disables duplicate writes', async () => {
+  const state = createSnapshotStore(false)
+  let finish!: () => void
+  const setEnabled = vi.fn((enabled: boolean) => new Promise<void>((resolve) => {
+    finish = () => { state.set(enabled); resolve() }
+  }))
+  render(<AiLocalShellRow {...kit} t={t} useAiLocalShell={bindSnapshotSelector(state)} setEnabled={setEnabled} />)
+  expect(screen.getByText('AI Local Shell Access')).toBeTruthy()
+  expect(screen.getByText(/outside the study sandbox/)).toBeTruthy()
+  const toggle = screen.getByRole('switch', { name: 'AI Local Shell Access' })
   expect(toggle.getAttribute('aria-checked')).toBe('false')
   fireEvent.click(toggle)
   expect(setEnabled).toHaveBeenCalledWith(true)

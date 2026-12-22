@@ -12,6 +12,7 @@ import {
   rowBadgeLabelKey, rowPrimaryAction, rowStatusDetail, uniqueUploadName, unresolvedPdfMistakes, weakCategories,
   type IndexedDbPdfMeta,
 } from '../src/client/pdf-model.ts'
+import { en as examEn, tr as examTr, zh as examZh } from '../src/client/locales.ts'
 
 const config = (overrides: Partial<PdfExamConfig> = {}): PdfExamConfig => ({
   questionCount: 4, choiceCount: 5, timerMode: 'countdown', durationSeconds: 600, yksPenalty: true, ...overrides,
@@ -413,7 +414,7 @@ describe('mistakes, weak categories, flashcards, practice state', () => {
       card({ front: '  hello\tworld  ', back: 'line1\r\nline2\n  end', tags: ['math'], deck: 'School' }),
       card({ front: 'B', back: 'C' }),
     ])
-    const lines = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4']
+    const lines = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4', '#notetype:Basic']
     // The multiline back stays CSV-quoted, so it spans physical lines by design.
     expect(exported).toBe(
       [
@@ -424,8 +425,31 @@ describe('mistakes, weak categories, flashcards, practice state', () => {
       ].join('\n'),
     )
     // \(...\) and \[...\] math delimiters survive without escaping.
-    const mathRow = flashcardsToAnkiTsv([card({ front: '\\(x^2\\)', back: '\\[\\frac{1}{2}\\]' })]).split('\n')[4]
+    const mathRow = flashcardsToAnkiTsv([card({ front: '\\(x^2\\)', back: '\\[\\frac{1}{2}\\]' })]).split('\n')[5]
     expect(mathRow).toBe('\t\\(x^2\\)\t\\[\\frac{1}{2}\\]\t')
+  })
+
+  it('keeps singular and plural card-count copy distinct in en, tr, and zh', () => {
+    for (const dict of [examEn, examTr, examZh]) {
+      expect(dict['cards.totalOne']).not.toBe(dict['cards.total'])
+      expect(dict['cards.totalOne']).toContain('1')
+      expect(dict['cards.total']).toContain('{count}')
+      expect(dict['cards.importedNoticeOne']).not.toBe(dict['cards.importedNotice'])
+      expect(dict['cards.importedNoticeOne']).toContain('1')
+      expect(dict['cards.importedNotice']).toContain('{count}')
+      expect(dict['cards.importDetectedOne']).toContain('1')
+      expect(dict['cards.importConfirmOne']).toContain('1')
+    }
+    expect(examEn['cards.totalOne']).toBe('1 card')
+    expect(examEn['cards.importedNoticeOne']).toBe('Imported 1 new card.')
+  })
+
+  it('pins the Basic note type so AnkiDroid creates single front-to-back cards', () => {
+    expect(ANKI_TSV_HEADERS).toContain('#notetype:Basic')
+    expect(flashcardsToAnkiTsv([card({ front: 'Q', back: 'A' })]).split('\n')[4]).toBe('#notetype:Basic')
+    // The parser skips the header on the way back in (round trip below covers it too).
+    expect(parseAnkiTsv('#separator:tab\n#notetype:Basic\nFront\tBack').cards)
+      .toEqual([{ deck: undefined, front: 'Front', back: 'Back', tags: [] }])
   })
 
   it('round-trips AnkiDroid TSV exports through the parser', () => {

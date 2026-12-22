@@ -386,7 +386,7 @@ export const tr: Record<StudyStageKey, string> = {
   'tools.highlighter': 'Fosforlu kalem',
   'tools.eraser': 'Silgi',
   'tools.undo': 'Geri al',
-  'tools.redo': 'İlerlet',
+  'tools.redo': 'Yinele',
   'tools.drawingTools': 'Çizim araçları',
   'tools.colors': 'Kalem rengi',
   'tools.colorWhite': 'Beyaz',

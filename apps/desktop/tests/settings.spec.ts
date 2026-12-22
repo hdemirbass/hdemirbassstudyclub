@@ -4,7 +4,11 @@ import * as fsp from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
-import { defaultDesktopWorkspaceRoot, readDesktopSettings } from '../src/settings.ts'
+import {
+  applyAiLocalShellEnvironment, AI_LOCAL_SHELL_ENV_VAR, defaultDesktopWorkspaceRoot,
+  readDesktopSettings, resolveAiLocalShellEnabled,
+} from '../src/settings.ts'
+import { DesktopSettingsFile } from '../src/settings-file.ts'
 import { STUDY_WORKSPACE_FOLDER } from '../src/product.ts'
 
 vi.mock('node:fs/promises', async importOriginal => ({ ...await importOriginal<typeof import('node:fs/promises')>() }))
@@ -26,7 +30,7 @@ it('creates a discoverable version 1 default file on first launch without touchi
   writeFileSync(join(userData, 'keybindings.json'), 'existing shortcuts\n')
   const workspaceRoot = join(userData, 'study-workspace')
   expect(await readDesktopSettings(userData, workspaceRoot)).toEqual({
-    updates: { allowTestAuthPopupWindow: false }, workspaceRoot,
+    updates: { allowTestAuthPopupWindow: false }, workspaceRoot, aiLocalShellEnabled: false,
   })
   expect(readFileSync(path, 'utf8')).toBe(`{\n  "version": "1",\n  "updates": {\n    "allowTestAuthPopupWindow": false\n  },\n  "workspaceRoot": ${JSON.stringify(workspaceRoot)}\n}\n`)
   expect(readFileSync(join(userData, 'keybindings.json'), 'utf8')).toBe('existing shortcuts\n')
@@ -103,4 +107,36 @@ it('continues with defaults even when warning output fails', async () => {
   vi.mocked(console.warn).mockImplementation(() => { throw new Error('output unavailable') })
   expect((await readDesktopSettings(userData)).updates.allowTestAuthPopupWindow).toBe(false)
   expect(readFileSync(path, 'utf8')).toBe('{')
+})
+
+it('defaults AI local shell access OFF and persists the opt-in across reads', async () => {
+  const { userData, path } = fixture()
+  const file = new DesktopSettingsFile(userData)
+  // Absent on a fresh document: OFF, and the field is not materialized at startup.
+  expect((await readDesktopSettings(userData)).aiLocalShellEnabled).toBe(false)
+  await file.saveAiLocalShellEnabled(true)
+  expect(JSON.parse(readFileSync(path, 'utf8'))).toMatchObject({ aiLocalShellEnabled: true })
+  expect((await readDesktopSettings(userData)).aiLocalShellEnabled).toBe(true)
+  await file.saveAiLocalShellEnabled(false)
+  expect((await readDesktopSettings(userData)).aiLocalShellEnabled).toBe(false)
+})
+
+it('fails closed to OFF when the persisted AI shell value is invalid', async () => {
+  const { userData, path } = fixture()
+  for (const raw of ['"yes"', '1', 'null']) {
+    writeFileSync(path, `{"version":"1","aiLocalShellEnabled":${raw}}`)
+    expect((await readDesktopSettings(userData)).aiLocalShellEnabled).toBe(false)
+  }
+})
+
+it('resolves the Host opt-in env from the persisted choice or an explicit launch env only', () => {
+  expect(resolveAiLocalShellEnabled(false, undefined)).toBe(false)
+  expect(resolveAiLocalShellEnabled(false, '0')).toBe(false)
+  expect(resolveAiLocalShellEnabled(false, 'true')).toBe(false)
+  expect(resolveAiLocalShellEnabled(false, '1')).toBe(true)
+  expect(resolveAiLocalShellEnabled(true, undefined)).toBe(true)
+  expect(resolveAiLocalShellEnabled(true, '0')).toBe(true)
+  expect(applyAiLocalShellEnvironment({}, true)[AI_LOCAL_SHELL_ENV_VAR]).toBe('1')
+  expect(applyAiLocalShellEnvironment({ [AI_LOCAL_SHELL_ENV_VAR]: '1' }, false)[AI_LOCAL_SHELL_ENV_VAR]).toBeUndefined()
+  expect(applyAiLocalShellEnvironment({ OTHER: 'kept' }, true)).toEqual({ OTHER: 'kept', [AI_LOCAL_SHELL_ENV_VAR]: '1' })
 })

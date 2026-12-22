@@ -76,10 +76,54 @@ describe('dsh-base bundle', () => {
       if (row === undefined) throw new Error(`base patch must mount ${id}`)
       const expression = (row.disabled as { __jsExpr?: string } | undefined)?.__jsExpr
       if (expression === undefined) throw new Error(`${id} must gate on a !!js disabled expression`)
-      expect(Boolean(evaluate({ process: { platform: 'win32' } }, expression)), `${id} on win32`).toBe(win32)
-      expect(Boolean(evaluate({ process: { platform: 'linux' } }, expression)), `${id} on linux`).toBe(linux)
+      // Non-Desktop profile (no profileContext) with no opt-in env: the
+      // platform fact alone decides, exactly as on web hosts.
+      const scope = (platform: string) => ({ process: { platform, env: {} }, ctx: { get: () => undefined } })
+      expect(Boolean(evaluate(scope('win32'), expression)), `${id} on win32`).toBe(win32)
+      expect(Boolean(evaluate(scope('linux'), expression)), `${id} on linux`).toBe(linux)
     }
     // The platform layer folded into these rows: no separate patch file ships.
     expect(existsSync(resolve(root, 'windows.cordis.patch.yml'))).toBe(false)
+  })
+
+  it('keeps AI shell stacks unavailable on Desktop unless the owner opted in', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url))
+    const parsed = parseEntryYaml(readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8'))
+    if (!Array.isArray(parsed)) throw new TypeError('base patch must parse to a patch list')
+    const rows = parsed.flatMap((patch): Record<string, unknown>[] =>
+      typeof patch === 'object' && patch !== null
+        ? (patch as { insert?: Record<string, unknown>[] }).insert ?? []
+        : [],
+    )
+    const desktopCtx = { get: (key: string) => key === 'profileContext' ? { name: 'desktop' } : undefined }
+    // [id, platform, env value, disabled] — desktop is OFF by default (env unset
+    // or any value other than '1'); only the explicit opt-in mounts the stack
+    // for the host platform. The wrong-platform twin stays disabled either way.
+    for (const [id, platform, env, disabled] of [
+      ['bash-sandbox', 'darwin', undefined, true],
+      ['bash-sandbox', 'darwin', '0', true],
+      ['bash-sandbox', 'darwin', '1', false],
+      ['tool-bash', 'linux', undefined, true],
+      ['tool-bash', 'linux', '1', false],
+      ['pwsh-sandbox', 'win32', undefined, true],
+      ['pwsh-sandbox', 'win32', '1', false],
+      ['pwsh-sandbox', 'darwin', '1', true],
+      ['tool-pwsh', 'win32', '0', true],
+      ['tool-pwsh', 'win32', '1', false],
+    ] as const) {
+      const row = rows.find(candidate => candidate.id === id)
+      if (row === undefined) throw new Error(`base patch must mount ${id}`)
+      const expression = (row.disabled as { __jsExpr?: string } | undefined)?.__jsExpr
+      if (expression === undefined) throw new Error(`${id} must gate on a !!js disabled expression`)
+      expect(expression).toContain("process.env?.DSH_AI_LOCAL_SHELL !== '1'")
+      const scope = { process: { platform, env: env === undefined ? {} : { DSH_AI_LOCAL_SHELL: env } }, ctx: desktopCtx }
+      expect(Boolean(evaluate(scope, expression)), `${id} desktop ${platform} env=${String(env)}`).toBe(disabled)
+    }
+    // Non-desktop hosts are unaffected: the platform fact alone decides.
+    for (const [id, expression] of rows
+      .filter(row => ['bash-sandbox', 'pwsh-sandbox', 'tool-bash', 'tool-pwsh'].includes(String(row.id)))
+      .map(row => [String(row.id), (row.disabled as { __jsExpr?: string }).__jsExpr ?? ''] as const)) {
+      expect(Boolean(evaluate({ process: { platform: 'darwin', env: {} }, ctx: { get: () => undefined } }, expression)), `${id} web darwin`).toBe(id.startsWith('pwsh') || id === 'tool-pwsh')
+    }
   })
 })

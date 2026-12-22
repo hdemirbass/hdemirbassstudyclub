@@ -67,6 +67,10 @@ function createProductApi(): DshDesktopProductApi {
       },
     },
     textures: createSharedTextureClientExport(ipcRenderer),
+    aiShell: {
+      get: () => ipcRenderer.invoke(DESKTOP_IPC.aiShellGet) as Promise<boolean>,
+      set: enabled => ipcRenderer.invoke(DESKTOP_IPC.aiShellSet, enabled) as Promise<boolean>,
+    },
     updates: {
       channels: {
         get: () => ipcRenderer.invoke(DESKTOP_IPC.updatesChannelGet) as Promise<DesktopChannelState>,

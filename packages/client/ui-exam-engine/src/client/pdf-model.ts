@@ -426,7 +426,8 @@ export function dueFlashcards(cards: readonly Flashcard[], now: number): Flashca
 
 /**
  * Serialize flashcards to an AnkiDroid/Anki-importable TSV document.
- * Emits Anki's native import headers (`#separator:tab`, `#html:true`, `#deck column:1`, `#tags column:4`)
+ * Emits Anki's native import headers (`#separator:tab`, `#html:true`, `#deck column:1`, `#tags column:4`,
+ * `#notetype:Basic`)
  * with `Deck<TAB>Front<TAB>Back<TAB>Tags` rows. Tabs, quotes, and newlines inside a field are
  * CSV-style quoted so multiline answers and `\(...\)` / `\[...\]` math delimiters survive the round trip.
  * @param cards - flashcards to process
@@ -443,7 +444,7 @@ export function flashcardsToAnkiTsv(cards: readonly Flashcard[]): string {
 }
 
 /** Anki native import headers emitted before the first data row. */
-export const ANKI_TSV_HEADERS = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4'] as const
+export const ANKI_TSV_HEADERS = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4', '#notetype:Basic'] as const
 
 /**
  * Quote one TSV field when it contains a tab, quote, carriage return, or newline (CSV-style `""` escape).
@@ -560,7 +561,7 @@ function inferAnkiSeparator(line: string): AnkiTsvParseResult['separator'] {
 
 /**
  * Parse an AnkiDroid/Anki/spreadsheet flashcard export:
- * `#separator:` (`tab`/`comma`/`semicolon`/...), `#deck column:`, `#tags column:` headers,
+ * `#separator:` (`tab`/`comma`/`semicolon`/...), `#deck column:`, `#tags column:`, `#notetype:` headers,
  * quoted multiline fields, and 2/3/4-column layouts (`Front, Back`, `Front, Back, Tags`,
  * `Deck, Front, Back, Tags`). Header rows beginning with `#` are skipped.
  * @param text - raw file text
