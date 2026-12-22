@@ -10,8 +10,8 @@ import css from './Brand.module.css'
 export function OfficialBrandMark({ size }: SidebarBrandMarkOwnerProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8 4v16" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3 13.5c4.7.2 7.7 2.1 9 5.1 1.3-3 4.3-4.9 9-5.1M4.2 9.5c4.1.4 7 2.2 7.8 5.2M19.8 9.5c-4.1.4-7 2.2-7.8 5.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 1.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9L12 1.6z" fill="currentColor" />
     </svg>
   )
 }

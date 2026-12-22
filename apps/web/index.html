@@ -6,13 +6,126 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="DSH" />
+    <meta name="apple-mobile-web-app-title" content="hdemirbass STUDYCLUB" />
     <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" media="(prefers-color-scheme: light)" />
     <title>hdemirbassstudyclub</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background-color: #1C1C1E;
+        color: #F5F5F7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .study-splash {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background-color: #1C1C1E;
+        animation: study-splash-in 180ms ease-out both;
+      }
+      .study-splash-icon {
+        width: 56px;
+        height: 56px;
+        display: block;
+      }
+      .study-splash-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #F5F5F7;
+      }
+      .study-splash-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 6px;
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background-color: #252528;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #F5F5F7;
+      }
+      .study-splash-track {
+        width: 120px;
+        height: 2px;
+        border-radius: 1px;
+        background-color: rgba(255, 255, 255, 0.10);
+        overflow: hidden;
+      }
+      .study-splash-bar {
+        width: 40%;
+        height: 100%;
+        background-color: #0A84FF;
+        animation: study-splash-progress 1.1s ease-in-out infinite;
+      }
+      .study-splash-status {
+        margin: 0;
+        font-size: 12px;
+        color: rgba(245, 245, 247, 0.56);
+      }
+      @keyframes study-splash-in {
+        from {
+          opacity: 0;
+          transform: scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes study-splash-progress {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(350%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .study-splash,
+        .study-splash-bar {
+          animation: none;
+        }
+        .study-splash-bar {
+          width: 100%;
+          opacity: 0.5;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="study-splash" role="status" aria-live="polite">
+        <svg class="study-splash-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect x="1" y="1" width="1022" height="1022" rx="220" fill="#252528" stroke="rgba(255,255,255,.10)" stroke-width="2" />
+          <path d="M180 548c170 7 279 77 332 188 53-111 162-181 332-188M223 414c148 14 251 80 289 186M801 414c-148 14-251 80-289 186" fill="none" stroke="#F5F5F7" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M512 185l35 82 82 35-82 35-35 82-35-82-82-35 82-35z" fill="#0A84FF" />
+        </svg>
+        <div class="study-splash-brand">
+          <span>hdemirbass</span>
+          <span class="study-splash-badge">STUDYCLUB</span>
+        </div>
+        <div class="study-splash-track" aria-hidden="true">
+          <div class="study-splash-bar"></div>
+        </div>
+        <p class="study-splash-status" id="study-splash-status">Starting...</p>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const el = document.getElementById('study-splash-status');
+        if (!el) return;
+        const lang = (navigator.language || 'en').toLowerCase();
+        if (lang.startsWith('tr')) el.textContent = 'Hazırlanıyor...';
+        else if (lang.startsWith('zh')) el.textContent = '正在启动...';
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
