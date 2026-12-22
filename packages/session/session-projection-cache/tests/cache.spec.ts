@@ -961,3 +961,26 @@ describe('SessionProjectionCache summary reads', () => {
     expect(cache.cachedSnapshot(headerOf(brandString<SessionId>('summary-absent')), summaryKeys)).toBeUndefined()
   })
 })
+
+describe('forgetSession', () => {
+  it('removes the stored checkpoint and suppresses later writes for the id', async () => {
+    const { ctx, root, cache } = await harness()
+    const id = brandString<SessionId>('forget-s')
+    const session = await createLiveSession(ctx, { id })
+    mark(session, ['a'])
+    endTurn(session)
+    await whenWritten(ctx, id)
+    const file = join(root, 'session_projcache', 'sessions', `${id}.json`)
+    await expect(readFile(file, 'utf8')).resolves.toBeDefined()
+
+    await cache.forgetSession(id)
+    await expect(readFile(file, 'utf8')).rejects.toThrow()
+
+    // A later mandatory-point write (the disposal-flush shape a permanent
+    // deletion triggers right after forgetting) must not resurrect the row.
+    mark(session, ['b'])
+    endTurn(session)
+    await new Promise(resolve => setTimeout(resolve, 50))
+    await expect(readFile(file, 'utf8')).rejects.toThrow()
+  })
+})

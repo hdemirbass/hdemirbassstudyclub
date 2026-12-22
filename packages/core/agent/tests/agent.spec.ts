@@ -447,3 +447,41 @@ describe('AgentRegistry factory seam', () => {
     expect(states.get(raw!)).toEqual(['create', 'resume', 'createFromData'])
   })
 })
+
+describe('AgentRegistry dispose by id', () => {
+  it('runs the retained factory teardown once and reports unknown ids', async () => {
+    const ctx = new Context()
+    await ctx.plugin(MemorySessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(AgentRegistry)
+    const disposed: string[] = []
+    const factory: AgentFactory = {
+      async createAgent(_ownerCtx, options) {
+        return {
+          agent: await stubAgent(ctx, options.sessionId),
+          dispose: async () => { disposed.push(options.sessionId) },
+        }
+      },
+      async resume(_ownerCtx, options) {
+        return {
+          agent: await stubAgent(ctx, options.resumeSessionId),
+          dispose: async () => { disposed.push(options.resumeSessionId) },
+        }
+      },
+      async createFromData(_ownerCtx, data, _options) {
+        return {
+          agent: await stubAgent(ctx, data.header.id),
+          dispose: async () => { disposed.push(data.header.id) },
+        }
+      },
+    }
+    ctx.agents.setFactory(factory)
+    await ctx.agents.create({ sessionId: brandString<SessionId>('gone-s') })
+    await expect(ctx.agents.dispose(brandString<SessionId>('gone-s'))).resolves.toBe(true)
+    expect(disposed).toEqual(['gone-s'])
+    // The entry is consumed: a repeat reports false instead of tearing down twice.
+    await expect(ctx.agents.dispose(brandString<SessionId>('gone-s'))).resolves.toBe(false)
+    await expect(ctx.agents.dispose(brandString<SessionId>('never-s'))).resolves.toBe(false)
+    expect(disposed).toEqual(['gone-s'])
+  })
+})

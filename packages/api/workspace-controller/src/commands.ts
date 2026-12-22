@@ -24,6 +24,8 @@ import type {
   WorkspaceCreateRequest,
   WorkspaceCreateValue,
   WorkspaceDeleteRequest,
+  WorkspaceDeleteSessionRequest,
+  WorkspaceDeleteSessionValue,
   WorkspaceDeleteValue,
   WorkspaceInsertBeforeRequest,
   WorkspaceInsertSessionBeforeRequest,
@@ -35,6 +37,43 @@ import type {
   WorkspaceUnpinSessionRequest,
   WorkspaceValue,
 } from './types.ts'
+
+/**
+ * Structural views of the Host services permanent Session deletion needs.
+ * This package deliberately does not depend on the session persistence,
+ * projection-cache, or agent packages, so the services are read through
+ * these narrow shapes off the composed context; every member is optional
+ * because minimal Host compositions may omit them.
+ */
+interface SessionDeleteHosts {
+  get(name: 'sessions'): { get(id: SessionId): unknown } | undefined
+  get(name: 'sessionPersistence'): {
+    delete(id: SessionId): Promise<boolean>
+    stat(id: SessionId): Promise<unknown>
+  } | undefined
+  get(name: 'sessionProjectionCache'): {
+    forgetSession(id: SessionId): Promise<unknown>
+  } | undefined
+  get(name: 'agents'): { dispose(id: SessionId): Promise<boolean> } | undefined
+}
+
+/**
+ * Refuse ids that are not one inert path segment, so a crafted id can never
+ * address anything outside the persistence root whatever a backend does with
+ * it: empty, `.`/`..`, or containing a separator or NUL is a bad request.
+ * A well-formed id nothing knows resolves later as `session/not-found`.
+ */
+function assertDeletableSessionId(sessionId: SessionId): void {
+  const raw = String(sessionId)
+  if (raw === '' || raw === '.' || raw === '..'
+    || raw.includes('/') || raw.includes('\\') || raw.includes('\0')) {
+    throw new RemoteError(
+      'gateway/bad-request',
+      `session deletion requires a single-segment session id, got "${raw}"`,
+      {},
+    )
+  }
+}
 
 /** Implements Workspace mutations against the authoritative registry. */
 export class WorkspaceCommands {
@@ -229,6 +268,59 @@ export class WorkspaceCommands {
   async unarchiveSession(request: WorkspaceUnarchiveSessionRequest): Promise<WorkspaceArchiveValue> {
     await this.ctx.workspaceRegistry.unarchiveSession(request.sessionId)
     return { archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds] }
+  }
+
+  /**
+   * Permanently delete one Session end to end, serialized against every
+   * other Workspace command: stop its running work, forget its projection
+   * checkpoint (before detachment can flush it back), dispose its agent,
+   * remove its stored log through the persistence backend, then drop every
+   * registry reference (Workspace accounts, archive set, pin set). An id
+   * nothing knows — not live, not stored, not referenced — is refused as
+   * `session/not-found` without a write, so a typo cannot masquerade as a
+   * successful deletion; a ghost reference whose session is already gone is
+   * cleaned and resolves.
+   * @param request - Session identity to delete permanently.
+   * @returns deletion confirmation.
+   */
+  deleteSession(request: WorkspaceDeleteSessionRequest): Promise<WorkspaceDeleteSessionValue> {
+    assertDeletableSessionId(request.sessionId)
+    return this.enqueue(async () => {
+      const sessionId = request.sessionId
+      const hosts = this.ctx as unknown as SessionDeleteHosts
+      const persistence = hosts.get('sessionPersistence')
+      const live = hosts.get('sessions')?.get(sessionId)
+      const stored = persistence !== undefined ? await persistence.stat(sessionId) : undefined
+      const registry = this.ctx.workspaceRegistry
+      const referenced = registry.archivedSessionIds.includes(sessionId)
+        || registry.pinnedSessionIds.includes(sessionId)
+        || registry.list().some(workspace => workspace.sessionIds.includes(sessionId))
+      if (live === undefined && stored === undefined && !referenced) {
+        throw new RemoteError(
+          'session/not-found',
+          `cannot delete unknown session "${sessionId}"`,
+          { sessionId },
+        )
+      }
+      // Stop providers' running work first, mirroring the registry's archive
+      // stop: a failing provider is logged, never leaves the session alive.
+      try {
+        await this.ctx.parallel('workspace/session-stop', { sessionId })
+      } catch (error: unknown) {
+        this.ctx.logger.warn('Session deletion requested stop, but stop admission failed: %s', error)
+      }
+      // Forget the checkpoint before detaching the agent: disposal flushes
+      // the session once more, and the forgotten id must not be rewritten.
+      const cache = hosts.get('sessionProjectionCache')
+      if (cache !== undefined) await cache.forgetSession(sessionId)
+      const agents = hosts.get('agents')
+      if (agents !== undefined) await agents.dispose(sessionId)
+      if (persistence !== undefined && (live !== undefined || stored !== undefined)) {
+        await persistence.delete(sessionId)
+      }
+      await registry.forgetSession(sessionId)
+      return { deleted: true }
+    })
   }
 
   /**

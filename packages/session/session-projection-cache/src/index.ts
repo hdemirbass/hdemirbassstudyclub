@@ -110,6 +110,7 @@ export class SessionProjectionCache extends Service {
 
   private table?: KvTable<SessionId, CheckpointRecord>
   private readonly dirty = new Map<Session, DirtyState>()
+  private readonly forgotten = new Set<SessionId>()
 
   constructor(ctx: Context, public config: Config) {
     super(ctx, 'sessionProjectionCache')
@@ -274,6 +275,27 @@ export class SessionProjectionCache extends Service {
   }
 
   /**
+   * Permanently drop one session's checkpoint: suppress every later write
+   * for the id (including the disposal flush a permanent delete triggers
+   * right after this call) and remove the stored record. Session ids are
+   * random uuids, so suppressing the id for this process's lifetime cannot
+   * swallow a later legitimate session's checkpoint in practice — and a
+   * stale checkpoint must never outlive its deleted log.
+   * @param id - the session whose checkpoint to forget.
+   * @returns resolution after the stored record was removed.
+   */
+  async forgetSession(id: SessionId): Promise<void> {
+    this.forgotten.add(id)
+    const live = this.ctx.sessions.get(id)
+    if (live !== undefined) {
+      this.markClean(live)
+      this.dirty.delete(live)
+    }
+    /* v8 ignore next -- the table is assigned in init before the service becomes injectable */
+    if (this.table !== undefined) await this.table.delete(id)
+  }
+
+  /**
    * Cold-read one session's projections from its complete log. Each unit is
    * seeded from the identity-checked cached rows — the registry skips `apply`
    * for the already-folded prefix (events at or below the row's `seq`) — and
@@ -389,6 +411,7 @@ export class SessionProjectionCache extends Service {
 
   /** Replace one session's stored record with its log identity and a detached snapshot of `rows`. */
   private async put(id: SessionId, identity: CheckpointIdentity, rows: ProjectionCheckpoint): Promise<void> {
+    if (this.forgotten.has(id)) return
     const detached = snapshotJsonValue(rows)
     if (detached === undefined) {
       throw new TypeError('projection checkpoint is not losslessly JSON-serializable (a unit state violates the plain-JSON contract)')

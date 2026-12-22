@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { ChangeEvent, DragEvent as ReactDragEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { TUTOR_MOODS, type TutorMood } from '../characters.ts'
 import type { CharacterLibrary, TutorCharacter } from './character-store.ts'
-import { avatarFor, saveCharacterLibrary, storeCharacterImage, useCharacterThumbnail } from './character-store.ts'
+import { avatarFor, removeCharacterFromLibrary, saveCharacterLibrary, storeCharacterImage, useCharacterThumbnail } from './character-store.ts'
 import type { StudyStageTranslate } from './StudyStageView.tsx'
 import css from './CharacterStudio.module.css'
 
@@ -176,7 +176,7 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
   if (!open) return null
 
   const filledCount = moods.filter(mood => draft.moods[mood] !== undefined).length
-  const canDeleteEditing = editing !== undefined && editing.id !== 'study-guide'
+  const canDeleteEditing = editing !== undefined
 
   const update = (key: 'name' | 'bio' | 'role' | 'personality' | 'voiceId', value: string): void =>
     setDraft(current => ({ ...current, [key]: value }))
@@ -279,7 +279,8 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
           ...(avatar === undefined ? {} : { avatar }),
         })
       }
-      saveCharacterLibrary({ ...library, characters: [...library.characters, ...imported] })
+      saveCharacterLibrary({ ...library, characters: [...library.characters, ...imported],
+        mode: library.characters.length === 0 ? 'single' : library.mode })
       setError('')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not import this character file.')
@@ -333,7 +334,8 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
       ? library.characters.map(item => item.id === id ? next : item)
       : [...library.characters, next]
     try {
-      saveCharacterLibrary({ ...library, characters, selectedId: id })
+      saveCharacterLibrary({ ...library, characters, selectedId: id,
+        mode: library.characters.length === 0 ? 'single' : library.mode })
       beginCreate()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t('character.saveError'))
@@ -341,12 +343,8 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
   }
 
   const remove = (character: TutorCharacter): void => {
-    if (character.id === 'study-guide') return
-    const characters = library.characters.filter(item => item.id !== character.id)
-    const selectedId = library.selectedId === character.id ? 'study-guide' : library.selectedId
-    const dualIds = library.dualIds.map(id => id === character.id ? 'study-guide' : id) as [string, string]
     try {
-      saveCharacterLibrary({ characters, selectedId, dualIds, mode: library.mode })
+      saveCharacterLibrary(removeCharacterFromLibrary(library, character.id))
       if (editing?.id === character.id) beginCreate()
       else setConfirmingDelete(false)
     } catch (reason) {
@@ -360,6 +358,9 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
     return { ...current, moods: next }
   })
 
+  let exportOne = editing ?? library.characters[0]
+  if (editing === undefined && draft.name) exportOne = draft
+
   const panel = (
     <section className={embedded ? css.studioPageCard : css.studio} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby="character-studio-title">
       <header className={css.studioHeader}>
@@ -368,8 +369,8 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
           <p className={css.studioSubtitle}>{t('character.studioHint')}</p>
         </div>
         <div className={css.studioFooterActions}>
-          <button type="button" className={css.cancelButton} onClick={() => { void exportBundle(editing ? [editing] : [draft.name ? draft : library.characters[0]!], false).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) }}>Export</button>
-          <button type="button" className={css.cancelButton} onClick={() => { void exportBundle(library.characters, true).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) }}>Export all</button>
+          <button type="button" className={css.cancelButton} disabled={exportOne === undefined} onClick={() => { if (exportOne !== undefined) { void exportBundle([exportOne], false).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) } }}>Export</button>
+          <button type="button" className={css.cancelButton} disabled={library.characters.length === 0} onClick={() => { void exportBundle(library.characters, true).catch(reason => setError(reason instanceof Error ? reason.message : 'Export failed.')) }}>Export all</button>
           <button type="button" className={css.cancelButton} onClick={() => importInputRef.current?.click()}>Import</button>
           <input ref={importInputRef} type="file" accept=".json,application/json" className={css.visuallyHidden} onChange={event => { void importCharacters(event) }} />
         </div>
@@ -383,6 +384,7 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
                 onEdit={() => beginEdit(character)} />
             ))}
           </div>
+          {library.characters.length === 0 && <p className={css.emptyLibrary}>{t('character.emptyLibrary')}</p>}
           <div className={css.railBottom}>
             <button type="button" className={css.newCharacterButton} onClick={beginCreate}>{t('character.newCharacter')}</button>
           </div>

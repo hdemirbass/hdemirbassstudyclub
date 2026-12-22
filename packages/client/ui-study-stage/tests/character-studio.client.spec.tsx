@@ -300,10 +300,27 @@ describe('Character Studio master-detail redesign', () => {
     expect(readCharacterLibrary().characters.some(c => c.id === SAVED_CHARACTER.id)).toBe(false)
     expect(readCharacterLibrary().characters.some(c => c.id === DEFAULT_CHARACTER.id)).toBe(true)
 
-    // Default study-guide character never exposes Delete when editing.
+    // The default study-guide character exposes the same two-step Delete.
+    // Re-render with the fresh library first, mirroring the external-store
+    // prop update the page receives after a save.
+    await renderStudio({ embedded: true, library: readCharacterLibrary() })
     const defaultEdit = Array.from(host.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Edit')
     await act(async () => { defaultEdit?.click() })
-    expect(Array.from(host.querySelectorAll('button')).some(b => b.textContent?.trim() === 'Delete')).toBe(false)
+    await act(async () => { buttonByText(host, 'Delete').click() })
+    expect(readCharacterLibrary().characters.some(c => c.id === DEFAULT_CHARACTER.id)).toBe(true)
+    await act(async () => { buttonByText(host, 'Confirm delete').click() })
+    const emptied = readCharacterLibrary()
+    expect(emptied.characters).toEqual([])
+    expect(emptied.selectedId).toBe('')
+    expect(emptied.dualIds).toEqual(['', ''])
+    expect(emptied.mode).toBe('none')
+
+    // A fresh render of the emptied library shows the calm empty state and
+    // still invites creating a character, without resurrecting study-guide.
+    await renderStudio({ embedded: true, library: readCharacterLibrary() })
+    expect(host.textContent).toContain('No characters yet')
+    expect(buttonByText(host, '+ New character')).toBeDefined()
+    expect(readCharacterLibrary().characters).toEqual([])
   })
 
   it('keeps all 29 mood slots mounted while uploading and removing individual mood photos', async () => {

@@ -15,7 +15,7 @@ import {
 } from '@deepseek-ai/dsh-session-format-catalog'
 import { readdirSync, type Dirent } from 'node:fs'
 import { open, mkdir, readdir, realpath, link, rm, stat, truncate } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { scheduler } from 'node:timers/promises'
 import { createHash, randomBytes } from 'node:crypto'
@@ -28,7 +28,7 @@ import {
   type SessionAccess, type SessionHandle,
   type SessionHandleReadResult,
   type SessionLocation, type SessionPersistenceCreateOptions,
-  type SessionPersistenceListOptions, type SessionPersistenceOpenOptions,
+  type SessionPersistenceDeleteOptions, type SessionPersistenceListOptions, type SessionPersistenceOpenOptions,
   type SessionPersistenceSnapshot, type SessionPersistenceStatOptions,
   type SessionPersistenceRevision as PersistenceRevision,
 } from '@deepseek-ai/dsh-session-persistence'
@@ -664,6 +664,50 @@ export class JsonlSessionPersistence extends SessionPersistence {
     }
     signal?.throwIfAborted()
     return snapshots
+  }
+
+  /**
+   * Permanently remove one session's JSONL artifact directory and every
+   * backend-local entry naming it. A writer still draining its close joins
+   * first, so the final flush cannot resurrect the artifact; a writer (or
+   * in-flight claim) still open in this process refuses instead of deleting
+   * under it. The directory is the encoded session segment beneath its
+   * project directory, asserted contained in the root before removal.
+   * @param id - the stored session to remove.
+   * @param options - optional cancellation.
+   * @returns whether the session existed (pending or durably stored) and was removed.
+   */
+  override async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+    options?.signal?.throwIfAborted()
+    await this.ensureRootEncoding()
+    options?.signal?.throwIfAborted()
+    const closing = this.tracker.closeCompletion(id)
+    if (closing !== undefined) await closing
+    options?.signal?.throwIfAborted()
+    if (this.tracker.hasWriterClaim(id)) {
+      throw new Error(`cannot delete session "${id}": a write handle is still open in this process`)
+    }
+    const snapshot = await this.stat(id, options)
+    this.coldLogMemo.delete(id)
+    this.migrationPreparations.delete(id)
+    if (snapshot === undefined) {
+      this.tracker.forgetPending(id)
+      return false
+    }
+    const dir = sessionDir(this.root, snapshot.header.cwd, id)
+    // encodeSegment already makes the final segment traversal-proof; assert
+    // containment anyway so a future path-helper change cannot escape root.
+    const rel = relative(this.root, dir)
+    if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) || basename(dir) !== encodeSegment(id)) {
+      throw new Error(`refusing to delete session "${id}": resolved path escapes the storage root`)
+    }
+    await rm(dir, { recursive: true, force: true })
+    options?.signal?.throwIfAborted()
+    this.tracker.forgetPending(id)
+    for (const path of [...this.listedHeaders.keys()]) {
+      if (path.startsWith(dir + sep)) this.listedHeaders.delete(path)
+    }
+    return true
   }
 
   // --- handle-facing storage internals (package-private via the handle class below) ---
