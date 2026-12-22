@@ -225,41 +225,67 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
     const input = event.currentTarget
     const file = input.files?.[0]
     if (!file) return
+    const MAX_IMPORT_BYTES = 15 * 1024 * 1024
+    const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+    const DATA_IMAGE_RE = /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=]+)$/u
     try {
+      if (file.size > MAX_IMPORT_BYTES) throw new Error('The character export file is too large (max 15 MB).')
       const parsed: unknown = JSON.parse(await file.text())
       if (typeof parsed !== 'object' || parsed === null || !('version' in parsed) || parsed.version !== 1 || !('characters' in parsed) || !Array.isArray(parsed.characters)) throw new Error('Choose a valid character export file.')
       const incoming = parsed.characters as unknown[]
+      if (incoming.length === 0) throw new Error('The character export file contains no characters.')
       if (library.characters.length + incoming.length > 20) throw new Error('The character limit is 20. Remove a character before importing.')
       const existing = new Set(library.characters.map(item => item.id))
       const imported: TutorCharacter[] = []
+      const storeDataUrl = async (value: unknown): Promise<string | undefined> => {
+        if (value === undefined) return undefined
+        if (typeof value !== 'string') throw new Error('The character export contains an invalid photo.')
+        const match = DATA_IMAGE_RE.exec(value)
+        if (!match) throw new Error('The character export contains an invalid photo.')
+        const estimatedBytes = Math.floor((match[1]!.length * 3) / 4)
+        if (estimatedBytes > MAX_IMAGE_BYTES) throw new Error('An imported photo exceeds the 5 MB limit.')
+        const response = await fetch(value)
+        const blob = await response.blob()
+        return await storeCharacterImage(blob)
+      }
       for (const raw of incoming) {
-        if (typeof raw !== 'object' || raw === null || !('name' in raw) || typeof raw.name !== 'string' || raw.name.length > 48
-          || !('bio' in raw) || typeof raw.bio !== 'string' || raw.bio.length > 180 || !('role' in raw) || typeof raw.role !== 'string'
-          || !('personality' in raw) || typeof raw.personality !== 'string' || !('moods' in raw) || typeof raw.moods !== 'object' || raw.moods === null) throw new Error('The character export contains invalid metadata.')
-        const image = async (value: unknown): Promise<string | undefined> => {
-          if (value === undefined) return undefined
-          if (typeof value !== 'string' || !/^data:image\/[\w.+-]+;base64,/u.test(value)) throw new Error('The character export contains an invalid photo.')
-          const response = await fetch(value)
-          const blob = await response.blob()
-          return await storeCharacterImage(blob)
+        if (typeof raw !== 'object' || raw === null
+          || !('name' in raw) || typeof raw.name !== 'string' || raw.name.trim().length === 0 || raw.name.length > 48
+          || !('bio' in raw) || typeof raw.bio !== 'string' || raw.bio.length > 180
+          || !('role' in raw) || typeof raw.role !== 'string'
+          || !('personality' in raw) || typeof raw.personality !== 'string'
+          || !('moods' in raw) || typeof raw.moods !== 'object' || raw.moods === null || Array.isArray(raw.moods)) {
+          throw new Error('The character export contains invalid metadata.')
         }
-        const id = typeof raw.id === 'string' && !existing.has(raw.id) ? raw.id : `character-${crypto.randomUUID()}`
+        let id = `character-${crypto.randomUUID()}`
+        while (existing.has(id)) id = `character-${crypto.randomUUID()}`
         existing.add(id)
         const moods: Partial<Record<TutorMood, string>> = {}
         for (const [mood, value] of Object.entries(raw.moods)) {
           if (TUTOR_MOODS.includes(mood as TutorMood)) {
-            const stored = await image(value)
+            const stored = await storeDataUrl(value)
             if (stored !== undefined) moods[mood as TutorMood] = stored
           }
         }
-        const avatar = await image('avatar' in raw ? raw.avatar : undefined)
-        imported.push({ id, name: raw.name, bio: raw.bio, role: raw.role, personality: raw.personality, moods,
-          ...(typeof raw.voiceId === 'string' ? { voiceId: raw.voiceId } : {}), ...(avatar === undefined ? {} : { avatar }) })
+        const avatar = await storeDataUrl('avatar' in raw ? raw.avatar : undefined)
+        imported.push({
+          id,
+          name: raw.name.trim(),
+          bio: raw.bio,
+          role: raw.role,
+          personality: raw.personality,
+          moods,
+          ...('voiceId' in raw && typeof raw.voiceId === 'string' && raw.voiceId.length > 0 ? { voiceId: raw.voiceId } : {}),
+          ...(avatar === undefined ? {} : { avatar }),
+        })
       }
       saveCharacterLibrary({ ...library, characters: [...library.characters, ...imported] })
       setError('')
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not import this character file.') }
-    finally { input.value = '' }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not import this character file.')
+    } finally {
+      input.value = ''
+    }
   }
 
   const removeProfilePhoto = (): void => {
