@@ -89,8 +89,6 @@ describe('mergePdfExamRecords', () => {
 
 describe('mergeLibraryRows', () => {
   it('deduplicates JSON packs, PDF filenames, and IndexedDB metas, and applies matching records', () => {
-    const trPack = pack({ id: 'tyt-pack', language: 'tr' })
-    const enPack = pack({ id: 'ielts-pack', language: 'en', title: 'IELTS Pack' })
     const hostJson = pdfSummary({
       key: 'pack:pack-tyt', kind: 'json', fileName: 'pack-tyt', title: 'Host JSON', badge: 'json', questionCount: 1,
     })
@@ -133,7 +131,6 @@ describe('mergeLibraryRows', () => {
       hostSummaries: [hostJson, hostJsonWithPack, hostJsonNoPackDup, hostPdf, dupFileNamePdf, pdfSummary({ key: 'host:b.pdf', fileName: 'b.pdf' })],
       indexedDbPdfs: [idbDupMeta, idbNewMeta, idbOtherMeta, meta({ fileName: 'idb-bare.pdf' })],
       records: [appliedRecord, idbRecordWithAll, idbRecordBare, idbBareByIdbKey],
-      samplePacks: [trPack, enPack],
       customPacks: [pack({ id: 'tyt-pack', title: 'Duplicate Sample' }), pack({ id: 'custom-1', language: 'en' })],
     })
 
@@ -141,7 +138,7 @@ describe('mergeLibraryRows', () => {
     expect(rows.filter(r => r.kind === 'json').map(r => r.pack?.id ?? r.fileName)).toEqual([
       'pack-tyt', 'host-pack-id', 'tyt-pack', 'custom-1',
     ])
-    // Built-in sample packs are dropped from the library defaults entirely.
+    // Built-in sample packs no longer exist: JSON rows come only from host JSON and customPacks.
     expect(keys).not.toContain('ielts-pack')
     expect(rows.filter(r => r.fileName === 'a.pdf')).toHaveLength(1)
     expect(keys).not.toContain('host:other.pdf')
