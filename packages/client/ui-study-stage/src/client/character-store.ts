@@ -76,15 +76,36 @@ function normalizeCharacter(value: unknown): TutorCharacter | undefined {
 
 function normalizeLibrary(value: unknown): CharacterLibrary {
   if (!isRecord(value) || !Array.isArray(value.characters)) return DEFAULT_LIBRARY
+  // A stored library is authoritative, including an empty one: the built-in
+  // default seeds only a missing or corrupt record (DEFAULT_LIBRARY above),
+  // never re-injects after the owner explicitly deleted every character.
   const characters = value.characters.slice(0, MAX_CHARACTERS).map(normalizeCharacter).filter((item): item is TutorCharacter => item !== undefined)
-  if (!characters.some(character => character.id === DEFAULT_CHARACTER.id)) characters.unshift(DEFAULT_CHARACTER)
+  const fallbackId = characters[0]?.id ?? ''
   const selectedId = typeof value.selectedId === 'string' && characters.some(character => character.id === value.selectedId)
-    ? value.selectedId : DEFAULT_CHARACTER.id
+    ? value.selectedId : fallbackId
   const ids = Array.isArray(value.dualIds)
     ? value.dualIds.filter((id): id is string => typeof id === 'string' && characters.some(character => character.id === id))
     : []
-  const mode = value.mode === 'dual' || value.mode === 'none' ? value.mode : 'single'
+  const storedMode = value.mode === 'dual' || value.mode === 'none' ? value.mode : 'single'
+  const mode = characters.length === 0 ? 'none' : storedMode
   return { characters, selectedId, dualIds: [ids[0] ?? selectedId, ids[1] ?? selectedId], mode }
+}
+
+/**
+ * Remove one character and repair the selection state around the gap: a
+ * deleted selection falls back to the first remaining character, and an
+ * emptied library settles on Normal mode (`mode: 'none'`, empty ids) instead
+ * of pointing at a character that no longer exists.
+ * @param library - the library to remove from.
+ * @param characterId - the character to drop.
+ * @returns the next library value to persist.
+ */
+export function removeCharacterFromLibrary(library: CharacterLibrary, characterId: string): CharacterLibrary {
+  const characters = library.characters.filter(character => character.id !== characterId)
+  const fallbackId = characters[0]?.id ?? ''
+  const selectedId = library.selectedId === characterId ? fallbackId : library.selectedId
+  const dualIds = library.dualIds.map(id => id === characterId ? fallbackId : id) as [string, string]
+  return { characters, selectedId, dualIds, mode: characters.length === 0 ? 'none' : library.mode }
 }
 
 /** A stable external-store snapshot: identity changes only after an explicit storage notification. */

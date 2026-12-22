@@ -146,10 +146,14 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
     description: { en: character.bio, tr: character.bio, zh: character.bio },
     accent: '#73809b', fallbackSvg: avatarFor(character), sprites: character.moods,
   })
-  const selectedCharacter = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]!
-  const singlePersona = toPersona(selectedCharacter)
-  const dualPersonas = library.dualIds.map(id => library.characters.find(character => character.id === id) ?? selectedCharacter).map(toPersona)
-  const stagePersonas = mode === 'dual' ? dualPersonas : [singlePersona]
+  const selectedCharacter = library.characters.find(character => character.id === library.selectedId) ?? library.characters[0]
+  const singlePersona = selectedCharacter !== undefined ? toPersona(selectedCharacter) : undefined
+  const dualPersonas = selectedCharacter !== undefined
+    ? library.dualIds.map(id => library.characters.find(character => character.id === id) ?? selectedCharacter).map(toPersona)
+    : []
+  const stagePersonas: CharacterPersona[] = []
+  if (mode === 'dual') stagePersonas.push(...dualPersonas)
+  else if (singlePersona !== undefined) stagePersonas.push(singlePersona)
   const latestReply = parsedReplies.at(-1)
   const mood: TutorMood = latestReply?.mood ?? 'neutral'
   useEffect(() => {
@@ -177,7 +181,11 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
   }, [])
 
   const applyFocus = useCallback((): void => {
-    const profiles = mode === 'dual' ? library.dualIds.map(id => library.characters.find(character => character.id === id) ?? selectedCharacter) : [selectedCharacter]
+    const profiles: (typeof library.characters)[number][] = []
+    if (selectedCharacter !== undefined) {
+      if (mode === 'dual') profiles.push(...library.dualIds.map(id => library.characters.find(character => character.id === id) ?? selectedCharacter))
+      else profiles.push(selectedCharacter)
+    }
     const guidance = profiles.map(character => `Tutor profile for ${character.name}: ${character.role}. ${character.personality}`.trim()).join('\n')
     inputActions.setDraft(`${t(mode === 'dual' ? 'dual.prompt' : 'single.prompt')}\n${guidance}\n${focus}`.trim())
   }, [focus, inputActions, library, mode, selectedCharacter, t])
@@ -240,7 +248,9 @@ export function StudyStageView({ replies, locale, workspaceFiles, sessionId, inp
                   ))}
                 </div>
               )
-              : <PersonaMeta persona={singlePersona} language={language} />}
+              : singlePersona !== undefined
+                ? <PersonaMeta persona={singlePersona} language={language} />
+                : <p className={css.replyText}>{t('character.none')}</p>}
             <div className={css.divider} />
             <div className={css.noteSection}>
               <span className={css.sectionLabel}>{t('reply.latest')}</span>

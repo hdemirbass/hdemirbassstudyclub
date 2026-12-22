@@ -220,6 +220,14 @@
   transition: background-color 160ms ease-out, border-color 160ms ease-out;
 }
 
+.emptyLibrary {
+  margin: 0;
+  padding: 2px 14px 10px;
+  color: #8E8E93;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .railBottom {
   flex: none;
   padding: 8px 14px 10px;
