@@ -18,6 +18,7 @@ const documentSchema = z.looseObject({
   updates: z.looseObject({}).optional(),
   // Like update preferences, validate this independently so one bad field does not hide other settings.
   workspaceRoot: z.unknown().optional(),
+  aiLocalShellEnabled: z.unknown().optional(),
 })
 
 /** Known field values before consumers supply defaults for absent fields. */
@@ -28,8 +29,8 @@ export type DesktopSettingsDocument = z.infer<typeof documentSchema>
 export type DesktopSettingsProblem =
   | { kind: 'read' }
   | { kind: 'invalid'; reason: 'json' | 'structure' }
-  | { kind: 'invalid'; reason: 'field'; field: keyof DesktopUpdatePreferences | 'workspaceRoot' }
-  | { kind: 'write'; operation: 'initialize' | 'save' | 'workspace-root'; effect: 'unchanged' | 'unknown' | 'written' }
+  | { kind: 'invalid'; reason: 'field'; field: keyof DesktopUpdatePreferences | 'workspaceRoot' | 'aiLocalShellEnabled' }
+  | { kind: 'write'; operation: 'initialize' | 'save' | 'workspace-root' | 'ai-shell'; effect: 'unchanged' | 'unknown' | 'written' }
 
 /** A storage or validation failure; business consumers decide fallback or suspension. */
 export class DesktopSettingsFileError extends Error {
@@ -50,7 +51,7 @@ export type DesktopSettingsField<T> =
   | { kind: 'invalid'; error: DesktopSettingsFileError }
 
 type DesktopSettingsFields = { [K in keyof DesktopUpdatePreferences]: DesktopSettingsField<DesktopUpdatePreferences[K]> }
-  & { workspaceRoot: DesktopSettingsField<string> }
+  & { workspaceRoot: DesktopSettingsField<string>; aiLocalShellEnabled: DesktopSettingsField<boolean> }
 
 /** File state and independent field results; a missing file is never implicitly created. */
 export type DesktopSettingsRead =
@@ -62,7 +63,7 @@ export type DesktopSettingsRead =
     fields: DesktopSettingsFields
   }
 
-function field<T>(schema: z.ZodType<T>, value: unknown, name: keyof DesktopUpdatePreferences | 'workspaceRoot', path: string): DesktopSettingsField<T> {
+function field<T>(schema: z.ZodType<T>, value: unknown, name: keyof DesktopUpdatePreferences | 'workspaceRoot' | 'aiLocalShellEnabled', path: string): DesktopSettingsField<T> {
   if (value === undefined) return { kind: 'absent' }
   const result = schema.safeParse(value)
   return result.success ? { kind: 'valid', value: result.data }
@@ -74,6 +75,7 @@ function hasInvalidField(fields: DesktopSettingsFields): boolean {
     || fields.channel.kind === 'invalid'
     || fields.channelUnlocked.kind === 'invalid'
     || fields.workspaceRoot.kind === 'invalid'
+    || fields.aiLocalShellEnabled.kind === 'invalid'
 }
 
 function migrateLegacyDocument(document: DesktopSettingsDocument): DesktopSettingsDocument {
@@ -134,6 +136,7 @@ export class DesktopSettingsFile {
       channelUnlocked: field(preferencesSchema.shape.channelUnlocked,
         document.updates?.channelUnlocked, 'channelUnlocked', this.path),
       workspaceRoot: field(workspaceRootSchema, document.workspaceRoot, 'workspaceRoot', this.path),
+      aiLocalShellEnabled: field(z.boolean(), document.aiLocalShellEnabled, 'aiLocalShellEnabled', this.path),
     } }
   }
 
@@ -181,9 +184,15 @@ export class DesktopSettingsFile {
     if (result.kind === 'error') throw result.error
   }
 
+  /** Persist the opt-in AI local shell preference, preserving every other setting. Absent means OFF. */
+  async saveAiLocalShellEnabled(enabled: boolean): Promise<void> {
+    const result = await this.mutate({ kind: 'ai-shell', enabled })
+    if (result.kind === 'error') throw result.error
+  }
+
   private async mutate(
     request: { kind: 'initialize'; workspaceRoot?: string } | { kind: 'save'; updates: Partial<DesktopUpdatePreferences> }
-      | { kind: 'workspace-root'; workspaceRoot: string },
+      | { kind: 'workspace-root'; workspaceRoot: string } | { kind: 'ai-shell'; enabled: boolean },
   ): Promise<DesktopSettingsRead> {
     let effect: 'unchanged' | 'unknown' | 'written' = 'unchanged'
     try {
@@ -220,7 +229,9 @@ export class DesktopSettingsFile {
         const document = previous.version === DESKTOP_SETTINGS_VERSION ? previous : migrateLegacyDocument(previous)
         const next = request.kind === 'save'
           ? { ...document, version: DESKTOP_SETTINGS_VERSION, updates: { ...document.updates, ...request.updates } }
-          : { ...document, version: DESKTOP_SETTINGS_VERSION, workspaceRoot: request.workspaceRoot }
+          : request.kind === 'ai-shell'
+            ? { ...document, version: DESKTOP_SETTINGS_VERSION, aiLocalShellEnabled: request.enabled }
+            : { ...document, version: DESKTOP_SETTINGS_VERSION, workspaceRoot: request.workspaceRoot }
         const raw = `${JSON.stringify(next, null, 2)}\n`
         effect = 'unknown'
         await writeFileAtomic(this.path, raw, { mode: 0o600 })

@@ -23,10 +23,10 @@
             name: '@deepseek-ai/dsh-time-context'
           - id: tool-bash
             name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js "ctx.get('profileContext')?.name === 'desktop' || process.platform === 'win32'"
+            disabled: !!js "process.platform === 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
           - id: tool-pwsh
             name: '@deepseek-ai/dsh-tool-pwsh'
-            disabled: !!js "ctx.get('profileContext')?.name === 'desktop' || process.platform !== 'win32'"
+            disabled: !!js "process.platform !== 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
           - id: tool-fs-search

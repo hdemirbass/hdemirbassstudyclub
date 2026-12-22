@@ -9,7 +9,7 @@ import {
   DEFAULT_CHARACTER, readCharacterLibrary, saveCharacterLibrary,
   type CharacterLibrary, type TutorCharacter,
 } from '../src/client/character-store.ts'
-import { en, type StudyStageKey } from '../src/client/locales.ts'
+import { en, tr, type StudyStageKey } from '../src/client/locales.ts'
 
 type StudioTranslate = Parameters<typeof CharacterStudio>[0]['t']
 
@@ -219,6 +219,34 @@ describe('Brand SVG and splash HTML/CSS hygiene', () => {
       expect(svg).toContain('#0A84FF')
       expect(svg).toContain('rgba(255,255,255,.10)')
     }
+  })
+
+  it('uses the Open Pages + Spark mark in the Windows installer brand assets', () => {
+    for (const rel of [
+      'apps/desktop/installer/assets/brand-dark.svg',
+      'apps/desktop/installer/assets/brand-light.svg',
+      'apps/desktop/installer/assets/uninstaller-sidebar.svg',
+      'apps/desktop/renderer/assets/welcome-brand.svg',
+    ]) {
+      const svg = readFileSync(resolve(REPO_ROOT, rel), 'utf8')
+      // The new mark: open-pages strokes plus the spark fill (src/client/Brand.tsx paths).
+      expect(svg).toContain('M3 13.5c4.7.2 7.7 2.1 9 5.1')
+      expect(svg).toContain('M12 1.6l.9 2.1 2.1.9')
+      expect(svg).toMatch(/#0A84FF/i)
+      // No trace of the old filled open-book glyph.
+      expect(svg).not.toContain('M11.58 2.2')
+      expect(svg).not.toContain('M21.58 10.2')
+    }
+    // Flat light ink inline with the wordmark on the dark installer brand.
+    expect(readFileSync(resolve(REPO_ROOT, 'apps/desktop/installer/assets/brand-dark.svg'), 'utf8')).toContain('#F5F5F7')
+    // The custom installer primary action is Apple blue with #F5F5F7 text.
+    const theme = readFileSync(resolve(REPO_ROOT, 'apps/desktop/installer/theme.nsh'), 'utf8')
+    expect(theme).toContain('0xFF0A84FF')
+    expect(theme).toContain('0xF7F5F5')
+  })
+
+  it('localizes redo as Yinele in Turkish', () => {
+    expect(tr['tools.redo']).toBe('Yinele')
   })
 
   it('keeps apps/web/index.html splash calm with reduced-motion and no gradients', () => {

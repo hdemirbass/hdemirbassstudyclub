@@ -4,7 +4,7 @@ import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import { DesktopUpdateSettings, type DesktopUpdateConfigVersion } from './update-settings.ts'
-import { isDesktopUpdateChannel } from './settings-file.ts'
+import { DesktopSettingsFile, isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -73,7 +73,7 @@ import { DesktopMandatoryUpdatePolicy, resolveDesktopPolicyConfig, type DesktopP
 import { desktopClientMetadata, desktopClientVersion } from './client-metadata.ts'
 import { DesktopMandatoryUpdateWindow } from './mandatory-update-window.ts'
 import { DesktopPolicyTestAuth } from './policy-test-auth.ts'
-import { readDesktopSettings } from './settings.ts'
+import { applyAiLocalShellEnvironment, readDesktopSettings, resolveAiLocalShellEnabled } from './settings.ts'
 import { readDesktopLocaleCache, writeDesktopLocaleCache } from './locale-cache.ts'
 import { DesktopUpdateDialog, type UpdateDialogOptions } from './update-dialog.ts'
 import { readDesktopRuntime } from './runtime-tree.ts'
@@ -429,7 +429,12 @@ async function main(): Promise<void> {
     return result.environment
   })
   let hostEnvironment: NodeJS.ProcessEnv = process.env
-  const prepareHostEnvironment = async (): Promise<void> => { hostEnvironment = await loginShell }
+  const prepareHostEnvironment = async (): Promise<void> => {
+    hostEnvironment = applyAiLocalShellEnvironment(
+      await loginShell,
+      resolveAiLocalShellEnabled(desktopSettings.aiLocalShellEnabled, process.env.DSH_AI_LOCAL_SHELL),
+    )
+  }
   let quitting = false
   let startup: Promise<void> | undefined
   let workspaceRecovery: Promise<void> | undefined
@@ -1052,6 +1057,19 @@ async function main(): Promise<void> {
   ipcMain.handle(DESKTOP_IPC.deviceInfo, (event) => {
     assertProductSender(event)
     return readDeviceInfo()
+  })
+  ipcMain.handle(DESKTOP_IPC.aiShellGet, async (event) => {
+    assertProductSender(event)
+    const result = await new DesktopSettingsFile(app.getPath('userData')).read()
+    return result.kind === 'ready' && result.fields.aiLocalShellEnabled.kind === 'valid'
+      ? result.fields.aiLocalShellEnabled.value
+      : false
+  })
+  ipcMain.handle(DESKTOP_IPC.aiShellSet, async (event, enabled: unknown) => {
+    assertProductSender(event)
+    if (typeof enabled !== 'boolean') throw new Error('desktop ai shell: unsupported value')
+    await new DesktopSettingsFile(app.getPath('userData')).saveAiLocalShellEnabled(enabled)
+    return enabled
   })
   ipcMain.handle(DESKTOP_IPC.onboardingApiKey, async (event) => {
     assertProductSender(event)

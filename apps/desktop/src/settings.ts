@@ -11,6 +11,36 @@ export interface DesktopSettings {
   readonly workspaceRoot: string
   /** Settings-file issue that caused the safe launch-time root to be used. */
   readonly workspaceRootProblem?: 'read' | 'invalid'
+  /** Opt-in AI local shell access. Defaults OFF; an absent or invalid value stays OFF (fail-closed). */
+  readonly aiLocalShellEnabled: boolean
+}
+
+/** Host environment variable that carries the AI local shell opt-in to the Host loader. */
+export const AI_LOCAL_SHELL_ENV_VAR = 'DSH_AI_LOCAL_SHELL'
+
+/**
+ * Resolve AI local shell enablement for a Host launch.
+ * The persisted Settings choice wins the default; an explicit `DSH_AI_LOCAL_SHELL=1`
+ * launch environment is the only other opt-in. Everything else is OFF.
+ * @param persisted - the persisted Settings toggle value (false when absent or invalid)
+ * @param envValue - the launch environment's `DSH_AI_LOCAL_SHELL` value, when present
+ * @returns whether AI shell tools may mount in the Host
+ */
+export function resolveAiLocalShellEnabled(persisted: boolean, envValue: string | undefined): boolean {
+  return persisted === true || envValue === '1'
+}
+
+/**
+ * Project the resolved opt-in onto a Host environment copy.
+ * @param env - base Host environment (login-shell environment)
+ * @param enabled - resolved opt-in from {@link resolveAiLocalShellEnabled}
+ * @returns a copy with `DSH_AI_LOCAL_SHELL=1` set when enabled, otherwise with the variable removed
+ */
+export function applyAiLocalShellEnvironment(env: NodeJS.ProcessEnv, enabled: boolean): NodeJS.ProcessEnv {
+  const next: NodeJS.ProcessEnv = { ...env }
+  if (enabled) next[AI_LOCAL_SHELL_ENV_VAR] = '1'
+  else delete next[AI_LOCAL_SHELL_ENV_VAR]
+  return next
 }
 
 /** Absolute Study Workspace root under the user's Documents directory when nothing is configured. */
@@ -49,10 +79,14 @@ export async function readDesktopSettings(
     workspaceRootProblem = result.error.problem.kind === 'read' ? 'read' : 'invalid'
     logSettingsProblem(file, result.error)
   }
+  const aiShell = result.kind === 'ready' ? result.fields.aiLocalShellEnabled : undefined
+  const aiLocalShellEnabled = aiShell?.kind === 'valid' ? aiShell.value : false
+  if (aiShell?.kind === 'invalid') logSettingsProblem(file, aiShell.error)
   if (preference?.kind === 'valid') {
     return {
       updates: { allowTestAuthPopupWindow: preference.value },
       workspaceRoot,
+      aiLocalShellEnabled,
       ...workspaceRootProblem === undefined ? {} : { workspaceRootProblem },
     }
   }
@@ -61,6 +95,7 @@ export async function readDesktopSettings(
   return {
     updates: { allowTestAuthPopupWindow: false },
     workspaceRoot,
+    aiLocalShellEnabled,
     ...workspaceRootProblem === undefined ? {} : { workspaceRootProblem },
   }
 }

@@ -700,6 +700,58 @@ describe('ExamPracticeView: Flashcards library, editor, review and AnkiDroid TSV
     expect(within(library).getByText('Front a')).toBeTruthy()
   })
 
+  it('hides library answers behind the spoiler guard until revealed per card or all at once', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({
+      flashcards: [
+        makeCard('a', { front: 'Front a', back: 'Secret a' }),
+        makeCard('b', { front: 'Front b', back: 'Secret b' }),
+      ],
+    }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+
+    const row = (id: string): HTMLElement => {
+      const found = document.querySelector<HTMLElement>(`[data-card-id="${id}"]`)
+      if (found === null) throw new Error(`card row ${id} missing`)
+      return found
+    }
+    // Answers are hidden by default: placeholder copy, no answer text in the row.
+    expect(within(row('a')).queryByText('Secret a')).toBeNull()
+    expect(within(row('b')).queryByText('Secret b')).toBeNull()
+    expect(within(row('a')).getByText(en['cards.backHidden'])).toBeTruthy()
+    expect(row('a').getAttribute('data-back-revealed')).toBe('false')
+    expect(screen.getByText(t('cards.total', { count: 2 }))).toBeTruthy()
+
+    // The eye toggle reveals only its own card, then hides it again.
+    fireEvent.click(within(row('a')).getByRole('button', { name: en['show.answer'] }))
+    expect(within(row('a')).getByText('Secret a')).toBeTruthy()
+    expect(row('a').getAttribute('data-back-revealed')).toBe('true')
+    expect(within(row('b')).queryByText('Secret b')).toBeNull()
+    fireEvent.click(within(row('a')).getByRole('button', { name: en['hide.answer'] }))
+    expect(within(row('a')).queryByText('Secret a')).toBeNull()
+
+    // Show all reveals every visible card; the header toggle flips to Hide all.
+    fireEvent.click(screen.getByRole('button', { name: en['cards.showAll'] }))
+    expect(within(row('a')).getByText('Secret a')).toBeTruthy()
+    expect(within(row('b')).getByText('Secret b')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['cards.hideAll'] }))
+    expect(within(row('a')).queryByText('Secret a')).toBeNull()
+    expect(within(row('b')).queryByText('Secret b')).toBeNull()
+    expect(screen.getByRole('button', { name: en['cards.showAll'] })).toBeTruthy()
+  })
+
+  it('uses the singular card count for a one-card library', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('only')] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    expect(screen.getByText(en['cards.totalOne'])).toBeTruthy()
+    expect(screen.queryByText(t('cards.total', { count: 1 }))).toBeNull()
+  })
+
   it('creates a card through the + New card modal, trimming fields and honoring the 12-tag cap', async () => {
     const remote = makeRemote()
     mountView({ remote })
@@ -927,7 +979,7 @@ describe('ExamPracticeView: Flashcards library, editor, review and AnkiDroid TSV
     goTab(en['tab.flashcards'])
     fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('deck.tsv', 'Existing\tCard')])
     const preview2 = await screen.findByRole('dialog', { name: en['cards.importPreviewTitle'] })
-    fireEvent.click(within(preview2).getByRole('button', { name: t('cards.importConfirm', { count: 1 }) }))
+    fireEvent.click(within(preview2).getByRole('button', { name: en['cards.importConfirmOne'] }))
     await flush()
     expect(r2.importFlashcards).not.toHaveBeenCalled()
     expect(noticeText()).toBe(en['cards.importNothingNotice'])

@@ -36,7 +36,7 @@ import { compareGroupOrder } from './group-order.ts'
 import { createSettingsShellStore } from './shell-store.ts'
 import { SettingsRoot } from './SettingsRoot.tsx'
 import { DesktopUpdateBadge } from './DesktopUpdateIndicator.tsx'
-import type { DesktopUpdateBridge } from '../types.ts'
+import type { DesktopAiShellBridge, DesktopUpdateBridge } from '../types.ts'
 import { DesktopChannelSource, type DesktopChannelSnapshot } from './desktop-channel-source.ts'
 import { DesktopChannelRow, DesktopChannelToast } from './DesktopChannelRow.tsx'
 import { DesktopUpdateSource } from './desktop-update-source.ts'
@@ -46,6 +46,7 @@ import { SettingsSectionView } from './SettingsSectionView.tsx'
 import { GeneralGroup, DisplayGroup, InteractionGroup, NotificationsGroup, DataGroup, UpdatesGroup } from './GeneralGroup.tsx'
 import { CurrentVersionRow, type CurrentVersionRowInjected } from './CurrentVersionRow.tsx'
 import { DeveloperToolsRow, type DeveloperToolsRowInjected } from './DeveloperToolsRow.tsx'
+import { AiLocalShellRow, type AiLocalShellRowInjected } from './AiLocalShellRow.tsx'
 import { SettingsDocumentAction } from './SettingsDocumentAction.tsx'
 import type { SettingsDocumentActionInjected } from './SettingsDocumentAction.tsx'
 import { SettingsDocumentStore } from './settings-document-store.ts'
@@ -117,9 +118,27 @@ export function apply(ctx: ClientContext): void {
       }
     },
   }, CurrentVersionRow))
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-general: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt, tr }), 'ui-settings-general: dictionaries')
   const connection = ctx.get('connection') as ConnectionHandle
-  const carrier = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge } }).dshDesktop
+  const carrier = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge; aiShell?: DesktopAiShellBridge } }).dshDesktop
+  // AI local shell access is Desktop-only and opt-in: the shell persists the
+  // choice below, and the next Host launch mounts the shell stacks only when on.
+  const aiShellBridge = carrier?.protocolVersion === 1 ? carrier.aiShell : undefined
+  if (aiShellBridge !== undefined) {
+    const aiShellStore = createSnapshotStore(false)
+    void aiShellBridge.get().then(enabled => { aiShellStore.set(enabled === true) }).catch(() => { /* keep the OFF default */ })
+    ctx.slots.inject('settings.general.group.display.item', () => ctx.slots.register({
+      name: 'settings.general.group.display.item', id: 'ai-local-shell', order: 16, locale: NS,
+      inject: (): AiLocalShellRowInjected => ({
+        hooks: { aiLocalShell: aiShellStore },
+        setEnabled: async (enabled) => {
+          const accepted = await aiShellBridge.set(enabled)
+          aiShellStore.set(accepted === true)
+          if (accepted !== enabled) throw new Error('AI local shell preference was not saved')
+        },
+      }),
+    }, AiLocalShellRow))
+  }
   const desktopUpdate = new DesktopUpdateSource(carrier?.protocolVersion === 1 ? carrier.updates : undefined)
   ctx.effect(() => () => { desktopUpdate.dispose() }, 'ui-settings-general: desktop update carrier')
   const channelBridge = carrier?.protocolVersion === 1 ? carrier.updates?.channels : undefined

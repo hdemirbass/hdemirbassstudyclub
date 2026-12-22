@@ -428,6 +428,7 @@
 .cardRowFrontText { display: block; color: #F5F5F7; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .cardRowBack { min-width: 0; }
 .cardRowBackText { display: block; color: #8E8E93; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cardRowBackHidden { display: block; color: #8E8E93; font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .cardRowSide { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; flex-wrap: nowrap; }
 .cardRowActions { display: flex; align-items: center; gap: 2px; }
 

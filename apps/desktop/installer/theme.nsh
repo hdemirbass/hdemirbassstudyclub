@@ -18,9 +18,10 @@
 !define INSTALLER_BUTTON_FONT_SIZE 16
 !define INSTALLER_STATUS_FONT_SIZE 14
 ; GDI+ ARGB values; GDI text uses COLORREF below.
-!define INSTALLER_PRIMARY 0xFF0F1115
-!define INSTALLER_PRIMARY_HOVER 0xFF2D3135
-!define INSTALLER_PRIMARY_PRESSED 0xFF000000
+; The primary action ("Install now") is Apple blue #0A84FF in both themes.
+!define INSTALLER_PRIMARY 0xFF0A84FF
+!define INSTALLER_PRIMARY_HOVER 0xFF3395FF
+!define INSTALLER_PRIMARY_PRESSED 0xFF0070E0
 !define INSTALLER_CONTROL_HOVER 0xFFEEF0F2
 !define INSTALLER_CONTROL_PRESSED 0xFFD4DBE9
 !define INSTALLER_DARK_CONTROL_HOVER 0xFF303034
@@ -71,13 +72,14 @@ Function InstallerResolveTheme
         StrCpy $InstallerBgArgb 0xFF151517
         StrCpy $InstallerBgColorref 0x171515
         StrCpy $InstallerTextColorref 0xFFFFFF
-        StrCpy $InstallerPrimary 0xFFF9FAFB
-        StrCpy $InstallerPrimaryHover 0xFFE9ECF2
-        StrCpy $InstallerPrimaryPressed 0xFFD4DBE9
+        StrCpy $InstallerPrimary ${INSTALLER_PRIMARY}
+        StrCpy $InstallerPrimaryHover ${INSTALLER_PRIMARY_HOVER}
+        StrCpy $InstallerPrimaryPressed ${INSTALLER_PRIMARY_PRESSED}
         StrCpy $InstallerControlHover ${INSTALLER_DARK_CONTROL_HOVER}
         StrCpy $InstallerControlPressed ${INSTALLER_DARK_CONTROL_PRESSED}
         StrCpy $InstallerTrack 0xFF61666B
-        StrCpy $InstallerButtonText 0x15110F
+        ; COLORREF 0x00BBGGRR for #F5F5F7 button text on the blue primary.
+        StrCpy $InstallerButtonText 0xF7F5F5
         StrCpy $InstallerBorder 0xFF61666B
     ${Else}
         StrCpy $InstallerBgHex "FFFFFF"
@@ -91,7 +93,8 @@ Function InstallerResolveTheme
         StrCpy $InstallerControlHover ${INSTALLER_CONTROL_HOVER}
         StrCpy $InstallerControlPressed ${INSTALLER_CONTROL_PRESSED}
         StrCpy $InstallerTrack ${INSTALLER_TRACK_COLOR}
-        StrCpy $InstallerButtonText 0xFFFFFF
+        ; COLORREF 0x00BBGGRR for #F5F5F7 button text on the blue primary.
+        StrCpy $InstallerButtonText 0xF7F5F5
         StrCpy $InstallerBorder 0xFFBBC0C8
     ${EndIf}
 FunctionEnd

@@ -252,6 +252,8 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
   const [importTags, setImportTags] = useState('')
   const [importBusy, setImportBusy] = useState(false)
   const [showBack, setShowBack] = useState(false)
+  // Spoiler guard: library answers stay hidden until the reader reveals them.
+  const [revealedBacks, setRevealedBacks] = useState<ReadonlySet<string>>(() => new Set())
   const [cardIndex, setCardIndex] = useState(0)
   const [reviewedToday, setReviewedToday] = useState(0)
 
@@ -751,7 +753,7 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
       if (data !== undefined) {
         setState(data)
         setNoticeKind('info')
-        setNoticeText(tExam('cards.importedNotice', { count: drafts.length }))
+        setNoticeText(drafts.length === 1 ? tExam('cards.importedNoticeOne') : tExam('cards.importedNotice', { count: drafts.length }))
       } else {
         setNoticeKind('error')
         setNoticeText(tExam('error.save'))
@@ -1348,18 +1350,30 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
     )
   }
 
+  const toggleBackReveal = (cardId: string): void => {
+    setRevealedBacks(prev => {
+      const next = new Set(prev)
+      if (next.has(cardId)) next.delete(cardId)
+      else next.add(cardId)
+      return next
+    })
+  }
+
   const renderCardRow = (card: Flashcard): ReactNode => {
     const status = flashcardDueStatus(card, Date.now())
     const chipLabel = card.deck !== undefined && card.deck !== '' ? card.deck : card.tags[0]
+    const backRevealed = revealedBacks.has(card.id)
     return (
-      <div className={css.cardRowWrap} key={card.id} data-card-id={card.id}>
+      <div className={css.cardRowWrap} key={card.id} data-card-id={card.id} data-back-revealed={backRevealed}>
         <div className={css.cardRow}>
           <div className={css.cardRowMain}>
             <span className={css.cardRowFront}>
               <CardText text={card.front} labels={markdownLabels} className={css.cardRowFrontText} />
             </span>
             <span className={css.cardRowBack}>
-              <CardText text={card.back} labels={markdownLabels} className={css.cardRowBackText} />
+              {backRevealed
+                ? <CardText text={card.back} labels={markdownLabels} className={css.cardRowBackText} />
+                : <span className={css.cardRowBackHidden}>{tExam('cards.backHidden')}</span>}
             </span>
           </div>
           <div className={css.cardRowSide}>
@@ -1368,6 +1382,27 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
               {status.due ? tExam('cards.dueNow') : tExam('cards.inDays', { days: status.days })}
             </span>
             <div className={css.cardRowActions}>
+              <button
+                type="button"
+                className={css.iconGhostBtn}
+                aria-label={backRevealed ? tExam('hide.answer') : tExam('show.answer')}
+                title={backRevealed ? tExam('hide.answer') : tExam('show.answer')}
+                aria-pressed={backRevealed}
+                onClick={() => toggleBackReveal(card.id)}
+              >
+                {backRevealed ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="M10.7 5.9A10.8 10.8 0 0 1 22 12a13.7 13.7 0 0 1-2.9 3.7M6.6 6.9A13.5 13.5 0 0 0 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6" />
+                    <path d="m3 3 18 18" />
+                  </svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
               <button
                 type="button"
                 className={css.iconGhostBtn}
@@ -1500,7 +1535,7 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
             <span className={css.popoverTitle}>{tExam('cards.importPreviewTitle')}</span>
             <button type="button" className={css.btnQuiet} aria-label={tExam('pdf.cancel')} onClick={() => setImportPreview(undefined)}>✕</button>
           </div>
-          <p className={css.muted}>{tExam('cards.importDetected', { count: importPreview.cards.length })} · {tExam('cards.importSeparator', { separator: importPreview.separator })}</p>
+          <p className={css.muted}>{importPreview.cards.length === 1 ? tExam('cards.importDetectedOne') : tExam('cards.importDetected', { count: importPreview.cards.length })} · {tExam('cards.importSeparator', { separator: importPreview.separator })}</p>
           {duplicates > 0 && <p className={css.muted}>{tExam('cards.importDuplicatesFound', { count: duplicates })}</p>}
           <label className={css.checkRow}>
             <input type="checkbox" checked={importSkipDuplicates} onChange={event => setImportSkipDuplicates(event.currentTarget.checked)} />
@@ -1534,7 +1569,7 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
               disabled={importBusy || importPreview.cards.length === 0}
               onClick={confirmImport}
             >
-              {tExam('cards.importConfirm', { count: importPreview.cards.length })}
+              {importPreview.cards.length === 1 ? tExam('cards.importConfirmOne') : tExam('cards.importConfirm', { count: importPreview.cards.length })}
             </button>
           </div>
         </PopoverSurface>
@@ -2001,7 +2036,27 @@ export function ExamPracticeView({ remote, sessionId, inputActions, t }: Props):
               <section className={css.card} aria-label={tExam('cards.libraryTitle')}>
                 <div className={css.cardHead}>
                   <h3 className={css.cardTitle}>{tExam('cards.libraryTitle')}</h3>
-                  <span className={css.tag}>{tExam('cards.total', { count: flashcards.length })}</span>
+                  <span className={css.cardTools}>
+                  <span className={css.tag}>{flashcards.length === 1 ? tExam('cards.totalOne') : tExam('cards.total', { count: flashcards.length })}</span>
+                  {filteredCards.length > 0 && (
+                    <button
+                      type="button"
+                      className={css.btnQuiet}
+                      aria-pressed={filteredCards.every(card => revealedBacks.has(card.id))}
+                      onClick={() => {
+                        const allRevealed = filteredCards.every(card => revealedBacks.has(card.id))
+                        setRevealedBacks(prev => {
+                          if (allRevealed) return new Set()
+                          const next = new Set(prev)
+                          for (const card of filteredCards) next.add(card.id)
+                          return next
+                        })
+                      }}
+                    >
+                      {filteredCards.every(card => revealedBacks.has(card.id)) ? tExam('cards.hideAll') : tExam('cards.showAll')}
+                    </button>
+                  )}
+                  </span>
                 </div>
                 <div className={css.libraryList}>
                   {flashcards.length === 0

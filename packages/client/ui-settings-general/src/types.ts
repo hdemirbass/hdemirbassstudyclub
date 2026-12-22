@@ -26,6 +26,17 @@ export interface DesktopUpdatePresentation {
   readonly configurationError?: DesktopChannelState['error']
 }
 
+/** Opt-in AI local shell preference carrier; the value applies on the next Host launch. */
+export interface DesktopAiShellBridge {
+  /** @returns the persisted opt-in (false when never saved) */
+  get(): Promise<boolean>
+  /**
+   * @param enabled - requested AI local shell access
+   * @returns the accepted persisted value
+   */
+  set(enabled: boolean): Promise<boolean>
+}
+
 /** Optional carrier API; it cannot select artifacts or authorize installation. */
 export interface DesktopUpdateBridge {
   readonly channels?: DesktopChannelBridge
