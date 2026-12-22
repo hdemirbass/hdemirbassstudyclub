@@ -1121,6 +1121,30 @@ describe('workspace mutation and status', () => {
   })
 })
 
+describe('registry-global session forget', () => {
+  it('detaches the session everywhere, drops archive/pin refs, and leaves others untouched', async () => {
+    const dir = await makeDir('forget-home')
+    const result = await harness({ sessions: [header('kept', dir, 100), header('gone', dir, 200)] })
+    const workspace = result.registry.list()[0]!
+    await workspace.attachSession(brandString<SessionId>('gone'))
+    await workspace.attachSession(brandString<SessionId>('kept'))
+    await result.registry.archiveSession(brandString<SessionId>('gone'))
+    await result.registry.pinSession(brandString<SessionId>('kept'))
+    expect(workspace.sessionIds).toEqual(['gone', 'kept'])
+
+    await expect(result.registry.forgetSession(brandString<SessionId>('gone'))).resolves.toBe(true)
+    expect(workspace.sessionIds).toEqual(['kept'])
+    expect(result.registry.archivedSessionIds).toEqual([])
+    expect(storedState(result.pool).archivedSessionIds).toEqual([])
+    expect(result.registry.pinnedSessionIds).toEqual(['kept'])
+
+    // Idempotent: forgetting again (or an unknown id) drops nothing.
+    await expect(result.registry.forgetSession(brandString<SessionId>('gone'))).resolves.toBe(false)
+    await expect(result.registry.forgetSession(brandString<SessionId>('ghost'))).resolves.toBe(false)
+    expect(workspace.sessionIds).toEqual(['kept'])
+  })
+})
+
 describe('registry-global session archive', () => {
   it('archives durably in order, idempotently skips repeats, and leaves accounting untouched', async () => {
     const dir = await makeDir('archive-home')

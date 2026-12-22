@@ -293,6 +293,7 @@ export class AgentRegistry extends Service {
 
   private turnBoundaryProjectionHandle!: ProjectionHandle<TurnBoundaryProjection>
   private store = new Map<SessionId, AgentEntry>()
+  private readonly disposers = new Map<SessionId, () => Promise<void>>()
   private factory: FactorySlot | undefined
   private readonly initiators = new AsyncLocalStorage<Agent | undefined>()
   private readonly initiatorRuns = new AsyncLocalStorage<InitiatorRun>()
@@ -461,7 +462,7 @@ export class AgentRegistry extends Service {
     const { target } = this.requireFactory()
     const receiver = getTraceable(ownerCtx, target)
     // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply intentionally supplies the caller-traced receiver
-    return Reflect.apply(target.createAgent, receiver, [ownerCtx, options])
+    return Reflect.apply(target.createAgent, receiver, [ownerCtx, options]).then((handle: AgentHandle) => this.retainDisposer(handle))
   }
 
   /**
@@ -476,7 +477,7 @@ export class AgentRegistry extends Service {
     const { target } = this.requireFactory()
     const receiver = getTraceable(ownerCtx, target)
     // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply intentionally supplies the caller-traced receiver
-    return Reflect.apply(target.resume, receiver, [ownerCtx, options])
+    return Reflect.apply(target.resume, receiver, [ownerCtx, options]).then((handle: AgentHandle) => this.retainDisposer(handle))
   }
 
   /**
@@ -500,7 +501,38 @@ export class AgentRegistry extends Service {
     }
     const receiver = getTraceable(ownerCtx, factory.target)
     // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply intentionally supplies the caller-traced receiver
-    return Reflect.apply(factory.target.createFromData, receiver, [ownerCtx, data, options])
+    return Reflect.apply(factory.target.createFromData, receiver, [ownerCtx, data, options]).then((handle: AgentHandle) => this.retainDisposer(handle))
+  }
+
+  /**
+   * Retain one factory handle's teardown for {@link dispose} until the Agent
+   * leaves the registry, and return the handle unchanged for the caller.
+   * @param handle - the factory handle create/resume just resolved.
+   * @returns the same handle.
+   */
+  private retainDisposer(handle: AgentHandle): AgentHandle {
+    this.disposers.set(handle.agent.id, () => handle.dispose())
+    return handle
+  }
+
+  /**
+   * Dispose the live Agent for one Session through the teardown its factory
+   * handle retained — machine shutdown, session detach (with its paired
+   * `session/disposed` dispatch), and data close — without disposing the
+   * owning fiber. Agents the factory never created here (registered through
+   * {@link enter}, or already detached) have no retained teardown.
+   * @param sessionId - Session whose Agent to dispose.
+   * @returns whether a retained teardown ran.
+   */
+  async dispose(sessionId: SessionId): Promise<boolean> {
+    const dispose = this.disposers.get(sessionId)
+    if (dispose === undefined) return false
+    // Consume the entry first: a teardown that detaches the agent drops it
+    // again harmlessly, and a repeat call reports false instead of running
+    // the factory teardown twice.
+    this.disposers.delete(sessionId)
+    await dispose()
+    return true
   }
 
   /**
@@ -584,6 +616,7 @@ export class AgentRegistry extends Service {
     /* v8 ignore next -- enter() rejects replacement while this single-shot detach capability is live. */
     if (this.store.get(entry.id) !== entry) return
     this.store.delete(entry.id)
+    this.disposers.delete(entry.id)
     // An insertion rolled back before announce was never externally created,
     // so emitting disposed would invent an impossible lifecycle edge. Marking
     // happens before the created emit: if a later created listener throws,

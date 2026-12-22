@@ -611,6 +611,41 @@ export class WorkspaceRegistry extends Service {
   }
 
   /**
+   * Permanently drop every registry reference to one session: detach it from
+   * each Workspace account that lists it and remove it from the archive and
+   * pin sets, serialized on the registry write chain like every other
+   * mutation. Runs no session-existence check because removing an id cannot
+   * introduce an unknown one — a ghost reference whose session is already
+   * gone still resolves and is cleaned. The session's own stored log is
+   * never touched here; durable deletion is the caller's job.
+   * @param sessionId - The session to forget.
+   * @returns whether any reference was dropped.
+   */
+  forgetSession(sessionId: SessionId): Promise<boolean> {
+    return this.enqueueOperation(async () => {
+      // The chain slot serializes against every other registry write, so the
+      // account probe and the set writes cannot interleave with a concurrent
+      // attach, archive, or pin of the same id.
+      const state = this.requireState()
+      const referenced = state.archivedSessionIds.includes(sessionId)
+        || state.pinnedSessionIds.includes(sessionId)
+        || [...this.entities.values()].some(entity => entity.sessionIds.includes(sessionId))
+      if (!referenced) return false
+      for (const entity of this.entities.values()) {
+        if (entity.sessionIds.includes(sessionId)) await entity.detachSession(sessionId)
+      }
+      if (state.archivedSessionIds.includes(sessionId) || state.pinnedSessionIds.includes(sessionId)) {
+        await this.setState({
+          ...state,
+          archivedSessionIds: state.archivedSessionIds.filter(id => id !== sessionId),
+          pinnedSessionIds: state.pinnedSessionIds.filter(id => id !== sessionId),
+        })
+      }
+      return true
+    })
+  }
+
+  /**
    * Whether a session is live, header-indexed, or present in a fresh
    * persistence listing. Only a definite miss returns false — a failing
    * `sessionPersistence.list()` propagates so storage faults never

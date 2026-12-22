@@ -65,6 +65,15 @@ export class SessionOwnershipLostError extends Error {
 }
 
 /** An operation was called on a handle after `close()` was called. */
+/** Permanent deletion was requested from a backend that does not implement it. */
+export class SessionPersistenceDeleteUnsupportedError extends Error {
+  /** @param sessionId - Session whose deletion was refused. */
+  constructor(readonly sessionId: SessionId) {
+    super(`session "${sessionId}" deletion is not implemented by this persistence backend`)
+    this.name = 'SessionPersistenceDeleteUnsupportedError'
+  }
+}
+
 export class SessionHandleClosedError extends Error {
   /**
    * @param sessionId - the session the closed handle addressed.

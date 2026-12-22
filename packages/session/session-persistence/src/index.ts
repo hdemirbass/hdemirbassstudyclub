@@ -30,6 +30,7 @@ export {
   SessionHandleClosedError,
   SessionOwnershipLostError,
   SessionPersistenceCorruptionError,
+  SessionPersistenceDeleteUnsupportedError,
   SessionPersistenceNotFoundError,
   SessionReadOnlyError,
   sessionFormatVersionRefusal,
@@ -128,6 +129,12 @@ export interface SessionPersistenceStatOptions {
 /** Options for {@link SessionPersistence.list}. */
 export interface SessionPersistenceListOptions {
   /** Optional cancellation for backend listing work. */
+  readonly signal?: AbortSignal
+}
+
+/** Options for {@link SessionPersistence.delete}. */
+export interface SessionPersistenceDeleteOptions {
+  /** Optional cancellation observed before backend work starts. */
   readonly signal?: AbortSignal
 }
 
@@ -231,6 +238,23 @@ export abstract class SessionPersistence extends Service {
    * @returns one snapshot per stored session.
    */
   abstract list(options?: SessionPersistenceListOptions): Promise<readonly SessionPersistenceSnapshot[]>
+
+  /**
+   * Permanently remove one stored session: its log artifact and every
+   * backend-local index or memo entry naming it, so the id no longer
+   * resolves through `stat`/`list`/`open`. Callers stop and detach live work
+   * first; a backend with an open write handle for the id in this process
+   * refuses rather than deleting under it. The default implementation
+   * refuses: backends opt in by overriding.
+   * @param id - the stored session to remove.
+   * @param options - optional cancellation.
+   * @returns whether the session existed and was removed.
+   * @throws {SessionPersistenceDeleteUnsupportedError} when the backend does not implement deletion.
+   */
+  async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+    options?.signal?.throwIfAborted()
+    throw new SessionPersistenceDeleteUnsupportedError(id)
+  }
 }
 
 export default SessionPersistence

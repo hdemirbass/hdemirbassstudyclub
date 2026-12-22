@@ -487,6 +487,25 @@ export class JsonlBackendTracker {
   }
 
   /**
+   * Whether a write claim or adopted writer exists for this session in this
+   * process, including a claim whose handle is still being constructed.
+   * @param id - the session to test.
+   * @returns true while any write ownership is tracked for the id.
+   */
+  hasWriterClaim(id: SessionId): boolean {
+    return this.writers.has(id)
+  }
+
+  /**
+   * Drop a pending entry without materializing it (permanent deletion);
+   * a no-op for sessions that never registered as pending.
+   * @param id - the session being permanently deleted.
+   */
+  forgetPending(id: SessionId): void {
+    this.pending.delete(id)
+  }
+
+  /**
    * Track one open handle for teardown and, for a write handle, bind it as
    * the session's live event route.
    * @param handle - the just-constructed handle.
