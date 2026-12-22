@@ -10,11 +10,14 @@ import type { Domain } from '@deepseek-ai/dsh-storage-domain'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-workspace'
 import { z } from 'zod'
-import { emptyPracticeState, recordPracticeAnswer, removePdfExamRecord, resetForToday, reviewFlashcard, REVIEW_XP, touchDay, upsertPdfExamRecord, ANSWER_XP } from './logic.ts'
-import { examEngineDomain, examPackSchema, pdfExamConfigSchema, pdfExamRecordSchema, practiceStateSchema } from './schema.ts'
 import {
-  assertSafeExamFileName, DEFAULT_EXAMS_FOLDER_LABEL, examTitleFromFileName, ExamLibraryError, ExamLibraryStore,
-  MAX_PDF_BYTES, resolveStudyExamsRoot,
+  emptyPracticeState, recordPracticeAnswer, removePdfExamRecord, removeStudySheetRecord, resetForToday, reviewFlashcard,
+  REVIEW_XP, touchDay, upsertPdfExamRecord, upsertStudySheetRecord, ANSWER_XP,
+} from './logic.ts'
+import { examEngineDomain, examPackSchema, pdfExamConfigSchema, pdfExamRecordSchema, practiceStateSchema, studySheetRecordSchema } from './schema.ts'
+import {
+  assertSafeExamFileName, DEFAULT_EXAMS_FOLDER_LABEL, DEFAULT_STUDY_SHEETS_FOLDER_LABEL, examTitleFromFileName, ExamLibraryError, ExamLibraryStore,
+  MAX_PDF_BYTES, resolveStudyExamsRoot, resolveStudySheetsRoot,
 } from './exam-library.ts'
 import type { LocalExamFileEntry } from './exam-library.ts'
 import {
@@ -23,8 +26,9 @@ import {
 } from './optical.ts'
 import type {
   ExamCategory, ExamOrigin, ExamPack, ExamSourceBadge, Flashcard, FlashcardDraft, GradePdfExamResponse,
-  LibraryExamSummary, ListExamLibraryResponse, PdfExamConfig, PdfExamRecord, PdfExamResult, PdfExamStatus, PracticeState, ReadExamPdfResponse,
-  ReviewGrade, UploadExamPdfResponse,
+  LibraryExamSummary, ListExamLibraryResponse, ListStudySheetsResponse, PdfExamConfig, PdfExamRecord, PdfExamResult,
+  PdfExamStatus, PracticeState, ReadExamPdfResponse, ReviewGrade, StudySheetRecord, UploadExamPdfResponse,
+  UploadStudySheetResponse,
 } from './types.ts'
 
 const FLASHCARD_ACTION = 'study_flashcard_save'
@@ -32,10 +36,13 @@ const flashcardDraftSchema = z.object({
   front: z.string().trim().min(1).max(2000),
   back: z.string().trim().min(1).max(4000),
   tags: z.array(z.string().trim().min(1).max(48)).max(12).optional(),
+  deck: z.string().trim().min(1).max(64).optional(),
 }).strict()
 const tutorFlashcardDetails = flashcardDraftSchema.extend({ tags: z.array(z.string().trim().min(1).max(48)).max(12).default([]) })
-const reviewRequestSchema = z.object({ cardId: z.string().min(1).max(96), grade: z.enum(['again', 'hard', 'good']) }).strict()
+const reviewRequestSchema = z.object({ cardId: z.string().min(1).max(96), grade: z.enum(['again', 'hard', 'good', 'easy']) }).strict()
 const answerRequestSchema = z.object({ correct: z.boolean() }).strict()
+const cardIdRequestSchema = z.object({ cardId: z.string().min(1).max(96) }).strict()
+const importCardsRequestSchema = z.object({ cards: z.array(flashcardDraftSchema).min(1).max(1000) }).strict()
 
 /** Copy only valid `1..questionCount` choice letters into a plain JSON-safe map. */
 function cleanAnswerMap(map: Record<string, string>, questionCount: number, choiceCount: number): Record<string, string> {
@@ -45,6 +52,32 @@ function cleanAnswerMap(map: Record<string, string>, questionCount: number, choi
     if (isChoiceLetter(value, choiceCount)) clean[String(question)] = value
   }
   return clean
+}
+
+/** Build a fresh due-now flashcard from validated draft content, with an optional deck name. */
+function newFlashcardFrom(draft: FlashcardDraft, now: number): Flashcard {
+  const deck = draft.deck?.trim().slice(0, 64)
+  return {
+    id: crypto.randomUUID(),
+    front: draft.front,
+    back: draft.back,
+    tags: [...new Set((draft.tags ?? []).map(tag => tag.trim()).filter(Boolean))].slice(0, 12),
+    ...(deck !== undefined && deck !== '' ? { deck } : {}),
+    createdAt: now, dueAt: now, intervalDays: 0, repetitions: 0, lapses: 0,
+  }
+}
+
+/** Merge one sandbox `study-sheets/` file with its Workspace resume metadata into a client record. */
+function sheetRecordForFile(entry: LocalExamFileEntry, record: StudySheetRecord | undefined): StudySheetRecord {
+  return {
+    key: `host:${entry.name}`,
+    fileName: entry.name,
+    title: record?.title ?? examTitleFromFileName(entry.name),
+    origin: record?.origin ?? 'local',
+    size: entry.size,
+    updatedAt: record?.updatedAt ?? entry.modifiedAt,
+    ...(record?.lastPage !== undefined ? { lastPage: record.lastPage } : {}),
+  }
 }
 
 /** Merge one sandbox file with its Workspace metadata/progress into a client summary row. */
@@ -99,6 +132,7 @@ export default class ExamEngine extends TypertRemoteService {
   private domain!: Domain<typeof examEngineDomain>
   private readonly tails = new Map<string, Promise<void>>()
   private libraryStore: ExamLibraryStore | undefined
+  private sheetsStore: ExamLibraryStore | undefined
 
   /** @param ctx - Host context that owns durable storage and Workspace membership. */
   constructor(ctx: Context) {
@@ -162,14 +196,74 @@ export default class ExamEngine extends TypertRemoteService {
     const front = parsed.data.front
     const back = parsed.data.back
     const now = Date.now()
-    const card: Flashcard = {
-      id: crypto.randomUUID(), front, back,
-      tags: [...new Set((parsed.data.tags ?? []).map(tag => tag.trim()).filter(Boolean))].slice(0, 12),
-      createdAt: now, dueAt: now, intervalDays: 0, repetitions: 0, lapses: 0,
-    }
+    const card = newFlashcardFrom({ front, back, tags: parsed.data.tags, ...(parsed.data.deck !== undefined ? { deck: parsed.data.deck } : {}) }, now)
     return await this.updateWorkspace(request.sessionId, 'examEngine/saveFlashcard', state => {
       const active = touchDay(state, now)
       const next = { ...active, flashcards: [card, ...active.flashcards].slice(0, 10000) }
+      return { next, value: next }
+    })
+  }
+
+  /**
+   * Replace one flashcard's content without touching its review schedule.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the updated practice state
+   */
+  @Remote('updateFlashcard')
+  async updateFlashcard(request: { readonly sessionId: SessionId; readonly cardId: string } & FlashcardDraft): Promise<PracticeState> {
+    const parsed = flashcardDraftSchema.safeParse({ front: request.front, back: request.back, tags: request.tags, deck: request.deck })
+    if (!parsed.success) throw new RemoteError('exam-engine/invalid-flashcard', 'Flashcard content does not match the supported limits.', {})
+    const cardId = typeof request.cardId === 'string' ? request.cardId.trim().slice(0, 96) : ''
+    if (cardId === '') throw new RemoteError('exam-engine/invalid-review', 'Choose a valid flashcard to update.', {})
+    return await this.updateWorkspace(request.sessionId, 'examEngine/updateFlashcard', state => {
+      const index = state.flashcards.findIndex(card => card.id === cardId)
+      if (index < 0) throw new RemoteError('exam-engine/card-not-found', 'That flashcard is no longer in this Workspace deck.', {})
+      const cards = [...state.flashcards]
+      const prior = cards[index] as Flashcard
+      const deck = parsed.data.deck?.trim().slice(0, 64)
+      cards[index] = {
+        ...prior,
+        front: parsed.data.front,
+        back: parsed.data.back,
+        tags: [...new Set((parsed.data.tags ?? []).map(tag => tag.trim()).filter(Boolean))].slice(0, 12),
+        ...(deck !== undefined && deck !== '' ? { deck } : { deck: undefined }),
+      }
+      return { next: { ...state, flashcards: cards }, value: { ...state, flashcards: cards } }
+    })
+  }
+
+  /**
+   * Remove one flashcard from the Workspace deck after its confirm step.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the updated practice state
+   */
+  @Remote('deleteFlashcard')
+  async deleteFlashcard(request: { readonly sessionId: SessionId; readonly cardId: string }): Promise<PracticeState> {
+    const parsed = cardIdRequestSchema.safeParse({ cardId: request.cardId })
+    if (!parsed.success) throw new RemoteError('exam-engine/invalid-review', 'Choose a valid flashcard to delete.', {})
+    return await this.updateWorkspace(request.sessionId, 'examEngine/deleteFlashcard', state => {
+      const cards = state.flashcards.filter(card => card.id !== parsed.data.cardId)
+      if (cards.length === state.flashcards.length) {
+        throw new RemoteError('exam-engine/card-not-found', 'That flashcard is no longer in this Workspace deck.', {})
+      }
+      return { next: { ...state, flashcards: cards }, value: { ...state, flashcards: cards } }
+    })
+  }
+
+  /**
+   * Persist a batch of imported flashcards (AnkiDroid TSV import) in one Workspace write.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the updated practice state
+   */
+  @Remote('importFlashcards')
+  async importFlashcards(request: { readonly sessionId: SessionId; readonly cards: readonly FlashcardDraft[] }): Promise<PracticeState> {
+    const parsed = importCardsRequestSchema.safeParse({ cards: request.cards })
+    if (!parsed.success) throw new RemoteError('exam-engine/invalid-flashcard', 'The imported flashcard batch is empty or exceeds the supported limits.', {})
+    const now = Date.now()
+    const cards = parsed.data.cards.map(draft => newFlashcardFrom(draft, now))
+    return await this.updateWorkspace(request.sessionId, 'examEngine/importFlashcards', state => {
+      const active = touchDay(state, now)
+      const next = { ...active, flashcards: [...cards, ...active.flashcards].slice(0, 10000) }
       return { next, value: next }
     })
   }
@@ -508,6 +602,138 @@ export default class ExamEngine extends TypertRemoteService {
     })
   }
 
+  /**
+   * Scan `study-sheets/` in the Host study sandbox and merge Workspace reading positions.
+   * The folder holds question-free PDFs only; `.json` packs are ignored there.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the operation result
+   */
+  @Remote('listStudySheets')
+  async listStudySheets(request: { readonly sessionId: SessionId }): Promise<ListStudySheetsResponse> {
+    const workspaceId = this.workspaceIdFor(request.sessionId, 'examEngine/listStudySheets')
+    const stored = this.domain.table('workspaces').get(workspaceId)
+    const state = practiceStateSchema.parse(stored ?? emptyPracticeState())
+    const records = state.studySheets ?? []
+    let entries: LocalExamFileEntry[]
+    try {
+      entries = await this.studySheetsLibrary().list()
+    } catch {
+      return { sheets: records, sandboxAvailable: false, folderLabel: DEFAULT_STUDY_SHEETS_FOLDER_LABEL }
+    }
+    const sheets = entries.map(entry => sheetRecordForFile(entry, records.find(record => record.key === `host:${entry.name}`)))
+    for (const record of records) {
+      if (record.key.startsWith('sheet:') && !sheets.some(sheet => sheet.fileName === record.fileName)) sheets.push(record)
+    }
+    sheets.sort((left, right) => left.fileName.localeCompare(right.fileName))
+    return { sheets, sandboxAvailable: true, folderLabel: DEFAULT_STUDY_SHEETS_FOLDER_LABEL }
+  }
+
+  /**
+   * Store an uploaded study-sheet PDF inside the sandbox `study-sheets/` folder
+   * (auto-renaming on collision, never overwriting) and persist its resume record.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the operation result
+   */
+  @Remote('uploadStudySheetPdf')
+  async uploadStudySheetPdf(request: {
+    readonly sessionId: SessionId
+    readonly fileName: string
+    readonly dataBase64: string
+    readonly title?: string
+  }): Promise<UploadStudySheetResponse> {
+    this.workspaceIdFor(request.sessionId, 'examEngine/uploadStudySheetPdf')
+    const maxBase64Length = Math.ceil(MAX_PDF_BYTES / 3) * 4 + 64
+    if (typeof request.dataBase64 !== 'string' || request.dataBase64.length === 0 || request.dataBase64.length > maxBase64Length) {
+      throw new RemoteError('exam-engine/file-limit', 'The study sheet upload is empty or exceeds the 64 MiB limit.', {})
+    }
+    const bytes = new Uint8Array(Buffer.from(request.dataBase64, 'base64'))
+    let saved: { name: string; size: number; modifiedAt: number }
+    try {
+      saved = await this.studySheetsLibrary().saveNewPdf(request.fileName, bytes)
+    } catch (error) {
+      throw mapSheetRemoteError(error)
+    }
+    const titleSource = request.title !== undefined ? request.title.trim().slice(0, 160) : ''
+    const sheet: StudySheetRecord = {
+      key: `host:${saved.name}`,
+      fileName: saved.name,
+      title: titleSource !== '' ? titleSource : examTitleFromFileName(saved.name),
+      origin: 'uploaded',
+      size: saved.size,
+      updatedAt: Date.now(),
+    }
+    const state = await this.updateWorkspace(request.sessionId, 'examEngine/uploadStudySheetPdf', current => {
+      const next = upsertStudySheetRecord(current, sheet)
+      return { next, value: next }
+    })
+    return { state, sheet }
+  }
+
+  /**
+   * Read study-sheet PDF bytes from the sandbox `study-sheets/` folder; `Uint8Array` is sent as a binary RPC attachment.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the operation result
+   */
+  @Remote('readStudySheetPdf')
+  async readStudySheetPdf(request: { readonly sessionId: SessionId; readonly fileName: string }): Promise<ReadExamPdfResponse> {
+    this.workspaceIdFor(request.sessionId, 'examEngine/readStudySheetPdf')
+    try {
+      const data = await this.studySheetsLibrary().readPdf(request.fileName)
+      return { fileName: request.fileName, data }
+    } catch (error) {
+      throw mapSheetRemoteError(error)
+    }
+  }
+
+  /**
+   * Persist one study sheet's reading position (last page) or metadata into Workspace storage.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the updated practice state
+   */
+  @Remote('saveStudySheetProgress')
+  async saveStudySheetProgress(request: { readonly sessionId: SessionId; readonly record: StudySheetRecord }): Promise<PracticeState> {
+    const parsed = studySheetRecordSchema.safeParse(request.record)
+    if (!parsed.success || (!parsed.data.key.startsWith('host:') && !parsed.data.key.startsWith('sheet:'))) {
+      throw new RemoteError('exam-engine/invalid-sheet', 'The study sheet record is invalid.', {})
+    }
+    const record = parsed.data as StudySheetRecord
+    return await this.updateWorkspace(request.sessionId, 'examEngine/saveStudySheetProgress', current => {
+      const next = upsertStudySheetRecord(current, record)
+      return { next, value: next }
+    })
+  }
+
+  /**
+   * Remove a study sheet after confirmation. For `host:` keys the local sandbox file is deleted too,
+   * and only when `key === 'host:' + fileName` and `fileName` passes strict flat-name validation.
+   * @param request - validated remote request payload
+   * @returns - promise resolving to the updated practice state
+   */
+  @Remote('deleteStudySheet')
+  async deleteStudySheet(request: { readonly sessionId: SessionId; readonly key: string; readonly fileName: string }): Promise<PracticeState> {
+    this.workspaceIdFor(request.sessionId, 'examEngine/deleteStudySheet')
+    if (request.key.startsWith('host:')) {
+      if (request.key !== `host:${request.fileName}`) {
+        throw new RemoteError('exam-engine/invalid-sheet', 'The requested sheet key does not match its file name.', {})
+      }
+      try {
+        await this.studySheetsLibrary().deleteFile(request.fileName)
+      } catch (error) {
+        throw mapSheetRemoteError(error)
+      }
+    }
+    return await this.updateWorkspace(request.sessionId, 'examEngine/deleteStudySheet', current => {
+      const next = removeStudySheetRecord(current, request.key)
+      return { next, value: next }
+    })
+  }
+
+  /** Lazy filesystem store bound to the Host study sandbox's `study-sheets/` directory (PDFs only). */
+  private studySheetsLibrary(): ExamLibraryStore {
+    this.sheetsStore ??= new ExamLibraryStore(resolveStudySheetsRoot(), { jsonPacks: false })
+    return this.sheetsStore
+  }
+
   /** Lazy filesystem store bound to the Host study sandbox's `exams/` directory. */
   private examLibrary(): ExamLibraryStore {
     this.libraryStore ??= new ExamLibraryStore(resolveStudyExamsRoot())
@@ -520,10 +746,7 @@ export default class ExamEngine extends TypertRemoteService {
     const back = draft.back.trim()
     if (!front || !back) throw new RemoteError('exam-engine/invalid-flashcard', 'A flashcard needs a front and back.', {})
     const now = Date.now()
-    const card: Flashcard = {
-      id: crypto.randomUUID(), front, back, tags: [...new Set((draft.tags ?? []).map(tag => tag.trim()).filter(Boolean))].slice(0, 12),
-      createdAt: now, dueAt: now, intervalDays: 0, repetitions: 0, lapses: 0,
-    }
+    const card = newFlashcardFrom({ front, back, tags: draft.tags, ...(draft.deck !== undefined ? { deck: draft.deck } : {}) }, now)
     await this.updateWorkspace(sessionId, 'examEngine/saveFlashcard', state => {
       const active = touchDay(state, now)
       return { next: { ...active, flashcards: [card, ...active.flashcards].slice(0, 10000) }, value: undefined }
@@ -593,4 +816,25 @@ function mapLibraryRemoteError(error: unknown): RemoteError {
     }
   }
   return new RemoteError('exam-engine/storage-failed', 'The local exam library could not complete that operation.', {}, { cause: error })
+}
+
+/** Map study-sheet sandbox store failures to typed Host RPC errors without exposing server paths. */
+function mapSheetRemoteError(error: unknown): RemoteError {
+  if (error instanceof ExamLibraryError) {
+    switch (error.code) {
+      case 'invalid-name':
+      case 'invalid-extension':
+      case 'outside-sandbox':
+        return new RemoteError('exam-engine/invalid-sheet', error.message, {}, { cause: error })
+      case 'not-found':
+        return new RemoteError('exam-engine/sheet-not-found', 'That study sheet is no longer in the sandbox study-sheets folder.', {}, { cause: error })
+      case 'too-large':
+        return new RemoteError('exam-engine/file-limit', error.message, {}, { cause: error })
+      case 'invalid-pdf':
+        return new RemoteError('exam-engine/invalid-sheet', error.message, {}, { cause: error })
+      default:
+        return new RemoteError('exam-engine/storage-failed', 'The local study sheets folder is not available right now.', {}, { cause: error })
+    }
+  }
+  return new RemoteError('exam-engine/storage-failed', 'The local study sheets folder could not complete that operation.', {}, { cause: error })
 }

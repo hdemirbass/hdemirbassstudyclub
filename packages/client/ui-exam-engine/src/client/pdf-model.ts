@@ -145,16 +145,16 @@ function packToLibraryRow(pack: ExamPack): LibraryExamSummary {
  * - Host sandbox `.pdf` files and validated Host `.json` exam packs (`hostSummaries`);
  * - PDFs uploaded via IndexedDB fallback (`indexedDbPdfs`), deduplicated by `fileName`;
  * - Workspace PDF records (`records`) for status, metadata, and progress;
- * - Bundled `samplePacks` and Workspace-imported JSON packs (`customPacks`), deduplicated by `pack.id`.
+ * - Workspace-imported JSON packs (`customPacks`), deduplicated by `pack.id`.
  * No PDF rows are fabricated: every PDF row corresponds to a real Host or IndexedDB file.
- * @param input - optical grading input and answer key
+ * Built-in sample packs no longer exist; only learner-added exams are listed.
+ * @param input - merged library inputs
  * @returns - merged or filtered library rows
  */
 export function mergeLibraryRows(input: {
   readonly hostSummaries: readonly LibraryExamSummary[]
   readonly indexedDbPdfs?: readonly IndexedDbPdfMeta[]
   readonly records?: readonly PdfExamRecord[]
-  readonly samplePacks?: readonly ExamPack[]
   readonly customPacks?: readonly ExamPack[]
 }): LibraryExamSummary[] {
   const recordsByKey = new Map<string, PdfExamRecord>()
@@ -184,13 +184,11 @@ export function mergeLibraryRows(input: {
     result.push(defaultPdfSummaryForIndexedDb(meta, recordsByKey.get(key)))
   }
 
-  const appendPack = (pack: ExamPack): void => {
-    if (seenPackIds.has(pack.id)) return
+  for (const pack of input.customPacks ?? []) {
+    if (seenPackIds.has(pack.id)) continue
     seenPackIds.add(pack.id)
     result.push(packToLibraryRow(pack))
   }
-  for (const pack of input.samplePacks ?? []) appendPack(pack)
-  for (const pack of input.customPacks ?? []) appendPack(pack)
   return result
 }
 
@@ -427,15 +425,282 @@ export function dueFlashcards(cards: readonly Flashcard[], now: number): Flashca
 }
 
 /**
- * Serialize flashcards to AnkiDroid-friendly `front<TAB>back` TSV.
- * Tabs, carriage returns, and newlines inside a field become single spaces so columns and rows never split.
+ * Serialize flashcards to an AnkiDroid/Anki-importable TSV document.
+ * Emits Anki's native import headers (`#separator:tab`, `#html:true`, `#deck column:1`, `#tags column:4`)
+ * with `Deck<TAB>Front<TAB>Back<TAB>Tags` rows. Tabs, quotes, and newlines inside a field are
+ * CSV-style quoted so multiline answers and `\(...\)` / `\[...\]` math delimiters survive the round trip.
  * @param cards - flashcards to process
  * @returns - formatted result string
  */
-export function flashcardsToTsv(cards: readonly Pick<Flashcard, 'front' | 'back'>[]): string {
-  const clean = (value: string): string => value.replace(/\t/g, ' ').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
-  const lines = cards.map(card => `${clean(card.front)}\t${clean(card.back)}`)
-  return lines.length === 0 ? '' : `${lines.join('\n')}\n`
+export function flashcardsToAnkiTsv(cards: readonly Flashcard[]): string {
+  const lines = cards.map(card => [
+    ankiTsvField(card.deck ?? ''),
+    ankiTsvField(card.front),
+    ankiTsvField(card.back),
+    ankiTsvField(card.tags.join(' ')),
+  ].join('\t'))
+  return [...ANKI_TSV_HEADERS, ...lines].join('\n') + '\n'
+}
+
+/** Anki native import headers emitted before the first data row. */
+export const ANKI_TSV_HEADERS = ['#separator:tab', '#html:true', '#deck column:1', '#tags column:4'] as const
+
+/**
+ * Quote one TSV field when it contains a tab, quote, carriage return, or newline (CSV-style `""` escape).
+ * @param value - raw field text
+ * @returns - formatted result string
+ */
+export function ankiTsvField(value: string): string {
+  if (/[\t"\r\n]/u.test(value)) return `"${value.replace(/"/gu, '""')}"`
+  return value
+}
+
+/** One flashcard draft parsed from an Anki/TSV/CSV file, before the Host assigns identity. */
+export interface ParsedFlashcardDraft {
+  readonly deck: string | undefined
+  readonly front: string
+  readonly back: string
+  readonly tags: readonly string[]
+}
+
+/** Outcome of parsing an Anki/TSV/CSV flashcard file. */
+export interface AnkiTsvParseResult {
+  readonly cards: readonly ParsedFlashcardDraft[]
+  readonly separator: '\t' | ',' | ';' | '|' | ':' | ' '
+  readonly error?: 'empty' | 'no-cards'
+}
+
+/**
+ * Detect the separator declared by Anki's `#separator:` header (or defaults for plain exports).
+ * @param line - raw header line
+ * @returns - normalized separator character or undefined when undeclared
+ */
+export function ankiSeparatorFromHeader(line: string): AnkiTsvParseResult['separator'] | undefined {
+  const value = line.slice('#separator:'.length).trim().toLowerCase()
+  switch (value) {
+    case 'tab': return '\t'
+    case 'comma': return ','
+    case 'semicolon': return ';'
+    case 'pipe': return '|'
+    case 'colon': return ':'
+    case 'space': return ' '
+    default: return undefined
+  }
+}
+
+/**
+ * Split one physical TSV/CSV line on a separator, honoring CSV `""` quote escaping
+ * and joining continued lines for quoted multiline fields.
+ * @param text - full file text
+ * @param separator - field separator character
+ * @returns - array of logical rows, each an array of unescaped fields
+ */
+export function splitAnkiRows(text: string, separator: string): string[][] {
+  const rows: string[][] = []
+  let fields: string[] = []
+  let field = ''
+  let inQuotes = false
+  let fieldStarted = false
+  const pushField = (): void => {
+    fields.push(field)
+    field = ''
+    fieldStarted = false
+  }
+  const pushRow = (): void => {
+    if (fields.length > 1 || fields[0] !== '') {
+      pushField()
+      rows.push(fields)
+      fields = []
+    } else {
+      fields = []
+      field = ''
+      fieldStarted = false
+    }
+  }
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index] as string
+    if (inQuotes) {
+      if (char === '"') {
+        const next = text[index + 1]
+        if (next === '"') { field += '"'; index += 1 }
+        else inQuotes = false
+      } else field += char
+      continue
+    }
+    if (char === '"' && (field === '' || !fieldStarted)) { inQuotes = true; fieldStarted = true; continue }
+    if (separator !== ' ' && char === separator) { fieldStarted = true; pushField(); continue }
+    if (separator === ' ' && char === ' ' && field !== '') { pushField(); continue }
+    if (char === '\n') { pushRow(); continue }
+    if (char === '\r') continue
+    fieldStarted = true
+    field += char
+  }
+  if (field !== '' || fields.length > 0) pushRow()
+  return rows
+}
+
+/** Clamp parsed flashcard text to the same limits the Host enforces on saved cards. */
+function cleanParsedField(value: string, max: number): string {
+  return value.trim().slice(0, max)
+}
+
+/**
+ * Infer the field separator of a header-less TSV/CSV export from its first data line.
+ * @param line - first non-header data line of the file
+ * @returns - best-guess separator character, defaulting to tab
+ */
+function inferAnkiSeparator(line: string): AnkiTsvParseResult['separator'] {
+  if (line.includes('\t')) return '\t'
+  if (line.includes(',')) return ','
+  if (line.includes(';')) return ';'
+  if (line.includes('|')) return '|'
+  if (line.includes(':')) return ':'
+  return '\t'
+}
+
+/**
+ * Parse an AnkiDroid/Anki/spreadsheet flashcard export:
+ * `#separator:` (`tab`/`comma`/`semicolon`/...), `#deck column:`, `#tags column:` headers,
+ * quoted multiline fields, and 2/3/4-column layouts (`Front, Back`, `Front, Back, Tags`,
+ * `Deck, Front, Back, Tags`). Header rows beginning with `#` are skipped.
+ * @param text - raw file text
+ * @returns - parsed drafts plus the effective separator, or a typed error
+ */
+export function parseAnkiTsv(text: string): AnkiTsvParseResult {
+  const firstLineEnd = text.indexOf('\n')
+  const firstLine = (firstLineEnd === -1 ? text : text.slice(0, firstLineEnd)).trim()
+  const declared = firstLine.toLowerCase().startsWith('#separator:')
+    ? ankiSeparatorFromHeader(firstLine)
+    : undefined
+  // Spreadsheet exports carry no Anki header; infer the separator from the first data line.
+  const probeLine = text.split('\n').map(line => line.trim()).find(line => line !== '' && !line.startsWith('#')) ?? ''
+  const separator = declared ?? inferAnkiSeparator(probeLine)
+
+  let deckColumn: number | undefined
+  let tagsColumn: number | undefined
+  const rows: string[][] = []
+  for (const rawLine of splitAnkiRows(text, separator)) {
+    if (rawLine.every(field => field.trim() === '')) continue
+    const first = rawLine[0]?.trim() ?? ''
+    if (first.startsWith('#')) {
+      const lowered = first.toLowerCase()
+      if (lowered.startsWith('#deck column:')) deckColumn = Math.max(1, Number.parseInt(first.slice('#deck column:'.length).trim(), 10) || 1)
+      if (lowered.startsWith('#tags column:')) tagsColumn = Math.max(1, Number.parseInt(first.slice('#tags column:'.length).trim(), 10) || 1)
+      continue
+    }
+    rows.push(rawLine)
+  }
+
+  const cards: ParsedFlashcardDraft[] = []
+  let sawDataRow = false
+  for (const fields of rows) {
+    // Spreadsheet exports lead with a field-name row (`Front,Back,Tags`); Anki skips it on import.
+    if (!sawDataRow) {
+      sawDataRow = true
+      const normalized = fields.map(field => field.trim().toLowerCase())
+      const frontIdx = deckColumn !== undefined || tagsColumn !== undefined || normalized.length >= 4 ? 1 : 0
+      if (normalized[frontIdx] === 'front' && normalized[frontIdx + 1] === 'back') continue
+    }
+    const width = fields.length
+    let deck: string | undefined
+    let tags: string[] = []
+    let front = ''
+    let back = ''
+    if (deckColumn !== undefined || tagsColumn !== undefined) {
+      front = fields[1] ?? ''
+      back = fields[2] ?? ''
+      if (deckColumn !== undefined) deck = fields[deckColumn - 1] ?? undefined
+      const tagSource = tagsColumn !== undefined ? (fields[tagsColumn - 1] ?? '') : ''
+      tags = tagSource === '' ? [] : tagSource.split(/\s+/u)
+    } else if (width >= 4) {
+      deck = fields[0]
+      front = fields[1] ?? ''
+      back = fields[2] ?? ''
+      tags = (fields[3] ?? '').split(/\s+/u)
+    } else if (width === 3) {
+      front = fields[0] ?? ''
+      back = fields[1] ?? ''
+      tags = (fields[2] ?? '').split(/\s+/u)
+    } else {
+      front = fields[0] ?? ''
+      back = fields[1] ?? ''
+    }
+    const cleanFront = cleanParsedField(front, 2000)
+    const cleanBack = cleanParsedField(back, 4000)
+    if (!cleanFront || !cleanBack) continue
+    const cleanDeck = cleanParsedField(deck ?? '', 64)
+    cards.push({
+      deck: cleanDeck !== '' ? cleanDeck : undefined,
+      front: cleanFront,
+      back: cleanBack,
+      tags: [...new Set(tags.map(tag => cleanParsedField(tag, 48)).filter(Boolean))].slice(0, 12),
+    })
+  }
+
+  if (text.trim() === '') return { cards: [], separator, error: 'empty' }
+  if (cards.length === 0) return { cards: [], separator, error: 'no-cards' }
+  return { cards, separator }
+}
+
+/**
+ * Stable duplicate key for a flashcard: normalized front + back pair.
+ * @param front - card front text
+ * @param back - card back text
+ * @returns - formatted result string
+ */
+export function flashcardDuplicateKey(front: string, back: string): string {
+  return `${front.replace(/\s+/gu, ' ').trim().toLowerCase()}\u241f${back.replace(/\s+/gu, ' ').trim().toLowerCase()}`
+}
+
+/** Ordered unique tags discovered across a deck (used for filter chips). */
+export function discoveredFlashcardTags(cards: readonly Flashcard[]): string[] {
+  const tags = new Set<string>()
+  for (const card of cards) for (const tag of card.tags) tags.add(tag)
+  return [...tags].sort((left, right) => left.localeCompare(right))
+}
+
+/** Ordered unique deck names discovered across the collection (used for filter chips). */
+export function discoveredFlashcardDecks(cards: readonly Flashcard[]): string[] {
+  const decks = new Set<string>()
+  for (const card of cards) if (card.deck !== undefined && card.deck !== '') decks.add(card.deck)
+  return [...decks].sort((left, right) => left.localeCompare(right))
+}
+
+/**
+ * Filter flashcards by a tag/deck chip (empty string = All), plus a case-insensitive front/back/tag query.
+ * @param cards - flashcards to filter
+ * @param filter - selected tag or deck name, or '' for all cards
+ * @param query - search text
+ * @returns - filtered flashcards
+ */
+export function filterFlashcards(cards: readonly Flashcard[], filter: string, query: string): Flashcard[] {
+  const needle = query.trim().toLowerCase()
+  return cards.filter(card => {
+    if (filter !== '' && card.deck !== filter && !card.tags.includes(filter)) return false
+    if (needle === '') return true
+    return card.front.toLowerCase().includes(needle)
+      || card.back.toLowerCase().includes(needle)
+      || card.tags.some(tag => tag.toLowerCase().includes(needle))
+      || (card.deck ?? '').toLowerCase().includes(needle)
+  })
+}
+
+/** Review-position status rendered on a card-library row. */
+export interface FlashcardDueStatus {
+  readonly due: boolean
+  /** Whole days until the next review; 0 while due. */
+  readonly days: number
+}
+
+/**
+ * Compute the due/next-review status of one card against `now`.
+ * @param card - flashcard to inspect
+ * @param now - current Unix timestamp in milliseconds
+ * @returns - due status of the card
+ */
+export function flashcardDueStatus(card: Flashcard, now: number): FlashcardDueStatus {
+  if (card.dueAt <= now) return { due: true, days: 0 }
+  return { due: false, days: Math.max(0, Math.ceil((card.dueAt - now) / (24 * 60 * 60 * 1000))) }
 }
 
 /**
@@ -522,4 +787,34 @@ export function uniqueUploadName(fileName: string, takenNames: ReadonlySet<strin
     if (!takenNames.has(candidate)) return candidate
   }
   return `${stem}-${String(Date.now())}.pdf`
+}
+
+/**
+ * Viewport-relative `transform-origin` for an entrance animation, computed from the trigger button's
+ * center so panels visually grow out of the control that opened them.
+ * @param trigger - the control that opened the animated surface
+ * @returns - CSS `transform-origin` value
+ */
+export function originFromTrigger(trigger: HTMLElement | null): string {
+  if (trigger === null || typeof trigger.getBoundingClientRect !== 'function') return 'center center'
+  const rect = trigger.getBoundingClientRect()
+  if (rect.width === 0 && rect.height === 0) return 'center center'
+  if (typeof window === 'undefined') return 'center center'
+  const x = Math.max(4, Math.min(96, Math.round(((rect.left + rect.width / 2) / window.innerWidth) * 100)))
+  const y = Math.max(4, Math.min(96, Math.round(((rect.top + rect.height / 2) / window.innerHeight) * 100)))
+  return `${x}% ${y}%`
+}
+
+/**
+ * Unwrap a Typert `{ ok, value }` envelope while tolerating direct (non-enveloped) payloads,
+ * which also keeps test mocks that return bare records working.
+ * @param response - raw remote response
+ * @returns - unwrapped payload, or undefined when the response was refused or empty
+ */
+export function unwrapRemote<T>(response: unknown): T | undefined {
+  if (typeof response !== 'object' || response === null) return undefined
+  const record = response as Record<string, unknown>
+  if (record.ok === false) return undefined
+  if ('value' in record && record.value !== undefined) return record.value as T
+  return response as T
 }

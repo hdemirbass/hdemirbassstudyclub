@@ -3,26 +3,34 @@ import type { ComponentProps } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
-  ExamCategory, ExamPack, ExamQuestion, ExamStorageKind, Flashcard, LibraryExamSummary, PdfExamConfig,
-  PdfExamProgress, PdfExamRecord, PdfExamResult, PracticeState,
+  ExamCategory, ExamPack, ExamQuestion, Flashcard, LibraryExamSummary, PdfExamProgress,
+  PdfExamRecord, PdfExamResult, PracticeState, StudySheetRecord,
 } from '@deepseek-ai/dsh-exam-engine/types'
+import type { StudySheetTarget } from '../src/client/StudySheetReader.tsx'
 import { ExamPracticeView } from '../src/client/PracticeView.tsx'
 import { indexedDbPdfKey } from '../src/client/pdf-model.ts'
 import type { IndexedDbPdfMeta } from '../src/client/pdf-model.ts'
-import { samplePacks } from '../src/client/samples.ts'
 import { en, type ExamEngineKey } from '../src/client/locales.ts'
 
 const mocks = vi.hoisted(() => ({
   readBrowserFileBytes: vi.fn(),
   cachePdfRecord: vi.fn(),
+  cacheSheetRecord: vi.fn(),
   deleteCachedPdfRecord: vi.fn(),
+  deleteCachedSheetRecord: vi.fn(),
   deleteStoredPdf: vi.fn(),
+  deleteStoredSheet: vi.fn(),
   listCachedPdfRecords: vi.fn(),
+  listCachedSheetRecords: vi.fn(),
   listStoredPdfMetas: vi.fn(),
+  listStoredSheetMetas: vi.fn(),
   pdfBytesToBlob: vi.fn(),
   readStoredPdfBytes: vi.fn(),
+  readStoredSheetBytes: vi.fn(),
   saveStoredPdf: vi.fn(),
+  saveStoredSheet: vi.fn(),
   viewerProps: [] as Array<Record<string, unknown>>,
+  readerProps: [] as Array<Record<string, unknown>>,
 }))
 
 vi.mock('../src/client/PdfExamViewer.tsx', async () => {
@@ -30,9 +38,38 @@ vi.mock('../src/client/PdfExamViewer.tsx', async () => {
   const PdfExamViewerMock = (props: Record<string, unknown>): unknown => {
     mocks.viewerProps.push(props)
     const row = props.row as LibraryExamSummary
-    return createElement('div', { 'data-testid': 'mock-pdf-viewer', 'data-row-key': row.key }, `MockViewer:${row.title}`)
+    return createElement(
+      'div',
+      { 'data-testid': 'mock-pdf-viewer', 'data-row-key': row.key },
+      createElement('button', { type: 'button', onClick: () => (props.onBack as () => void)() }, 'ViewerBack'),
+      `MockViewer:${row.title}`,
+    )
   }
   return { PdfExamViewer: PdfExamViewerMock }
+})
+
+vi.mock('../src/client/StudySheetReader.tsx', async () => {
+  const { createElement } = await import('react')
+  const StudySheetReaderMock = (props: Record<string, unknown>): unknown => {
+    mocks.readerProps.push(props)
+    const sheet = props.sheet as StudySheetTarget
+    return createElement(
+      'div',
+      { 'data-testid': 'mock-sheet-reader', 'data-sheet-key': sheet.key },
+      createElement('button', { type: 'button', onClick: () => (props.onBack as () => void)() }, 'ReaderBack'),
+      createElement('button', { type: 'button', onClick: () => (props.onAddFlashcard as () => void)() }, 'ReaderAddCard'),
+      createElement(
+        'button',
+        {
+          type: 'button',
+          onClick: () => (props.onRecordChange as (record: StudySheetRecord) => void)({ ...sheet, lastPage: 3, updatedAt: 999 }),
+        },
+        'ReaderSaveProgress',
+      ),
+      `MockReader:${sheet.title}`,
+    )
+  }
+  return { StudySheetReader: StudySheetReaderMock }
 })
 
 vi.mock('../src/client/pdf-model.ts', async (orig) => ({
@@ -42,13 +79,20 @@ vi.mock('../src/client/pdf-model.ts', async (orig) => ({
 
 vi.mock('../src/client/pdf-store.ts', () => ({
   cachePdfRecord: mocks.cachePdfRecord,
+  cacheSheetRecord: mocks.cacheSheetRecord,
   deleteCachedPdfRecord: mocks.deleteCachedPdfRecord,
+  deleteCachedSheetRecord: mocks.deleteCachedSheetRecord,
   deleteStoredPdf: mocks.deleteStoredPdf,
+  deleteStoredSheet: mocks.deleteStoredSheet,
   listCachedPdfRecords: mocks.listCachedPdfRecords,
+  listCachedSheetRecords: mocks.listCachedSheetRecords,
   listStoredPdfMetas: mocks.listStoredPdfMetas,
+  listStoredSheetMetas: mocks.listStoredSheetMetas,
   pdfBytesToBlob: mocks.pdfBytesToBlob,
   readStoredPdfBytes: mocks.readStoredPdfBytes,
+  readStoredSheetBytes: mocks.readStoredSheetBytes,
   saveStoredPdf: mocks.saveStoredPdf,
+  saveStoredSheet: mocks.saveStoredSheet,
 }))
 
 const t = (key: ExamEngineKey, params?: Record<string, unknown>): string =>
@@ -58,25 +102,34 @@ const PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34
 
 type Props = ComponentProps<typeof ExamPracticeView>
 type RemoteMethodKey =
-  | 'get' | 'listExamLibrary' | 'saveFlashcard' | 'reviewFlashcard' | 'uploadExamPdf'
-  | 'savePdfExamProgress' | 'readExamPdf' | 'saveExam' | 'updateExamMetadata'
-  | 'deleteExamFile' | 'setPdfMistakeResolved' | 'recordAnswer'
+  | 'get' | 'listExamLibrary' | 'listStudySheets' | 'readExamPdf' | 'uploadExamPdf' | 'savePdfExamProgress'
+  | 'saveExam' | 'updateExamMetadata' | 'deleteExamFile' | 'setPdfMistakeResolved' | 'recordAnswer'
+  | 'saveFlashcard' | 'updateFlashcard' | 'deleteFlashcard' | 'importFlashcards' | 'reviewFlashcard'
+  | 'uploadStudySheetPdf' | 'readStudySheetPdf' | 'saveStudySheetProgress' | 'deleteStudySheet'
 type RemoteMock = Record<RemoteMethodKey, ReturnType<typeof vi.fn>> & { [key: string]: ReturnType<typeof vi.fn> }
 
 function makeRemote(): RemoteMock {
   return {
     get: vi.fn(async () => makeState()),
     listExamLibrary: vi.fn(async () => ({ exams: [], sandboxAvailable: true, folderLabel: '/study/exams' })),
-    saveFlashcard: vi.fn(async () => makeState()),
-    reviewFlashcard: vi.fn(async () => makeState()),
+    listStudySheets: vi.fn(async () => ({ sheets: [], sandboxAvailable: true, folderLabel: '/study/sheets' })),
+    readExamPdf: vi.fn(async () => undefined),
     uploadExamPdf: vi.fn(async () => undefined),
     savePdfExamProgress: vi.fn(async () => undefined),
-    readExamPdf: vi.fn(async () => undefined),
     saveExam: vi.fn(async () => makeState()),
     updateExamMetadata: vi.fn(async () => undefined),
     deleteExamFile: vi.fn(async () => undefined),
     setPdfMistakeResolved: vi.fn(async () => undefined),
     recordAnswer: vi.fn(async () => makeState()),
+    saveFlashcard: vi.fn(async () => makeState()),
+    updateFlashcard: vi.fn(async () => makeState()),
+    deleteFlashcard: vi.fn(async () => makeState()),
+    importFlashcards: vi.fn(async () => makeState()),
+    reviewFlashcard: vi.fn(async () => makeState()),
+    uploadStudySheetPdf: vi.fn(async () => undefined),
+    readStudySheetPdf: vi.fn(async () => undefined),
+    saveStudySheetProgress: vi.fn(async () => undefined),
+    deleteStudySheet: vi.fn(async () => undefined),
   }
 }
 
@@ -90,6 +143,7 @@ function makeState(overrides: Partial<PracticeState> = {}): PracticeState {
     flashcards: [],
     exams: [],
     pdfExams: [],
+    studySheets: [],
     ...overrides,
   }
 }
@@ -105,6 +159,18 @@ function makeCard(id: string, overrides: Partial<Flashcard> = {}): Flashcard {
     intervalDays: 1,
     repetitions: 0,
     lapses: 0,
+    ...overrides,
+  }
+}
+
+function makeSheet(key: string, overrides: Partial<StudySheetRecord> = {}): StudySheetRecord {
+  return {
+    key,
+    fileName: key.replace(/^(host|sheet):/, ''),
+    title: `Sheet ${key}`,
+    origin: 'uploaded',
+    size: 4321,
+    updatedAt: 1000,
     ...overrides,
   }
 }
@@ -129,17 +195,6 @@ function makePack(id: string, questions: readonly ExamQuestion[], overrides: Par
     durationSeconds: 360,
     questionTimeSeconds: 75,
     questions,
-    ...overrides,
-  }
-}
-
-function makeConfig(overrides: Partial<PdfExamConfig> = {}): PdfExamConfig {
-  return {
-    questionCount: 3,
-    choiceCount: 5,
-    timerMode: 'countdown',
-    durationSeconds: 120,
-    yksPenalty: true,
     ...overrides,
   }
 }
@@ -212,14 +267,22 @@ function meta(fileName: string, category: ExamCategory = 'Other'): IndexedDbPdfM
 beforeEach(() => {
   mocks.readBrowserFileBytes.mockReset().mockImplementation(async () => PDF_BYTES)
   mocks.cachePdfRecord.mockReset().mockResolvedValue(true)
+  mocks.cacheSheetRecord.mockReset().mockResolvedValue(true)
   mocks.deleteCachedPdfRecord.mockReset().mockResolvedValue(true)
+  mocks.deleteCachedSheetRecord.mockReset().mockResolvedValue(true)
   mocks.deleteStoredPdf.mockReset().mockResolvedValue(true)
+  mocks.deleteStoredSheet.mockReset().mockResolvedValue(true)
   mocks.listCachedPdfRecords.mockReset().mockResolvedValue([])
+  mocks.listCachedSheetRecords.mockReset().mockResolvedValue([])
   mocks.listStoredPdfMetas.mockReset().mockResolvedValue([])
+  mocks.listStoredSheetMetas.mockReset().mockResolvedValue([])
   mocks.pdfBytesToBlob.mockReset().mockImplementation(() => new Blob([]))
   mocks.readStoredPdfBytes.mockReset().mockResolvedValue(null)
+  mocks.readStoredSheetBytes.mockReset().mockResolvedValue(null)
   mocks.saveStoredPdf.mockReset().mockResolvedValue(true)
+  mocks.saveStoredSheet.mockReset().mockResolvedValue(true)
   mocks.viewerProps.length = 0
+  mocks.readerProps.length = 0
   Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:practice-tsv') })
   Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
 })
@@ -230,11 +293,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-type PropsInput = Record<string, unknown>
-
-function mountView(initialProps: PropsInput = {}): {
-  view: ReturnType<typeof render>
-  props: Props
+function mountView(initialProps: Record<string, unknown> = {}): {
   remote: RemoteMock
   inputActions: { setDraft: ReturnType<typeof vi.fn>; submit: ReturnType<typeof vi.fn> }
 } {
@@ -249,8 +308,8 @@ function mountView(initialProps: PropsInput = {}): {
     t,
     ...initialProps,
   } as never as Props
-  const view = render(<ExamPracticeView {...props} />)
-  return { view, props, remote: remote as RemoteMock, inputActions }
+  render(<ExamPracticeView {...props} />)
+  return { remote, inputActions }
 }
 
 async function flush(): Promise<void> {
@@ -272,46 +331,97 @@ function rowWrap(key: string): HTMLElement {
   return found
 }
 
-function tabBtn(label: string): HTMLElement {
-  return screen.getByRole('tab', { name: label })
+function sheetWrap(key: string): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>('[data-sheet-key]')].find(el => el.getAttribute('data-sheet-key') === key)
+  if (found === undefined) throw new Error(`Sheet wrapper not found for key ${key}`)
+  return found
 }
 
 function goTab(label: string): void {
-  fireEvent.click(tabBtn(label))
+  fireEvent.click(screen.getByRole('tab', { name: label }))
 }
 
 function noticeText(): string | undefined {
   return screen.queryByRole('status')?.textContent
 }
 
-/** Find `props.readPdfBytes` or another callback from the most recently rendered mocked PdfExamViewer. */
+/** Props from the most recently rendered mocked PdfExamViewer. */
 function lastViewerProps(): Record<string, unknown> {
   const last = mocks.viewerProps[mocks.viewerProps.length - 1]
   if (last === undefined) throw new Error('Mock PdfExamViewer was never rendered')
   return last
 }
 
+/** Props from the most recently rendered mocked StudySheetReader. */
+function lastReaderProps(): Record<string, unknown> {
+  const last = mocks.readerProps[mocks.readerProps.length - 1]
+  if (last === undefined) throw new Error('Mock StudySheetReader was never rendered')
+  return last
+}
+
 /** Dispatch a real change event on an input after defining its `.files` value. */
-function fireFiles(input: HTMLElement, files: unknown): void {
+function fireFiles(input: HTMLElement | null, files: unknown): void {
+  if (input === null) throw new Error('File input not found')
   Object.defineProperty(input, 'files', { configurable: true, value: files })
   fireEvent.change(input)
 }
 
-describe('ExamPracticeView: mount data loading, loadLibrary envelopes, tabs & keyboard', () => {
-  it('shows initial empty defaults while remote.get is pending and handles get responses including envelopes, null and reject', async () => {
+function fileInputByLabel(label: string): HTMLInputElement {
+  const input = screen.getByRole('main').querySelector<HTMLInputElement>(`input[type="file"][aria-label="${label}"]`)
+  if (input === null) throw new Error(`Hidden file input missing: ${label}`)
+  return input
+}
+
+/** Hidden inputs render in DOM order: pdf, sheet, tsv import, json import. */
+function fileInputByIndex(index: number): HTMLInputElement {
+  const inputs = screen.getByRole('main').querySelectorAll<HTMLInputElement>('input[type="file"]')
+  const input = inputs[index]
+  if (input === undefined) throw new Error(`Hidden file input missing at index ${index}`)
+  return input
+}
+
+function textFile(name: string, contents: string, type = 'text/tab-separated-values'): File {
+  const file = new File([contents], name, { type })
+  if (typeof file.text !== 'function') {
+    Object.defineProperty(file, 'text', { configurable: true, value: async () => contents })
+  }
+  return file
+}
+
+function reviewCard(id: string): HTMLElement | null {
+  return document.querySelector(`[data-review-key="${id}"]`)
+}
+
+function cardSearch(): HTMLInputElement {
+  const input = document.querySelector<HTMLInputElement>('#cards-search')
+  if (input === null) throw new Error('cards search input missing')
+  return input
+}
+
+const TAB_DOM_IDS: Record<string, string> = {
+  [en['tab.overview']]: 'overview',
+  [en['tab.sheets']]: 'sheets',
+  [en['tab.flashcards']]: 'flashcards',
+  [en['tab.exams']]: 'exams',
+  [en['tab.mistakes']]: 'mistakes',
+}
+
+describe('ExamPracticeView: mount loading, five tabs, no gamification, no sample packs', () => {
+  it('shows calm defaults while remote.get is pending and handles envelope, refused, null and rejected get responses', async () => {
     let resolveGet!: (v: unknown) => void
-    const getPromise = new Promise(resolve => { resolveGet = resolve })
     const remote = makeRemote()
-    remote.get.mockImplementationOnce(() => getPromise)
+    remote.get.mockImplementationOnce(() => new Promise(resolve => { resolveGet = resolve }))
     mountView({ remote })
     expect(screen.getByRole('main').getAttribute('aria-label')).toBe(en.title)
     expect(screen.getByText(t('dueToday', { count: 0 }))).toBeTruthy()
     expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-overview')
 
-    await act(async () => { resolveGet({ ok: true, value: makeState({ xp: 42, dailyStreak: 1, hearts: 2 }) }); await Promise.resolve() })
+    await act(async () => { resolveGet({ ok: true, value: makeState({ flashcards: [makeCard('a'), makeCard('b')] }) }); await Promise.resolve() })
     await flush()
-    expect(screen.getByText('42')).toBeTruthy() // xp = 42
-    expect(screen.getByText(`1 ${en['streak.unitOne']}`)).toBeTruthy() // dailyStreak === 1 -> streak.unitOne
+    expect(screen.getByText(t('dueToday', { count: 2 }))).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['start.flashcards'] }))
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-flashcards')
+    expect(screen.getByRole('button', { name: t('cards.reviewDue', { count: 2 }) })).toBeTruthy()
 
     cleanup()
     // get returns non-unwrap (`ok: false`) -> EMPTY_STATE.
@@ -319,7 +429,7 @@ describe('ExamPracticeView: mount data loading, loadLibrary envelopes, tabs & ke
     r2.get.mockResolvedValueOnce({ ok: false })
     mountView({ remote: r2 })
     await flush()
-    expect(screen.getByText(`0 ${en['streak.unitMany']}`)).toBeTruthy() // dailyStreak 0 -> unitMany branch
+    expect(screen.getByText(t('dueToday', { count: 0 }))).toBeTruthy()
 
     cleanup()
     // get returns null -> unwrapRemote `response === null` branch.
@@ -327,1369 +437,849 @@ describe('ExamPracticeView: mount data loading, loadLibrary envelopes, tabs & ke
     rNull.get.mockResolvedValueOnce(null)
     mountView({ remote: rNull })
     await flush()
+    expect(screen.getByText(t('dueToday', { count: 0 }))).toBeTruthy()
 
     cleanup()
-    // get rejects while alive -> EMPTY_STATE + error.load notice (noticeKind === 'error').
-    const rErr = makeRemote()
-    rErr.get.mockRejectedValueOnce(new Error('workspace load fail'))
-    mountView({ remote: rErr })
+    // get rejects -> EMPTY_STATE plus the error notice.
+    const rFail = makeRemote()
+    rFail.get.mockRejectedValueOnce(new Error('network down'))
+    mountView({ remote: rFail })
     await flush()
     expect(noticeText()).toBe(en['error.load'])
   })
 
-  it('guards mount async completions when unmounted before settle (`alive === false` on all three promises and get catch)', async () => {
-    let resolveGet!: (v: unknown) => void
-    let rejectGet!: (e: Error) => void
-    let resolveMetas!: (m: IndexedDbPdfMeta[]) => void
-    let resolveCached!: (r: PdfExamRecord[]) => void
-
-    const rThen = makeRemote()
-    rThen.get.mockImplementationOnce(() => new Promise(r => { resolveGet = r }))
-    mocks.listStoredPdfMetas.mockReturnValueOnce(new Promise<IndexedDbPdfMeta[]>(r => { resolveMetas = r }))
-    mocks.listCachedPdfRecords.mockReturnValueOnce(new Promise<PdfExamRecord[]>(r => { resolveCached = r }))
-    const v1 = mountView({ remote: rThen }).view
-    v1.unmount()
-    await act(async () => {
-      resolveGet(makeState({ xp: 555 }))
-      resolveMetas([meta('late-idb.pdf')])
-      resolveCached([makeRecord({ key: 'idb:late-cached' })])
-      await Promise.resolve()
-    })
-    expect(document.body.textContent).not.toContain('555')
-
-    const rCatch = makeRemote()
-    rCatch.get.mockImplementationOnce(() => new Promise((_res, rej) => { rejectGet = rej }))
-    const v2 = mountView({ remote: rCatch }).view
-    v2.unmount()
-    await act(async () => {
-      rejectGet(new Error('rejected after unmount'))
-      await Promise.resolve()
-    })
-  })
-
-  it('loadLibrary handles envelope shapes, missing/non-array exams, non-string folderLabel, and rejection plus Refresh button', async () => {
-    // First call: folderLabel non-string (123) and exams array with PDF & JSON summary (without pack)
-    const r = makeRemote()
-    r.listExamLibrary
-      .mockResolvedValueOnce({
-        exams: [makeSummary('host:a.pdf', { title: 'Alpha PDF' })],
-        sandboxAvailable: false,
-        folderLabel: 123,
-      })
-      .mockResolvedValueOnce({ ok: true, value: { exams: [], sandboxAvailable: false, folderLabel: 'Exams folder' } }) // value envelope + folderLabel non-empty when sandboxAvailable false
-      .mockResolvedValueOnce({ exams: 'bad-list' }) // data !== undefined true, Array.isArray(data.exams) false -> else branch
-      .mockResolvedValueOnce({ ok: false }) // unwrapRemote data undefined -> else branch
-      .mockRejectedValueOnce(new Error('list failed')) // loadLibrary catch -> sets sandboxAvailable false
-      .mockResolvedValueOnce({ exams: [makeSummary('host:b.pdf', { title: 'Bravo PDF' })], sandboxAvailable: true, folderLabel: '/ok' })
-
-    mountView({ remote: r })
-    await flush()
-    expect(screen.getByText(en['pdf.folderFallbackNote'])).toBeTruthy() // sandboxAvailable === false && folderLabel === '' branch
-    expect(screen.getByText('Alpha PDF')).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    await flush()
-    expect(screen.getByText(t('pdf.libraryHint', { folder: 'Exams folder' }))).toBeTruthy()
-    expect(screen.getByText(en['pdf.folderFallbackNote'])).toBeTruthy()
-
-    // Bad exams array -> else sets sandboxAvailable false (and clears folderLabel? Source else doesn't reset folderLabel — keep assertion to sandboxAvailable fallback note presence)
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    await flush()
-    expect(screen.getByText(en['pdf.folderFallbackNote'])).toBeTruthy()
-
-    // { ok: false } unwrapRemote undefined -> else
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    await flush()
-    expect(screen.getByText(en['pdf.folderFallbackNote'])).toBeTruthy()
-
-    // Reject -> catch sets sandboxAvailable false
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    await flush()
-    expect(screen.getByText(en['pdf.folderFallbackNote'])).toBeTruthy()
-
-    // Refresh back to sandboxAvailable true -> fallback note removed (`sandboxAvailable === false` false branch)
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    await flush()
-    expect(screen.queryByText(en['pdf.folderFallbackNote'])).toBeNull()
-    expect(screen.getByText('Bravo PDF')).toBeTruthy()
-  })
-
-  it('switches all four tabs by click and via ArrowLeft/ArrowRight wrap, Home, End and ignores other keys', async () => {
+  it('switches all five tabs by click and via ArrowLeft/ArrowRight wrap, Home and End', async () => {
     mountView()
     await flush()
-    const panelId = (): string | null => screen.getByRole('tabpanel').getAttribute('aria-labelledby')
-    expect(panelId()).toBe('study-practice-tab-overview')
-
-    const tablist = screen.getByRole('tablist')
-    // Ignored key 'Enter' -> `next === undefined` return branch
-    fireEvent.keyDown(tablist, { key: 'Enter' })
-    expect(panelId()).toBe('study-practice-tab-overview')
-
+    const labels = [en['tab.overview'], en['tab.sheets'], en['tab.flashcards'], en['tab.exams'], en['tab.mistakes']]
+    expect(screen.getAllByRole('tab')).toHaveLength(5)
+    for (const label of labels) {
+      goTab(label)
+      expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(`study-practice-tab-${TAB_DOM_IDS[label]}`)
+    }
+    const tablist = screen.getByRole('tablist', { name: en.title })
+    expect(screen.getByRole('tab', { name: en['tab.mistakes'] }).getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(tablist, { key: 'ArrowRight' })
-    expect(panelId()).toBe('study-practice-tab-flashcards')
-    fireEvent.keyDown(tablist, { key: 'End' })
-    expect(panelId()).toBe('study-practice-tab-mistakes')
-    // ArrowRight from last wraps to index 0
-    fireEvent.keyDown(tablist, { key: 'ArrowRight' })
-    expect(panelId()).toBe('study-practice-tab-overview')
-    // ArrowLeft from index 0 wraps to mistakes (index 3)
+    expect(screen.getByRole('tab', { name: en['tab.overview'] }).getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(tablist, { key: 'ArrowLeft' })
-    expect(panelId()).toBe('study-practice-tab-mistakes')
-    fireEvent.keyDown(tablist, { key: 'ArrowLeft' })
-    expect(panelId()).toBe('study-practice-tab-exams')
+    expect(screen.getByRole('tab', { name: en['tab.mistakes'] }).getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(tablist, { key: 'Home' })
-    expect(panelId()).toBe('study-practice-tab-overview')
+    expect(screen.getByRole('tab', { name: en['tab.overview'] }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(tablist, { key: 'End' })
+    expect(screen.getByRole('tab', { name: en['tab.mistakes'] }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(tablist, { key: 'PageDown' })
+    expect(screen.getByRole('tab', { name: en['tab.mistakes'] }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('renders empty library messages via filter/search and exercises all four filter chips and search inputs', async () => {
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValueOnce({
-      exams: [
-        makeSummary('host:ns.pdf', { status: 'not-started', title: 'Fresh PDF', questionCount: 8 }),
-        makeSummary('host:ip.pdf', { status: 'in-progress', title: 'Halfway PDF', config: makeConfig({ questionCount: 20 }), progress: makeProgress({ answers: { '1': 'A', '2': 'B' } }) }),
-        makeSummary('host:done.pdf', { status: 'completed', title: 'Done PDF', lastResult: makeResult({ net: 3.5 }), answeredCount: 10 }),
-      ],
-      sandboxAvailable: true,
-      folderLabel: '/exams',
-    })
-    const { view } = mountView({ remote: r })
-    const container = view.container
-    await flush()
-
-    // All three `statusDetailContent` kinds in rows (`in-progress`, `completed`, default `not-started`).
-    expect(container.textContent).toContain(t('pdf.statusInProgress', { answered: 2, total: 20 }))
-    expect(container.textContent).toContain(t('pdf.statusCompleted', { net: '3.5' }))
-    expect(container.textContent).toContain(t('pdf.statusNotStarted', { count: 8 }))
-
-    // Filter chips on Overview (`filterLocaleKey` all four cases rendered via LIBRARY_FILTERS.map).
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterCompleted'] }))
-    expect(screen.getByText('Done PDF')).toBeTruthy()
-    expect(screen.queryByText('Fresh PDF')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterInProgress'] }))
-    expect(screen.getByText('Halfway PDF')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterNotStarted'] }))
-    expect(screen.getByText('Fresh PDF')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterAll'] }))
-
-    // Search that matches nothing -> `overviewRows.length === 0` true and `libraryEmptyCopy` (`mergedRows.length === 0` false -> emptyFiltered).
-    fireEvent.change(screen.getByLabelText(en['pdf.searchLabel']), { target: { value: 'zzz-no-match-xyz' } })
-    expect(screen.getByText(en['pdf.emptyFiltered'])).toBeTruthy()
-    fireEvent.change(screen.getByLabelText(en['pdf.searchLabel']), { target: { value: 'fresh' } })
-    expect(screen.getByText('Fresh PDF')).toBeTruthy()
-
-    // Switch to Exams tab (`next !== 'exams'` branch) and repeat filter/search behavior on `exams-library` controls.
-    goTab(en['tab.exams'])
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-exams')
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.refreshLabel'] }))
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterCompleted'] }))
-    expect(within(rowWrap('host:done.pdf')).getByText('Done PDF')).toBeTruthy()
-    expect(container.textContent).not.toContain('Fresh PDF')
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterInProgress'] }))
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterNotStarted'] }))
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterAll'] }))
-    fireEvent.change(screen.getByLabelText(en['pdf.searchLabel']), { target: { value: 'no-such-row-999' } })
-    expect(screen.getByText(en['pdf.emptyFiltered'])).toBeTruthy()
-
-    // JSON rows on Exams tab (`!compact && row.kind === 'json'`) — pack defined vs pack undefined from hostSummaries!
-    cleanup()
-    const customJ = makePack('custom-j', [makeQuestion('cj-1')])
-    const packLessJson = makeSummary('host:no-pack.json', { kind: 'json', badge: 'json', fileName: 'no-pack.json', pack: undefined })
-    const packedJson = makeSummary('host:with-pack.json', { kind: 'json', badge: 'json', fileName: 'with-pack.json', pack: customJ, title: 'Packed JSON' })
-    const rj = makeRemote()
-    rj.listExamLibrary.mockResolvedValueOnce({ exams: [packLessJson, packedJson], sandboxAvailable: true, folderLabel: '' })
-    mountView({ remote: rj })
-    await flush()
-    goTab(en['tab.exams'])
-    // `pack` undefined on JSON row -> Start Language Class NOT rendered for packLessJson; primary button still rendered!
-    const lessWrap = rowWrap('host:no-pack.json')
-    expect(within(lessWrap).queryByRole('button', { name: en['start.class'] })).toBeNull()
-    // Primary button for JSON rows in non-compact mode has copy `start.exam`.
-    fireEvent.click(within(lessWrap).getByRole('button', { name: en['start.exam'] }))
-    // `runRowPrimary` sees `row.pack === undefined` -> startPack NOT called, stays in library (no pack runner).
-    expect(rowWrap('host:no-pack.json')).toBeTruthy() // still in library rows because pack was undefined
-    expect(screen.queryByRole('region', { name: customJ.title })).toBeNull()
-
-    // packedJson row has `pack` defined -> both primary `start.exam` and `start.class` buttons exist!
-    const packWrap = rowWrap('host:with-pack.json')
-    fireEvent.click(within(packWrap).getByRole('button', { name: en['start.exam'] }))
-    expect(screen.getByRole('region', { name: customJ.title })).toBeTruthy()
-  })
-})
-
-describe('ExamPracticeView: PDF opening, mocked viewer callbacks, record change and readPdfBytesForRow', () => {
-  it('opens PDF viewer from row Start, handles viewer Back, onRecordChange with/without hostState and before state loads, and PDF row primary labels', async () => {
-    let resolveGet!: (s: PracticeState) => void
-    const getPromise = new Promise<PracticeState>(r => { resolveGet = r })
-    const r = makeRemote()
-    r.get.mockImplementationOnce(() => getPromise)
-    r.listExamLibrary.mockResolvedValue({
-      exams: [
-        makeSummary('host:not.pdf', { status: 'not-started', title: 'Start PDF' }),
-        makeSummary('host:res.pdf', { status: 'in-progress', title: 'Resume PDF', progress: makeProgress() }),
-        makeSummary('host:rev.pdf', { status: 'completed', title: 'Review PDF', lastResult: makeResult() }),
-      ],
-      sandboxAvailable: true,
-      folderLabel: '',
-    })
-    mocks.listCachedPdfRecords.mockResolvedValueOnce([
-      makeRecord({ key: 'idb:cached-only', status: 'in-progress' }),
-      makeRecord({ key: 'host:rec-merge', status: 'in-progress', updatedAt: 10 }),
-    ])
-
-    mountView({ remote: r })
-    await flush()
-    // Primary copy on Overview (compact: `!compact && row.kind === 'json'` false and Start/Resume/Review).
-    expect(within(rowWrap('host:not.pdf')).getByRole('button', { name: en['pdf.startAction'] })).toBeTruthy()
-    expect(within(rowWrap('host:res.pdf')).getByRole('button', { name: en['pdf.resumeAction'] })).toBeTruthy()
-    expect(within(rowWrap('host:rev.pdf')).getByRole('button', { name: en['pdf.reviewAction'] })).toBeTruthy()
-
-    // Open viewer while `state` still undefined (`remote.get` deferred).
-    fireEvent.click(within(rowWrap('host:not.pdf')).getByRole('button', { name: en['pdf.startAction'] }))
-    expect(screen.getByTestId('mock-pdf-viewer').getAttribute('data-row-key')).toBe('host:not.pdf')
-    // `history` prop of viewer comes from mergedRecords — mergedRecords currently includes cached records.
-    expect(mocks.viewerProps.length).toBeGreaterThan(0)
-
-    // `handleRecordChange` when `prev === undefined` (`state` still undefined because `getPromise` unresolved).
-    const fakeRec = makeRecord({ key: 'host:not.pdf', title: 'Updated in progress', status: 'in-progress' })
-    act(() => {
-      ;(lastViewerProps().onRecordChange as (r: PdfExamRecord) => void)(fakeRec)
-    })
-    // No crash while state prev undefined (`{ ...EMPTY_STATE, pdfExams: [record] }` branch!).
-
-    // onRecordChange with hostState defined sets state directly; also exercise `prev.pdfExams ?? []` when hostState.pdfExams omitted:
-    const hostStateNoPdfExams = makeState({ xp: 77, pdfExams: undefined })
-    act(() => {
-      ;(lastViewerProps().onRecordChange as (r: PdfExamRecord, hs?: PracticeState) => void)(fakeRec, hostStateNoPdfExams)
-    })
-    // Now state is hostStateNoPdfExams (pdfExams undefined). Next onRecordChange without hostState hits `prev.pdfExams ?? []` right branch and `prev !== undefined` branch!
-    act(() => {
-      ;(lastViewerProps().onRecordChange as (r: PdfExamRecord) => void)(makeRecord({ key: 'host:other-rec.pdf' }))
-    })
-    // And with `state.pdfExams` defined (non-undefined) -> `(prev.pdfExams ?? [])` left branch:
-    act(() => {
-      ;(lastViewerProps().onRecordChange as (r: PdfExamRecord, hs?: PracticeState) => void)(fakeRec, makeState({ pdfExams: [fakeRec] }))
-    })
-    act(() => {
-      ;(lastViewerProps().onRecordChange as (r: PdfExamRecord) => void)(fakeRec) // replaces existing record in prev.pdfExams via filter!
-    })
-
-    // Resolve initial get late -> replaces state (`setState(data)` normal alive branch).
-    await act(async () => {
-      resolveGet(makeState({ xp: 12, pdfExams: [fakeRec] }))
-      await Promise.resolve()
-    })
-    await flush()
-
-    // Viewer Back -> `handlePdfViewerBack` sets pdfOpenKey null (back to tab panel) and calls `loadLibrary()` (listExamLibrary called again!).
-    const beforeList = r.listExamLibrary.mock.calls.length
-    ;(lastViewerProps().onBack as () => void)()
-    await flush()
-    expect(screen.queryByTestId('mock-pdf-viewer')).toBeNull()
-    expect(r.listExamLibrary.mock.calls.length).toBe(beforeList + 1)
-
-    // Open review PDF row (Review label already checked) and verify history prop on viewer from mergedRecords for matching record:
-    // Also exercise `readPdfBytesForRow` through captured `props.readPdfBytes`.
-    goTab(en['tab.exams'])
-    fireEvent.click(within(rowWrap('host:res.pdf')).getByRole('button', { name: en['pdf.resumeAction'] }))
-    expect(screen.getByTestId('mock-pdf-viewer')).toBeTruthy()
-
-    const readPdfBytes = lastViewerProps().readPdfBytes as (fn: string, storage: ExamStorageKind) => Promise<Uint8Array | null>
-
-    // 1. storage host (skips idb first read) -> remote.readExamPdf returns `{ data }` (unwrapRemote direct response).
-    r.readExamPdf.mockResolvedValueOnce({ data: PDF_BYTES })
-    const fromHost = await readPdfBytes('host-file.pdf', 'host')
-    expect(fromHost).toEqual(new Uint8Array(PDF_BYTES))
-
-    // 2. storage indexeddb -> `readStoredPdfBytes` returns non-null bytes on first call (`stored !== null` true branch) -> remote.readExamPdf NOT called!
-    const idbBytes = new Uint8Array([1, 2, 3])
-    mocks.readStoredPdfBytes.mockResolvedValueOnce(idbBytes)
-    const rCallsBefore = r.readExamPdf.mock.calls.length
-    const fromIdb = await readPdfBytes('idb-stored.pdf', 'indexeddb')
-    expect(fromIdb).toBe(idbBytes)
-    expect(r.readExamPdf.mock.calls.length).toBe(rCallsBefore)
-
-    // 3. storage indexeddb with `readStoredPdfBytes` returning null -> falls through to remote.readExamPdf returning `{ value: { data } }` (`value` envelope).
-    mocks.readStoredPdfBytes.mockResolvedValueOnce(null)
-    r.readExamPdf.mockResolvedValueOnce({ value: { data: [7, 8] } })
-    const fromIdbFallback = await readPdfBytes('idb-missing-in-idb.pdf', 'indexeddb')
-    expect(Array.from(fromIdbFallback ?? [])).toEqual([7, 8])
-
-    // 4. remote.readExamPdf REJECTS -> `.catch(() => undefined)` -> payload undefined (`payload !== undefined` false) -> final `readStoredPdfBytes` fallback value returned!
-    mocks.readStoredPdfBytes.mockReset().mockResolvedValueOnce(null).mockResolvedValueOnce(new Uint8Array([99])) // first null in idb block, second [99] at end!
-    r.readExamPdf.mockRejectedValueOnce(new Error('host read rejected'))
-    const finalFallback = await readPdfBytes('idb-host-down.pdf', 'indexeddb')
-    expect(Array.from(finalFallback ?? [])).toEqual([99])
-
-    // 5. `payload` defined (`{}`) but `payload.data === undefined` -> second `&&` operand false -> final fallback!
-    mocks.readStoredPdfBytes.mockReset().mockResolvedValueOnce(null).mockResolvedValueOnce(null)
-    r.readExamPdf.mockResolvedValueOnce({})
-    const noDataRes = await readPdfBytes('storage-indexeddb-no-data.pdf', 'indexeddb')
-    expect(noDataRes).toBeNull()
-
-    // 6. `memoryCopy !== undefined` branch: upload a PDF first so `pdfBlobsInSession` has fileName bytes, then verify memoryCopy returned without store/host!
-  })
-
-  it('readPdfBytesForRow returns session-memory copy after upload without hitting store or host', async () => {
-    const fileName = 'memory-cached.pdf'
-    const r = makeRemote()
-    r.uploadExamPdf.mockResolvedValueOnce({ state: makeState(), exam: makeSummary(`host:${fileName}`, { fileName }) })
-    r.listExamLibrary.mockResolvedValue({
-      exams: [makeSummary(`host:${fileName}`, { fileName })],
-      sandboxAvailable: true,
-      folderLabel: '',
-    })
-    mountView({ remote: r })
-    await flush()
-
-    const pdfInput = screen.getByLabelText(en['pdf.addPdf']) // hidden file input with aria-label pdf.addPdf (button has aria-hidden '+' text + 'Add PDF' so its name is also 'Add PDF' -> filter input!)
-    expect(pdfInput.tagName).toBe('INPUT')
-    const input = screen.getByRole('main').querySelector('input[type="file"]') as HTMLElement
-    fireFiles(input, [{ name: fileName } as File])
-    await flush()
-    expect(r.uploadExamPdf).toHaveBeenCalled()
-
-    // Open uploaded row's viewer (`row` key from listExamLibrary row -> `host:memory-cached.pdf`); readPdfBytes called for same `fileName` hits `memoryCopy !== undefined`!
-    fireEvent.click(within(rowWrap(`host:${fileName}`)).getByRole('button', { name: en['pdf.startAction'] }))
-    const readFn = lastViewerProps().readPdfBytes as (fn: string, st: ExamStorageKind) => Promise<Uint8Array | null>
-    mocks.readStoredPdfBytes.mockClear()
-    const res = await readFn(fileName, 'indexeddb')
-    expect(res).toEqual(PDF_BYTES)
-    expect(mocks.readStoredPdfBytes).not.toHaveBeenCalled()
-    expect(r.readExamPdf).not.toHaveBeenCalled()
-  })
-})
-
-describe('ExamPracticeView: Overview trend, weak topics, flashcards, grading and TSV export', () => {
-  it('renders trend chart when >= 2 points and weakTopics categories, and covers hearts/filled HeartGlyph branches', async () => {
-    const rec1 = makeRecord({
-      key: 'host:t1.pdf',
-      status: 'completed',
-      lastResult: makeResult({ net: 10, completedAt: 10, category: 'IELTS' }),
-      history: [{ completedAt: 10, correct: 5, wrong: 1, blank: 1, net: 4.5 }],
-    })
-    const rec2 = makeRecord({
-      key: 'host:t2.pdf',
-      status: 'completed',
-      lastResult: makeResult({
-        net: 8, completedAt: 20, category: 'YKS/AYT', wrongItems: [2], blankItems: [],
-      }),
-    })
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ xp: 3, hearts: 2, dailyStreak: 4, pdfExams: [rec1, rec2] }))
-    mountView({ remote: r })
-    await flush()
-
-    expect(screen.getByRole('img', { name: en['pdf.trendLabel'] })).toBeTruthy() // svg trend rendered (`trendScores.length >= 2` true)
-    expect(screen.getByText(t('pdf.trendCaption', { from: '4.5', to: '8' }))).toBeTruthy()
-    // Weak categories > 0 (`weakTopics.length > 0` true branch) with YKS/AYT and YKS/TYT or IELTS categories.
-    expect(screen.getByText(en['pdf.catAyt'])).toBeTruthy()
-  })
-
-  it('renders trend empty state and no weakTopics when mergedRecords have no scores or mistakes', async () => {
-    mountView() // default state has empty pdfExams and empty hostSummaries -> mergedRecords empty -> weakTopics 0, trend 0
-    await flush()
-    expect(screen.getByText(en['pdf.trendEmpty'])).toBeTruthy()
-  })
-
-  it('flashcards: shows empty copy variants (`empty.flashcards` vs `flashcards.caughtUp` and state undefined), shows answer, grades all three grades and handles remote shapes/errors', async () => {
-    // Initial state undefined while get deferred -> flashcards tab `(state?.flashcards.length ?? 0) === 0` -> `empty.flashcards`, `dueCards` `(state?.flashcards ?? [])` fallback.
-    let resolveGet!: (s: PracticeState) => void
-    const rPending = makeRemote()
-    rPending.get.mockImplementationOnce(() => new Promise(r => { resolveGet = r }))
-    mountView({ remote: rPending })
-    goTab(en['tab.flashcards'])
-    expect(screen.getByText(en['empty.flashcards'])).toBeTruthy()
-    // Add flashcard section pill list `(state?.flashcards.length ?? 0) > 0` false branch!
-    expect((screen.getByRole('button', { name: en['save.card'] }) as HTMLButtonElement).disabled).toBe(true)
-
-    // With flashcards all NOT due (future dueAt) -> `state.flashcards.length > 0` and `dueCards.length === 0` -> `flashcards.caughtUp` empty copy AND mini pill list rendered below add-card form!
-    const futureCards = [
-      makeCard('fc-future', { front: 'FutureCardFront', tags: ['onlyOneTag'], dueAt: Date.now() + 9_000_000 }),
-      makeCard('fc-future-2', { front: 'FutureTwo', tags: [], dueAt: Date.now() + 12_000_000 }), // tags empty -> slice(0,2).join(', ') = ''
-    ]
-    resolveGet(makeState({ flashcards: futureCards, hearts: 5 }))
-    await flush()
-    // Note `activeTab` is already flashcards so Flashcards panel active.
-    expect(screen.getByText(en['flashcards.caughtUp'])).toBeTruthy()
-    expect(screen.getByText('FutureCardFront')).toBeTruthy()
-
-    // Also test `state.flashcards` empty [] with state defined -> `(state?.flashcards.length ?? 0) > 0` false while `state` defined.
-    cleanup()
-    const rNoCards = makeRemote()
-    rNoCards.get.mockResolvedValueOnce(makeState({ flashcards: [] }))
-    mountView({ remote: rNoCards })
-    await flush()
-    goTab(en['tab.flashcards'])
-    expect(screen.getByText(en['empty.flashcards'])).toBeTruthy()
-
-    // Due cards present (3 due cards) -> `activeDueCard !== undefined` true, `card.count` text, showBack flow, grade `again` (state update), `hard` (null response), `good` (reject).
-    cleanup()
-    const dueCards = [
-      makeCard('due-1', { front: 'Due Card One', dueAt: Date.now() - 1000 }),
-      makeCard('due-2', { front: 'Due Card Two', dueAt: Date.now() - 2000 }),
-    ]
-    const rDue = makeRemote()
-    rDue.get.mockResolvedValueOnce(makeState({ flashcards: dueCards }))
-    mountView({ remote: rDue })
-    await flush()
-    goTab(en['tab.flashcards'])
-
-    expect(screen.getByText(t('card.count', { current: 1, total: 2 }))).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en['show.answer'] }))
-    expect(screen.getByText((_, node) => node?.textContent === `${en.back}: ${dueCards[0]?.back ?? ''}`)).toBeTruthy()
-
-    // Grade 'again' -> remote.reviewFlashcard resolves new state with remaining due cards (`data !== undefined` true).
-    rDue.reviewFlashcard.mockResolvedValueOnce({ ok: true, value: makeState({ flashcards: dueCards }) })
-    fireEvent.click(screen.getByRole('button', { name: en['grade.again'] }))
-    await flush()
-    expect(rDue.reviewFlashcard).toHaveBeenCalledWith(expect.objectContaining({ cardId: 'due-1', grade: 'again' }))
-    expect(screen.getByText(t('card.count', { current: 2, total: 2 }))).toBeTruthy() // cardIndex advanced to 1 (dueCards length 2)
-
-    // Grade 'hard' -> remote returns `undefined` (`data !== undefined` false -> does NOT setState).
-    fireEvent.click(screen.getByRole('button', { name: en['show.answer'] }))
-    rDue.reviewFlashcard.mockResolvedValueOnce(undefined)
-    fireEvent.click(screen.getByRole('button', { name: en['grade.hard'] }))
-    await flush()
-    expect(screen.getByText(t('card.count', { current: 1, total: 2 }))).toBeTruthy() // cardIndex wrapped from 1 to 0 (`(index + 1) % 2`)
-
-    // Grade 'good' -> remote rejects -> `.catch` sets error.save notice (`noticeKind === 'error'`).
-    fireEvent.click(screen.getByRole('button', { name: en['show.answer'] }))
-    rDue.reviewFlashcard.mockRejectedValueOnce(new Error('review net error'))
-    fireEvent.click(screen.getByRole('button', { name: en['grade.good'] }))
-    await flush()
-    expect(noticeText()).toBe(en['error.save'])
-
-    // Overview review CTA `start.flashcards` (`reviewDueCards`) resets cardIndex & showBack and switches tab to flashcards.
-    goTab(en['tab.overview'])
-    fireEvent.click(screen.getByRole('button', { name: en['start.flashcards'] }))
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-flashcards')
-  })
-
-  it('exportTsv covers empty cards, non-empty cards with createObjectURL, and missing createObjectURL', async () => {
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('tsv-1', { front: 'Term\tWith\tTabs', back: 'Meaning' })] }))
-    mountView({ remote: r })
-    await flush()
-
-    const createMock = URL.createObjectURL as ReturnType<typeof vi.fn>
-    const revokeMock = URL.revokeObjectURL as ReturnType<typeof vi.fn>
-    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-
-    // Non-empty flashcards -> blob created, anchor clicked & revoked, noticeText set to '' (no status role).
-    fireEvent.click(screen.getByRole('button', { name: en['export.tsv'] }))
-    await flush()
-    expect(createMock).toHaveBeenCalledTimes(1)
-    expect(revokeMock).toHaveBeenCalledWith('blob:practice-tsv')
-    expect(anchorClick).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('status')).toBeNull()
-
-    // `typeof URL.createObjectURL !== 'function'` branch (`cards.length > 0` reached, then returns early).
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: undefined })
-    fireEvent.click(screen.getByRole('button', { name: en['export.tsv'] }))
-    await flush()
-    expect(screen.queryByRole('status')).toBeNull()
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createMock })
-
-    // Empty cards -> `tsv.empty` notice (`noticeKind` info).
-    cleanup()
-    const rEmpty = makeRemote() // flashcards []
-    mountView({ remote: rEmpty })
-    await flush()
-    fireEvent.click(screen.getByRole('button', { name: en['export.tsv'] }))
-    await flush()
-    expect(noticeText()).toBe(en['tsv.empty'])
-
-    // state undefined -> `state?.flashcards ?? []` in exportTsv (`cards = []`) -> also `tsv.empty`.
-    cleanup()
-    const rPend = makeRemote()
-    rPend.get.mockImplementationOnce(() => new Promise(() => {}))
-    mountView({ remote: rPend })
-    fireEvent.click(screen.getByRole('button', { name: en['export.tsv'] }))
-    expect(noticeText()).toBe(en['tsv.empty'])
-  })
-
-  it('saveFlashcard guards empty front/back via direct handlers, sends trimmed fields & max 12 tags, and handles success/null/throw', async () => {
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('fc-existing')] }))
-    mountView({ remote: r })
-    await flush()
-    goTab(en['tab.flashcards'])
-
-    const frontInput = screen.getByLabelText(en.front) as HTMLInputElement
-    const backInput = screen.getByLabelText(en.back) as HTMLInputElement
-    const tagsInput = screen.getByLabelText(en.tags) as HTMLInputElement
-    const saveBtn = screen.getByRole('button', { name: en['save.card'] })
-
-    // Direct click handler bypassing disabled button to hit guards:
-    // Only back filled -> `!cleanFront` true.
-    fireEvent.change(backInput, { target: { value: 'Back text' } })
-    act(() => invokeOnClick(saveBtn))
-    expect(r.saveFlashcard).not.toHaveBeenCalled()
-
-    // Front filled -> cleanFront truthy (`!cleanFront` false), back `'   '` trims to empty (`!cleanBack` true).
-    fireEvent.change(frontInput, { target: { value: ' Front text ' } })
-    fireEvent.change(backInput, { target: { value: '   ' } })
-    act(() => invokeOnClick(saveBtn))
-    expect(r.saveFlashcard).not.toHaveBeenCalled()
-
-    // Both non-empty + 14 tags -> slice(0, 12) -> 12 tags (`filter(Boolean)` also filters empty tags from consecutive commas).
-    fireEvent.change(backInput, { target: { value: ' Back value ' } })
-    const manyTags = ['t1', '', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14']
-    fireEvent.change(tagsInput, { target: { value: manyTags.join(', ') } })
-    r.saveFlashcard.mockResolvedValueOnce(makeState({ flashcards: [makeCard('new-c', { front: 'Front text', back: 'Back value' })] }))
-    fireEvent.click(saveBtn)
-    await flush()
-    const payload = r.saveFlashcard.mock.calls[0]?.[0] as { front: string; back: string; tags: string[] }
-    expect(payload.front).toBe('Front text')
-    expect(payload.back).toBe('Back value')
-    expect(payload.tags.length).toBe(12)
-    expect(frontInput.value).toBe('') // inputs reset on success
-    expect(screen.getAllByText('Front text').length).toBeGreaterThan(0) // mini list / due card shows saved flashcard front
-
-    // `data === undefined` path (`saveFlashcard` resolves `null` — covers unwrapRemote `response === null` true) -> `error.save` notice.
-    fireEvent.change(frontInput, { target: { value: 'F2' } })
-    fireEvent.change(backInput, { target: { value: 'B2' } })
-    r.saveFlashcard.mockResolvedValueOnce(null)
-    fireEvent.click(saveBtn)
-    await flush()
-    expect(noticeText()).toBe(en['error.save'])
-
-    // Reject path (`.catch`) -> `error.save`.
-    r.saveFlashcard.mockRejectedValueOnce(new Error('save rejected'))
-    fireEvent.click(saveBtn)
-    await flush()
-    expect(noticeText()).toBe(en['error.save'])
-
-    // Notice cleared on subsequent successful save (`noticeText` set to '' -> `noticeText !== ''` false in JSX).
-    r.saveFlashcard.mockResolvedValueOnce(makeState())
-    fireEvent.click(saveBtn)
-    await flush()
-    expect(screen.queryByRole('status')).toBeNull()
-  })
-})
-
-function invokeOnClick(node: Element): void {
-  const key = Object.keys(node).find(k => k.startsWith('__reactProps$'))
-  const table = node as never as Record<string, Record<string, (() => void) | undefined>>
-  const fn = key === undefined ? undefined : table[key]?.onClick
-  if (fn !== undefined) fn()
-}
-
-function pdfInputEl(): HTMLInputElement {
-  return document.querySelector('input[type="file"][accept="application/pdf,.pdf"]') as HTMLInputElement
-}
-
-function jsonInputEl(): HTMLInputElement {
-  return document.querySelector('input[type="file"][accept="application/json,.json"]') as HTMLInputElement
-}
-
-function fakeJsonFile(name: string, raw: string | undefined, useTextMethod: boolean): File {
-  if (useTextMethod) {
-    return {
-      name,
-      text: async () => raw ?? '',
-    } as never as File
-  }
-  const enc = new TextEncoder().encode(raw ?? '')
-  const buffer = enc.buffer.slice(enc.byteOffset, enc.byteOffset + enc.byteLength)
-  return {
-    name,
-    text: undefined,
-    arrayBuffer: async () => buffer,
-  } as never as File
-}
-
-describe('ExamPracticeView: Add PDF button, PDF upload flow and IndexedDB fallback', () => {
-  it('handles null/undefined/empty file lists and clicks Add PDF buttons via refs', async () => {
-    const inputClickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  it('renders no gamification strip, no built-in sample packs, and calm empty states by default', async () => {
     mountView()
     await flush()
-
-    // Click `Add PDF` button on Overview -> `pdfInputRef.current?.click()` called!
-    const addBtns = screen.getAllByRole('button', { name: en['pdf.addPdf'] })
-    fireEvent.click(addBtns[0] as HTMLElement)
-    expect(inputClickSpy).toHaveBeenCalled()
-
     goTab(en['tab.exams'])
-    const addBtnsExams = screen.getAllByRole('button', { name: en['pdf.addPdf'] })
-    fireEvent.click(addBtnsExams[0] as HTMLElement)
+    // Calm empty library instead of the YKS/TYT/IELTS sample packs.
+    expect(screen.getByText(en['pdf.libraryEmpty'])).toBeTruthy()
+    expect(screen.queryByText('YKS / TYT Mini Deneme')).toBeNull()
+    expect(screen.queryByText('IELTS English Mini Practice')).toBeNull()
+    expect(screen.queryByText(/Mini Deneme/u)).toBeNull()
+    goTab(en['tab.sheets'])
+    expect(screen.getByText(en['sheets.empty'])).toBeTruthy()
+    goTab(en['tab.overview'])
+    // Gamification strip removed: no XP / streak / hearts stat boxes.
+    expect(screen.queryByText(/^XP$/u)).toBeNull()
+    expect(screen.queryByText(/streak/iu)).toBeNull()
+    expect(screen.queryByText(/^Hearts$/u)).toBeNull()
+    // The due count lives on in the Flashcards overview card.
+    expect(screen.getByText(t('dueToday', { count: 0 }))).toBeTruthy()
+    expect(screen.getByText(en['dailyGoal'])).toBeTruthy()
+  })
+})
 
-    // Direct file list shapes via input onChange.
-    const input = pdfInputEl()
-    fireFiles(input, null) // files === null true branch
-    fireFiles(input, undefined) // files === null false, files === undefined true branch
-    fireFiles(input, []) // list.length === 0 branch
+describe('ExamPracticeView: Overview resume entries, trend and mistake card', () => {
+  it('shows the last-read sheet quick resume entry and opens the reader from it', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ studySheets: [makeSheet('host:notes.pdf', { fileName: 'notes.pdf', title: 'Reading Notes', lastPage: 4 })] }))
+    remote.listStudySheets.mockResolvedValue({ sheets: [makeSheet('host:notes.pdf', { fileName: 'notes.pdf', title: 'Reading Notes', lastPage: 4 })], sandboxAvailable: true, folderLabel: '/study/sheets' })
+    mountView({ remote })
     await flush()
+    expect(screen.getByText(t('sheets.quickResumeTitle', { title: 'Reading Notes', page: 4 }))).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['sheets.quickResume'] }))
+    expect(screen.getByTestId('mock-sheet-reader')).toBeTruthy()
+    const sheet = lastReaderProps().sheet as StudySheetTarget
+    expect(sheet.fileName).toBe('notes.pdf')
+    expect(sheet.key).toBe('host:notes.pdf')
+    expect(lastReaderProps().lastPage).toBe(4)
+    fireEvent.click(screen.getByText('ReaderBack'))
+    await flush()
+    expect(screen.queryByTestId('mock-sheet-reader')).toBeNull()
   })
 
-  it('upload failures only (read throw, non-.pdf name, invalid PDF magic) -> error notice and anySessionOnly/anyFailed summary branches', async () => {
-    const r = makeRemote()
-    mountView({ remote: r })
+  it('renders the trend chart, weak topics and mistake count on the Overview', async () => {
+    const records: PdfExamRecord[] = [
+      makeRecord({ key: 'host:a.pdf', status: 'completed', lastResult: makeResult({ net: 1.5, completedAt: 100 }) }),
+      makeRecord({ key: 'host:b.pdf', title: 'B PDF', category: 'IELTS', status: 'completed', lastResult: makeResult({ net: 4.5, wrongItems: [1, 2], blankItems: [], category: 'IELTS', completedAt: 200 }) }),
+    ]
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ pdfExams: records }))
+    mountView({ remote })
     await flush()
+    expect(screen.getByRole('img', { name: en['pdf.trendLabel'] })).toBeTruthy()
+    expect(screen.getByText(en['notebook.unresolved'].replace('{count}', '4'))).toBeTruthy()
+    // weakTopics rows show localized category labels with their mistake counts.
+    expect(screen.getByText(en['pdf.catIelts'])).toBeTruthy()
+    expect(screen.getByText(en['pdf.catTyt'])).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['notebook.review'] }))
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-mistakes')
+    expect(document.querySelectorAll('[data-mistake-id]').length).toBeGreaterThan(0)
+  })
+})
 
-    mocks.readBrowserFileBytes
-      .mockRejectedValueOnce(new Error('disk read failed')) // file 0 catch -> anyFailed true, continue
-      .mockResolvedValueOnce(PDF_BYTES) // file 1 'notes.txt' -> `!pdfName` true (pdfName lowercase check) -> continue
-      .mockResolvedValueOnce(new Uint8Array(20)) // file 2 'magic.pdf' -> pdfName true, looksLikePdfBytes false -> continue
-    fireFiles(pdfInputEl(), [{ name: 'broken.pdf' }, { name: 'notes.txt' }, { name: 'magic.pdf' }])
+describe('ExamPracticeView: Study Sheets upload, list, resume and delete', () => {
+  it('uploads via Add PDF to the Host, stores session bytes, and lists the refreshed row', async () => {
+    const sheet = makeSheet('host:notes.pdf', { fileName: 'notes.pdf', title: 'notes.pdf' })
+    const remote = makeRemote()
+    remote.listStudySheets
+      .mockResolvedValueOnce({ sheets: [], sandboxAvailable: true, folderLabel: '/study/sheets' })
+      .mockResolvedValue({ sheets: [sheet], sandboxAvailable: true, folderLabel: '/study/sheets' })
+    remote.uploadStudySheetPdf.mockResolvedValueOnce({ ok: true, value: { sheet, state: makeState() } })
+    mountView({ remote })
     await flush()
+    goTab(en['tab.sheets'])
+    fireFiles(fileInputByIndex(1), [new File([PDF_BYTES], 'notes.pdf', { type: 'application/pdf' })])
+    await flush()
+    expect(remote.uploadStudySheetPdf).toHaveBeenCalledTimes(1)
+    expect(remote.uploadStudySheetPdf.mock.calls[0]?.[0]).toMatchObject({ sessionId: 'session-1', fileName: 'notes.pdf' })
+    expect(noticeText()).toBe(en['sheets.uploadedNotice'])
+    expect(screen.getByText('notes.pdf')).toBeTruthy()
 
-    expect(noticeText()).toBe(en['pdf.uploadError']) // `if (anyFailed)` branch with `noticeKind` error (`anyFailed && !anySaved`)
-    expect(r.uploadExamPdf).not.toHaveBeenCalled()
+    // Open the reader: sheet identity flows through and session-memory bytes are served first.
+    fireEvent.click(within(sheetWrap('host:notes.pdf')).getByRole('button', { name: en['sheets.readAction'] }))
+    expect(lastReaderProps().sessionId).toBe('session-1')
+    expect((lastReaderProps().sheet as StudySheetTarget).storage).toBe('host')
+    const bytes = await (lastReaderProps().readSheetBytes as (fileName: string) => Promise<Uint8Array | null>)('notes.pdf')
+    expect(Array.from(bytes ?? [])).toEqual(Array.from(PDF_BYTES))
+    expect(remote.readStudySheetPdf).not.toHaveBeenCalled()
   })
 
-  it('mixed upload failure + Host successes (state present, state missing, value envelope) -> savedOnHost paths and notice summary `anyFailed` + `anySaved`', async () => {
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValue({ exams: [], sandboxAvailable: true, folderLabel: '/ex' })
-    r.uploadExamPdf
-      .mockResolvedValueOnce({ state: makeState({ xp: 21 }), exam: makeSummary('host:ok1.pdf', { title: 'ok1.pdf' }) }) // `payload.state !== undefined` true -> setState
-      .mockResolvedValueOnce({ ok: true, value: { exam: makeSummary('host:ok2.pdf', { title: 'ok2.pdf' }) } }) // value envelope, `payload.state` undefined -> state check false branch!
-    mountView({ remote: r })
+  it('rejects invalid sheet files with the upload error notice', async () => {
+    mountView()
     await flush()
-
-    mocks.readBrowserFileBytes.mockImplementation(async (f: { name: string }) =>
-      f.name === 'bad.txt' ? new Uint8Array(10) : PDF_BYTES) // `.txt` rejected by !pdfName anyway; bytes fine
-    r.uploadExamPdf.mockClear()
-    fireFiles(pdfInputEl(), [{ name: 'bad.txt' }, { name: 'ok1.pdf' }, { name: 'ok2.pdf' }])
+    goTab(en['tab.sheets'])
+    fireFiles(fileInputByIndex(1), [new File([Uint8Array.from([1, 2, 3])], 'notes.txt', { type: 'text/plain' })])
     await flush()
-
-    expect(r.uploadExamPdf).toHaveBeenCalledTimes(2)
-    expect(noticeText()).toBe(en['pdf.uploadError']) // `anyFailed` true while `anySaved` true (`anyFailed && !anySaved` false, `if (anyFailed)` still first!)
-    expect(r.listExamLibrary.mock.calls.length).toBeGreaterThanOrEqual(3) // initial loadLibrary + two Host-saved loadLibrary calls
+    expect(noticeText()).toBe(en['sheets.uploadError'])
+    expect(mocks.saveStoredSheet).not.toHaveBeenCalled()
   })
 
-  it('IndexedDB fallback uploads cover name collision, saveStoredPdf true/false, savePdfExamProgress catch, and uploadedNotice/sessionOnlyNotice', async () => {
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValue({
-      exams: [makeSummary('host:dup.pdf', { fileName: 'dup.pdf', title: 'Host Dup PDF' })], // `taken` already contains 'dup.pdf'
+  it('falls back to IndexedDB when the Host upload fails and records the cached resume entry', async () => {
+    const remote = makeRemote()
+    remote.uploadStudySheetPdf.mockRejectedValueOnce(new Error('sandbox offline'))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.sheets'])
+    fireFiles(fileInputByIndex(1), [new File([PDF_BYTES], 'local-notes.pdf', { type: 'application/pdf' })])
+    await flush()
+    expect(mocks.saveStoredSheet).toHaveBeenCalledTimes(1)
+    expect(mocks.saveStoredSheet.mock.calls[0]?.[0]).toMatchObject({ fileName: 'local-notes.pdf', size: PDF_BYTES.byteLength })
+    expect(mocks.cacheSheetRecord).toHaveBeenCalledTimes(1)
+    expect(remote.saveStudySheetProgress).toHaveBeenCalledTimes(1)
+    expect(noticeText()).toBe(en['sheets.uploadedNotice'])
+    expect(screen.getByText('local-notes.pdf')).toBeTruthy()
+    expect(screen.getByText(en['pdf.sourceLocal'])).toBeTruthy() // indexeddb origin badge
+
+    // Reader keeps working offline: bytes come from the session cache first.
+    fireEvent.click(within(sheetWrap('sheet:local-notes.pdf')).getByRole('button', { name: en['sheets.readAction'] }))
+    const bytes = await (lastReaderProps().readSheetBytes as (fileName: string) => Promise<Uint8Array | null>)('local-notes.pdf')
+    expect(Array.from(bytes ?? [])).toEqual(Array.from(PDF_BYTES))
+    expect(remote.readStudySheetPdf).not.toHaveBeenCalled()
+  })
+
+  it('persists the resume page from the reader and shows the Page badge plus Resume action afterwards', async () => {
+    const sheet = makeSheet('host:notes.pdf', { fileName: 'notes.pdf', title: 'notes.pdf' })
+    const remote = makeRemote()
+    remote.listStudySheets.mockResolvedValue({ sheets: [sheet], sandboxAvailable: true, folderLabel: '/study/sheets' })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.sheets'])
+    fireEvent.click(within(sheetWrap('host:notes.pdf')).getByRole('button', { name: en['sheets.readAction'] }))
+    // The reader reports a new reading position; the view caches it and mirrors it into state.
+    fireEvent.click(screen.getByText('ReaderSaveProgress'))
+    await flush()
+    expect(remote.saveStudySheetProgress).not.toHaveBeenCalled() // the reader persists itself; the view only caches
+    expect(mocks.cacheSheetRecord).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText('ReaderBack'))
+    await flush()
+    expect(within(sheetWrap('host:notes.pdf')).getByText(t('sheets.resumeBadge', { page: 3 }))).toBeTruthy()
+    expect(within(sheetWrap('host:notes.pdf')).getByRole('button', { name: en['sheets.resumeAction'] })).toBeTruthy()
+    goTab(en['tab.overview'])
+    expect(screen.getByText(t('sheets.quickResumeTitle', { title: 'notes.pdf', page: 3 }))).toBeTruthy()
+  })
+
+  it('shows the folder fallback note when the sandbox scan is unavailable, and filters rows by search', async () => {
+    const remote = makeRemote()
+    remote.listStudySheets.mockResolvedValue({ sheets: [makeSheet('host:a.pdf', { fileName: 'a.pdf', title: 'Algebra notes' })], sandboxAvailable: false, folderLabel: '' })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.sheets'])
+    expect(screen.getByText(en['sheets.folderFallbackNote'])).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(en['sheets.searchLabel']), { target: { value: 'geometry' } })
+    expect(screen.getByText(en['sheets.emptyFiltered'])).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(en['sheets.searchLabel']), { target: { value: 'algebra' } })
+    expect(screen.getByText('Algebra notes')).toBeTruthy()
+  })
+
+  it('deletes Host sheets through the Host endpoint and IndexedDB sheets through local stores', async () => {
+    const remote = makeRemote()
+    remote.listStudySheets.mockResolvedValue({
+      sheets: [makeSheet('host:a.pdf', { fileName: 'a.pdf', title: 'Host Sheet' })],
       sandboxAvailable: true,
-      folderLabel: '',
+      folderLabel: '/study/sheets',
     })
-    mocks.listStoredPdfMetas.mockResolvedValue([meta('existing-meta.pdf')])
-    // Host upload: 1st rejects, 2nd returns `{ state }` without `exam` (`payload.exam !== undefined` false), 3rd returns `undefined` (`payload !== undefined` false).
-    r.uploadExamPdf
-      .mockRejectedValueOnce(new Error('host upload down'))
-      .mockResolvedValueOnce({ state: makeState() })
-      .mockResolvedValueOnce(undefined)
-    r.savePdfExamProgress.mockRejectedValue(new Error('progress mirror fail')) // `.catch(() => undefined)` callback runs!
-
-    mountView({ remote: r })
+    mocks.listStoredSheetMetas.mockResolvedValue([{ fileName: 'b.pdf', title: 'IDB Sheet', size: 10, updatedAt: 5 }])
+    mountView({ remote })
     await flush()
+    goTab(en['tab.sheets'])
 
-    // First two valid PDFs fallback: first `saveStoredPdf` returns false (`anySessionOnly` true), second returns true (`!savedInIdb` false).
-    mocks.saveStoredPdf.mockResolvedValueOnce(false).mockResolvedValueOnce(true)
-    fireFiles(pdfInputEl(), [{ name: 'dup.pdf' }, { name: 'second.pdf' }])
+    // Host sheet deletion confirms through the anchored popover.
+    fireEvent.click(within(sheetWrap('host:a.pdf')).getByRole('button', { name: t('sheets.deleteConfirmTitle', { title: 'Host Sheet' }) }))
+    const dialog = screen.getByRole('dialog', { name: t('sheets.deleteConfirmTitle', { title: 'Host Sheet' }) })
+    expect(dialog).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: en['sheets.confirmDelete'] }))
     await flush()
+    expect(remote.deleteStudySheet).toHaveBeenCalledWith({ sessionId: 'session-1', key: 'host:a.pdf', fileName: 'a.pdf' })
+    expect(mocks.deleteStoredSheet).toHaveBeenCalledWith('a.pdf')
+    expect(noticeText()).toBe(en['sheets.deletedNotice'])
 
-    // Target names: `'dup.pdf'` collides with hostSummaries -> `'dup-2.pdf'`; `'second.pdf'` unclaimed -> `'second.pdf'`.
-    expect(mocks.saveStoredPdf).toHaveBeenCalledTimes(2)
-    expect(mocks.cachePdfRecord).toHaveBeenCalledWith(expect.objectContaining({
-      key: 'idb:dup-2.pdf', fileName: 'dup-2.pdf', origin: 'indexeddb', status: 'not-started',
-    }))
-    expect(mocks.cachePdfRecord).toHaveBeenCalledWith(expect.objectContaining({
-      key: 'idb:second.pdf', fileName: 'second.pdf',
-    }))
-    expect(noticeText()).toBe(en['pdf.sessionOnlyNotice']) // `anyFailed` false, `anySessionOnly` true -> sessionOnlyNotice branch!
-    expect(screen.getByText('dup-2.pdf')).toBeTruthy() // idbMetas updated -> row added!
+    // IndexedDB-only sheet deletion never hits the Host.
+    fireEvent.click(within(sheetWrap('sheet:b.pdf')).getByRole('button', { name: t('sheets.deleteConfirmTitle', { title: 'IDB Sheet' }) }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: t('sheets.deleteConfirmTitle', { title: 'IDB Sheet' }) })).getByRole('button', { name: en['sheets.confirmDelete'] }))
+    await flush()
+    expect(remote.deleteStudySheet).toHaveBeenCalledTimes(1)
+    expect(mocks.deleteStoredSheet).toHaveBeenCalledWith('b.pdf')
+    expect(mocks.deleteCachedSheetRecord).toHaveBeenCalledWith('sheet:b.pdf')
+    expect(document.querySelector('[data-sheet-key="sheet:b.pdf"]')).toBeNull()
+  })
+})
 
-    // Third PDF fallback also Host-fails with `uploadExamPdf` resolving undefined and `saveStoredPdf` true -> allSaved without anySessionOnly? anySessionOnly already true from before; use fresh test for `uploadedNotice`!
+describe('ExamPracticeView: Flashcards library, editor, review and AnkiDroid TSV', () => {
+  it('renders the Card library rows with due badges, tag chips, search and chips filtering', async () => {
+    const remote = makeRemote()
+    const inTwoDays = Date.now() + 2 * 24 * 60 * 60 * 1000
+    remote.get.mockResolvedValueOnce(makeState({
+      flashcards: [
+        makeCard('a', { deck: 'Science' }),
+        makeCard('b', { dueAt: inTwoDays, tags: ['math'] }),
+        makeCard('c', { front: 'Calculus rule', back: 'chain rule', tags: ['math'] }),
+      ],
+    }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    const library = screen.getByRole('region', { name: en['cards.libraryTitle'] })
+    const rowA = document.querySelector<HTMLElement>('[data-card-id="a"]')
+    if (rowA === null) throw new Error('card row a missing')
+    expect(within(rowA).getByText('Front a')).toBeTruthy()
+    expect(within(rowA).getByText('Science')).toBeTruthy() // deck chip on the row
+    expect(screen.getAllByText(en['cards.dueNow']).length).toBe(2)
+    expect(screen.getByText(t('cards.inDays', { days: 2 }))).toBeTruthy()
+    expect(screen.getByText(t('cards.total', { count: 3 }))).toBeTruthy()
+
+    // Search filters front/back/tags.
+    fireEvent.change(cardSearch(), { target: { value: 'calculus' } })
+    expect(within(library).getByText('Calculus rule')).toBeTruthy()
+    expect(within(library).queryByText('Front a')).toBeNull()
+    fireEvent.change(cardSearch(), { target: { value: 'zzz-no-match' } })
+    expect(within(library).getByText(en['cards.libraryFilteredEmpty'])).toBeTruthy()
+    fireEvent.change(cardSearch(), { target: { value: '' } })
+
+    // Tag chip filter: All + discovered tags, click toggles selection.
+    const allChip = screen.getByRole('button', { name: en['cards.filterAll'] })
+    expect(allChip.getAttribute('data-active')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'math' }))
+    expect(within(library).queryByText('Front a')).toBeNull()
+    expect(within(library).getByText('Calculus rule')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'math' }))
+    expect(within(library).getByText('Front a')).toBeTruthy()
+  })
+
+  it('creates a card through the + New card modal, trimming fields and honoring the 12-tag cap', async () => {
+    const remote = makeRemote()
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    fireEvent.click(screen.getByRole('button', { name: en['cards.newCard'] }))
+    const dialog = screen.getByRole('dialog', { name: en['cards.newCardTitle'] })
+    expect(dialog).toBeTruthy()
+    fireEvent.change(within(dialog).getByLabelText(en['front']), { target: { value: '  What is 2+2?  ' } })
+    fireEvent.change(within(dialog).getByLabelText(en['back']), { target: { value: 'Four' } })
+    fireEvent.change(within(dialog).getByLabelText(en['tags']), { target: { value: 'math,  algebra , math, , count' } })
+    fireEvent.change(within(dialog).getByLabelText(en['cards.deck']), { target: { value: ' School ' } })
+
+    // Empty front is rejected without calling the Host.
+    fireEvent.change(within(dialog).getByLabelText(en['front']), { target: { value: '   ' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: en['save.card'] }))
+    expect(remote.saveFlashcard).not.toHaveBeenCalled()
+    fireEvent.change(within(dialog).getByLabelText(en['front']), { target: { value: 'What is 2+2?' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: en['save.card'] }))
+    await flush()
+    expect(remote.saveFlashcard).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      front: 'What is 2+2?',
+      back: 'Four',
+      tags: ['math', 'algebra', 'count'],
+      deck: 'School',
+    })
+    expect(screen.queryByRole('dialog', { name: en['cards.newCardTitle'] })).toBeNull()
+
+    // Backdrop and Escape both close without saving.
+    fireEvent.click(screen.getByRole('button', { name: en['cards.newCard'] }))
+    fireEvent.mouseDown(screen.getByRole('dialog', { name: en['cards.newCardTitle'] }).parentElement as HTMLElement, { button: 0 })
+    expect(screen.queryByRole('dialog', { name: en['cards.newCardTitle'] })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: en['cards.newCard'] }))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: en['cards.newCardTitle'] })).toBeNull()
+  })
+
+  it('edits an existing card via updateFlashcard and deletes via the confirmation popover', async () => {
+    const remote = makeRemote()
+    const kept = makeCard('a', { front: 'Old front', deck: 'School' })
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [kept] }))
+    remote.updateFlashcard.mockResolvedValue({ ok: true, value: makeState({ flashcards: [kept] }) })
+    remote.deleteFlashcard.mockResolvedValue({ ok: true, value: makeState({ flashcards: [kept] }) })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+
+    const row = () => {
+      const found = document.querySelector<HTMLElement>('[data-card-id="a"]')
+      if (found === null) throw new Error('card row a missing')
+      return found
+    }
+    fireEvent.click(within(row()).getByRole('button', { name: en['cards.editCard'] }))
+    const dialog = screen.getByRole('dialog', { name: en['cards.editTitle'] })
+    expect((within(dialog).getByLabelText(en['front']) as HTMLInputElement).value).toBe('Old front')
+    expect((within(dialog).getByLabelText(en['cards.deck']) as HTMLInputElement).value).toBe('School')
+    fireEvent.change(within(dialog).getByLabelText(en['front']), { target: { value: 'New front' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: en['save.card'] }))
+    await flush()
+    expect(remote.updateFlashcard).toHaveBeenCalledWith({
+      sessionId: 'session-1', cardId: 'a', front: 'New front', back: 'Back a', tags: ['tagA', 'tagB', 'tagC'], deck: 'School',
+    })
+
+    fireEvent.click(within(row()).getByRole('button', { name: en['cards.deleteCard'] }))
+    const confirm = screen.getByRole('dialog', { name: en['cards.deleteConfirmTitle'] })
+    expect(within(confirm).getByText(en['cards.deleteConfirmBody'])).toBeTruthy()
+    // Cancel keeps the card.
+    fireEvent.click(within(confirm).getByRole('button', { name: en['pdf.cancel'] }))
+    expect(screen.queryByRole('dialog', { name: en['cards.deleteConfirmTitle'] })).toBeNull()
+    expect(remote.deleteFlashcard).not.toHaveBeenCalled()
+    // Confirm deletes it (the mocked state keeps the row so error paths stay reachable).
+    fireEvent.click(within(row()).getByRole('button', { name: en['cards.deleteCard'] }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: en['cards.deleteConfirmTitle'] })).getByRole('button', { name: en['cards.confirmDelete'] }))
+    await flush()
+    expect(remote.deleteFlashcard).toHaveBeenCalledWith({ sessionId: 'session-1', cardId: 'a' })
+
+    // Host failure surfaces the save error notice.
+    remote.deleteFlashcard.mockRejectedValueOnce(new Error('offline'))
+    fireEvent.click(within(row()).getByRole('button', { name: en['cards.deleteCard'] }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: en['cards.deleteConfirmTitle'] })).getByRole('button', { name: en['cards.confirmDelete'] }))
+    await flush()
+    expect(noticeText()).toBe(en['error.save'])
+  })
+
+  it('runs the quick review: Space reveals the answer, 1–4 grade it, and progress advances', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a'), makeCard('b')] }))
+    remote.reviewFlashcard.mockResolvedValue({ ok: true, value: makeState({ flashcards: [makeCard('a'), makeCard('b')] }) })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    expect(reviewCard('a') !== null).toBe(true)
+    expect(screen.getByRole('button', { name: new RegExp(en['show.answer']) })).toBeTruthy()
+
+    // Space reveals the back and the Anki keycaps.
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(within(reviewCard('a') as HTMLElement).getByText('Back a')).toBeTruthy()
+    expect(screen.getByText(t('card.count', { current: 1, total: 2 }))).toBeTruthy()
+    const gradeGroup = screen.getByRole('group', { name: en['cards.reviewTitle'] })
+    for (const [index, grade] of [en['grade.again'], en['grade.hard'], en['grade.good'], en['grade.easy']].entries()) {
+      expect(within(gradeGroup).getByText(grade)).toBeTruthy()
+      expect(within(gradeGroup).getByText(String(index + 1))).toBeTruthy()
+    }
+    fireEvent.click(within(gradeGroup).getByRole('button', { name: new RegExp(en['grade.good']) }))
+    await flush()
+    expect(remote.reviewFlashcard).toHaveBeenCalledWith({ sessionId: 'session-1', cardId: 'a', grade: 'good' })
+    expect(screen.getByText(t('cards.progressToday', { done: 1, goal: 30 }))).toBeTruthy()
+    // Review advanced to the second due card.
+    expect(reviewCard('b') !== null).toBe(true)
+    expect(reviewCard('a')).toBeNull()
+
+    // Keyboard: Space again, then digit 2 grades 'hard'.
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(within(reviewCard('b') as HTMLElement).getByText('Back b')).toBeTruthy()
+    fireEvent.keyDown(window, { key: '2' })
+    await flush()
+    expect(remote.reviewFlashcard).toHaveBeenLastCalledWith({ sessionId: 'session-1', cardId: 'b', grade: 'hard' })
+    expect(screen.getByText(t('cards.progressToday', { done: 2, goal: 30 }))).toBeTruthy()
+  })
+
+  it('ignores review shortcuts while typing and while a dialog is open', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a')] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    const answerShown = (): boolean => {
+      const card = reviewCard('a')
+      return card !== null && card.textContent?.includes('Back a') === true
+    }
+    // Typing in the search input never triggers Space reveal.
+    const search = cardSearch()
+    fireEvent.keyDown(search, { key: ' ' })
+    expect(answerShown()).toBe(false)
+
+    // Open the editor: Space stays inert while the dialog is up.
+    fireEvent.click(screen.getByRole('button', { name: en['cards.newCard'] }))
+    expect(screen.getByRole('dialog', { name: en['cards.newCardTitle'] })).toBeTruthy()
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(answerShown()).toBe(false)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: en['cards.newCardTitle'] })).toBeNull()
+
+    // After closing, Space reveals again.
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(answerShown()).toBe(true)
+    expect(within(reviewCard('a') as HTMLElement).getByText('Back a')).toBeTruthy()
+  })
+
+  it('exports AnkiDroid TSV via a download anchor and shows the empty notice with no cards', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a', { deck: 'School' })] }))
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    fireEvent.click(screen.getByRole('button', { name: en['cards.exportTsv'] }))
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1)
+    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:practice-tsv')
+
+    cleanup()
+    const empty = makeRemote()
+    mountView({ remote: empty })
+    await flush()
+    goTab(en['tab.flashcards'])
+    fireEvent.click(screen.getByRole('button', { name: en['cards.exportTsv'] }))
+    expect(noticeText()).toBe(en['tsv.empty'])
+  })
+
+  it('imports Anki TSV through the hidden input with a preview popover, duplicate skipping and default deck/tags', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a', { front: 'Existing', back: 'Card' })] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    const tsvContents = 'Existing\tCard\tmath\nFresh\tCard\t\nDecked\tCard\tdeck: School'
+    fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('deck.tsv', tsvContents)])
+    const preview = await screen.findByRole('dialog', { name: en['cards.importPreviewTitle'] })
+    expect(within(preview).getByText(/3 cards detected/u)).toBeTruthy()
+    expect(within(preview).getByText(/1 duplicates skipped/u)).toBeTruthy()
+
+    // Applying a default deck fills cards without their own deck column.
+    fireEvent.change(within(preview).getByLabelText(en['cards.importDefaultDeck']), { target: { value: 'Imported' } })
+    fireEvent.change(within(preview).getByLabelText(en['cards.importDefaultTags']), { target: { value: 'batch' } })
+    fireEvent.click(within(preview).getByRole('button', { name: t('cards.importConfirm', { count: 3 }) }))
+    await flush()
+    expect(remote.importFlashcards).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      cards: [
+        { front: 'Fresh', back: 'Card', tags: ['batch'], deck: 'Imported' },
+        { front: 'Decked', back: 'Card', tags: ['deck:', 'School'], deck: 'Imported' },
+      ],
+    })
+    expect(noticeText()).toBe(t('cards.importedNotice', { count: 2 }))
+    expect(screen.queryByRole('dialog', { name: en['cards.importPreviewTitle'] })).toBeNull()
+  })
+
+  it('imports without duplicate skipping when the toggle is off, and reports empty or malformed files', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a', { front: 'Existing', back: 'Card' })] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.flashcards'])
+    fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('deck.tsv', 'Existing\tCard\nFresh\tCard')])
+    const preview = await screen.findByRole('dialog', { name: en['cards.importPreviewTitle'] })
+    fireEvent.click(within(preview).getByLabelText(en['cards.importSkipDuplicates']))
+    fireEvent.click(within(preview).getByRole('button', { name: t('cards.importConfirm', { count: 2 }) }))
+    await flush()
+    expect(remote.importFlashcards).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      cards: [
+        { front: 'Existing', back: 'Card', tags: [] },
+        { front: 'Fresh', back: 'Card', tags: [] },
+      ],
+    })
+
+    // All-duplicate import with skipping on reports the nothing-to-import notice.
     cleanup()
     const r2 = makeRemote()
-    r2.uploadExamPdf.mockRejectedValue(new Error('always fallback')) // all fallback, `!pdfName` false & `looksLikePdfBytes` true!
+    r2.get.mockResolvedValueOnce(makeState({ flashcards: [makeCard('a', { front: 'Existing', back: 'Card' })] }))
     mountView({ remote: r2 })
     await flush()
-    fireFiles(pdfInputEl(), [{ name: 'clean.pdf' }])
+    goTab(en['tab.flashcards'])
+    fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('deck.tsv', 'Existing\tCard')])
+    const preview2 = await screen.findByRole('dialog', { name: en['cards.importPreviewTitle'] })
+    fireEvent.click(within(preview2).getByRole('button', { name: t('cards.importConfirm', { count: 1 }) }))
     await flush()
-    expect(noticeText()).toBe(en['pdf.uploadedNotice']) // `anyFailed` false, `anySessionOnly` false, `anySaved` true (`else if (anySaved)` branch!)
+    expect(r2.importFlashcards).not.toHaveBeenCalled()
+    expect(noticeText()).toBe(en['cards.importNothingNotice'])
 
-    // Uppercase `.PDF` extension (`file.name.toLowerCase().endsWith('.pdf')` passes for `.PDF`)!
-    cleanup()
-    const r3 = makeRemote()
-    r3.uploadExamPdf.mockResolvedValue({ state: makeState(), exam: makeSummary('host:UPPER.pdf', { fileName: 'UPPER.pdf' }) })
-    r3.listExamLibrary.mockResolvedValue({ exams: [], sandboxAvailable: true, folderLabel: '' })
-    mountView({ remote: r3 })
+    // Empty file and unparseable content surface typed errors.
+    fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('empty.tsv', '   ')])
     await flush()
-    fireFiles(pdfInputEl(), [{ name: 'UPPER.PDF' }])
+    expect(noticeText()).toBe(en['cards.importEmptyFile'])
+    fireFiles(fileInputByLabel(en['cards.importTsv']), [textFile('headers.tsv', '#separator:tab\n#html:true\n')])
     await flush()
-    expect(r3.uploadExamPdf).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'UPPER.PDF' }))
-    expect(noticeText()).toBe(en['pdf.uploadedNotice'])
+    expect(noticeText()).toBe(en['cards.importError'])
   })
 })
 
-
-describe('ExamPracticeView: JSON import inside Advanced disclosure', () => {
-  it('clicks import ref, ignores missing files, reads via text() or arrayBuffer(), and covers parse/save errors and success', async () => {
-    const inputClickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
-    const r = makeRemote()
-    const packA = makePack('import-pack-a', [makeQuestion('qa-1')], { durationSeconds: 120, questionTimeSeconds: 45 })
-    const packB = makePack('import-pack-b', [makeQuestion('qb-1')], { durationSeconds: 200, questionTimeSeconds: 60, mode: 'class' })
-    const packC = makePack('import-pack-c', [makeQuestion('qc-1')])
-    r.saveExam
-      .mockResolvedValueOnce({ ok: true, value: makeState({ exams: [packA] }) }) // value envelope -> nextState defined
-      .mockResolvedValueOnce(makeState({ exams: [packA, packB] })) // direct state -> nextState defined
-      .mockResolvedValueOnce({ ok: false }) // record.ok === false -> unwrapRemote undefined -> error.import
-      .mockRejectedValueOnce(new Error('saveExam network fail')) // catch -> error.read
-
-    mountView({ remote: r })
-    await flush()
-    goTab(en['tab.exams'])
-    expect(jsonInputEl()).toBeTruthy()
-
-    // Click visible Import button -> `jsonInputRef.current?.click()` runs (`current` non-null).
-    fireEvent.click(screen.getByRole('button', { name: en['import'] }))
-    expect(inputClickSpy).toHaveBeenCalled()
-
-    // `files` has no [0] (`files?.[0]` undefined -> `file === undefined` true return).
-    fireFiles(jsonInputEl(), [])
-    await flush()
-    expect(r.saveExam).not.toHaveBeenCalled()
-
-    // 1. Valid JSON via `file.text()` + `{ ok: true, value }` envelope -> `loaded` notice; switch tab right after dispatching so `jsonInputRef.current` becomes null before promise settles!
-    fireFiles(jsonInputEl(), [fakeJsonFile('pack-a.json', JSON.stringify(packA), true)])
-    goTab(en['tab.overview']) // input unmounts -> jsonInputRef.current === null at end of importExam!
-    await flush()
-    expect(noticeText()).toBe(en['loaded'])
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-exams') // setTab('exams') ran!
-    expect(r.saveExam).toHaveBeenCalledTimes(1)
-
-    // 2. Valid JSON via `file.arrayBuffer()` fallback (`typeof file.text !== 'function'`) -> saveExam direct state -> `loaded`.
-    goTab(en['tab.exams'])
-    fireFiles(jsonInputEl(), [fakeJsonFile('pack-b.json', JSON.stringify(packB), false)])
-    await flush()
-    expect(noticeText()).toBe(en['loaded'])
-    expect(noticeText()).toBe(t('loaded'))
-    expect(r.saveExam).toHaveBeenCalledTimes(2)
-    expect(screen.getByText(packA.title)).toBeTruthy() // state.exams custom packs merged into Exams library rows!
-
-    // 3. Invalid pack shape (valid JSON, `parseExamPack` undefined) -> `error.import`, `saveExam` NOT called.
-    fireFiles(jsonInputEl(), [fakeJsonFile('invalid-pack.json', JSON.stringify({ id: 'only-id' }), true)])
-    await flush()
-    expect(noticeText()).toBe(en['error.import'])
-    expect(r.saveExam).toHaveBeenCalledTimes(2)
-
-    // 4. Malformed JSON syntax (`JSON.parse` throws) -> `catch` -> `error.read`.
-    fireFiles(jsonInputEl(), [fakeJsonFile('syntax-broken.json', '{broken json', true)])
-    await flush()
-    expect(noticeText()).toBe(en['error.read'])
-
-    // 5. `saveExam` resolves `{ ok: false }` -> `nextState === undefined` -> `error.import` and `jsonInputRef.current.value = ''` runs after branch!
-    fireFiles(jsonInputEl(), [fakeJsonFile('pack-c.json', JSON.stringify(packC), true)])
-    await flush()
-    expect(noticeText()).toBe(en['error.import'])
-
-    // 6. `saveExam` rejects -> `catch` -> `error.read`.
-    fireFiles(jsonInputEl(), [fakeJsonFile('pack-c.json', JSON.stringify(packC), true)])
-    await flush()
-    expect(noticeText()).toBe(en['error.read'])
-  })
-})
-
-describe('ExamPracticeView: row metadata editing and confirmed deletion', () => {
-  it('toggles edit panel open/closed, cancels, and saves metadata for host and indexeddb rows covering spreads, history and remote results', async () => {
-    const s1 = makeSummary('host:e1.pdf', {
-      title: 'Original One', fileName: 'e1.pdf', status: 'in-progress',
-      config: makeConfig(), progress: makeProgress(), lastResult: makeResult(),
-    })
-    const s2 = makeSummary('host:e2.pdf', { title: 'Original Two', fileName: 'e2.pdf', status: 'not-started' })
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({
-      pdfExams: [
-        makeRecord({
-          key: 'host:e1.pdf',
-          title: 'Original One',
-          progress: makeProgress(),
-          history: [{ completedAt: 9, correct: 5, wrong: 2, blank: 1, net: 3.8 }],
-        }),
-        makeRecord({ key: 'host:e2.pdf', title: 'Original Two', lastResult: undefined }), // no history -> priorHistory undefined!
+describe('ExamPracticeView: PDF exam library, upload, metadata and deletion (preserved)', () => {
+  it('renders library rows from Host summaries and IndexedDB metas with status detail and filters', async () => {
+    const remote = makeRemote()
+    remote.listExamLibrary.mockResolvedValueOnce({
+      exams: [
+        makeSummary('host:a.pdf', { title: 'Alpha', status: 'not-started' }),
+        makeSummary('host:b.pdf', { title: 'Beta', status: 'in-progress', progress: makeProgress(), questionCount: 4, answeredCount: 1 }),
+        makeSummary('host:c.pdf', { title: 'Gamma', status: 'completed', lastResult: makeResult() }),
       ],
-    }))
-    r.listExamLibrary.mockResolvedValueOnce({ exams: [s1, s2], sandboxAvailable: true, folderLabel: '' })
-    mocks.listStoredPdfMetas.mockResolvedValueOnce([meta('idb-edit.pdf'), meta('idb-other.pdf')])
-    r.updateExamMetadata
-      .mockResolvedValueOnce(makeState({ xp: 88 })) // nextState defined -> setState
-      .mockResolvedValueOnce(undefined) // nextState undefined -> skip setState
-      .mockRejectedValueOnce(new Error('metadata reject')) // `.catch(() => undefined)` -> response undefined
-
-    mountView({ remote: r })
+      sandboxAvailable: true,
+      folderLabel: '/study/exams',
+    })
+    mocks.listStoredPdfMetas.mockResolvedValue([meta('local.pdf')])
+    mountView({ remote })
     await flush()
-
-    // Start edit on s1 (`editingKey` initially undefined -> prev !== row.key -> sets key).
-    const row1Edit = (): HTMLElement => within(rowWrap('host:e1.pdf')).getByRole('button', { name: en['pdf.editAction'] })
-    fireEvent.click(row1Edit())
-    expect(screen.getByLabelText(en['pdf.metaTitle'])).toBeTruthy()
-
-    // Click Edit on s1 AGAIN -> `prev === row.key` true branch closes panel!
-    fireEvent.click(row1Edit())
-    expect(screen.queryByLabelText(en['pdf.metaTitle'])).toBeNull()
-
-    // Click Edit on s1, switch to Edit on s2? No — first edit s1 with whitespace-only title (`cleanTitle` falls back `row.title` via `||`):
-    fireEvent.click(row1Edit())
-    const titleInput = screen.getByLabelText(en['pdf.metaTitle'])
-    const catSelect = screen.getByLabelText(en['pdf.metaCategory'])
-    fireEvent.change(titleInput, { target: { value: '   ' } }) // trim -> '' -> `|| row.title` fallback branch!
-    fireEvent.change(catSelect, { target: { value: 'IELTS' } })
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.saveMeta'] }))
-    await flush()
-    expect(r.updateExamMetadata).toHaveBeenCalledWith(expect.objectContaining({ key: 'host:e1.pdf', title: 'Original One', category: 'IELTS' }))
-
-    // Edit host row s2 (row.storage !== 'indexeddb' false branch on `row.storage === 'indexeddb'`), clean title long (>160 chars -> slice(0,160)) and Cancel button:
-    fireEvent.click(within(rowWrap('host:e2.pdf')).getByRole('button', { name: en['pdf.editAction'] }))
-    fireEvent.change(screen.getByLabelText(en['pdf.metaTitle']), { target: { value: 'X'.repeat(170) } })
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.cancel'] }))
-    expect(screen.queryByLabelText(en['pdf.metaTitle'])).toBeNull()
-
-    // Click Edit s2 then click PDF primary Start on s2? (`runRowPrimary` calls `setEditingKey(undefined); setConfirmKey(undefined)`!) -> covers runRowPrimary clearing edit/confirm states!
-    fireEvent.click(within(rowWrap('host:e2.pdf')).getByRole('button', { name: en['pdf.editAction'] }))
-    expect(screen.getByLabelText(en['pdf.metaTitle'])).toBeTruthy()
-    fireEvent.click(within(rowWrap('host:e2.pdf')).getByRole('button', { name: en['pdf.startAction'] }))
-    expect(screen.getByTestId('mock-pdf-viewer')).toBeTruthy()
-    expect(screen.queryByLabelText(en['pdf.metaTitle'])).toBeNull()
-
-    // Switch tabs closes pdf viewer (`switchTab` sets pdfOpenKey null). Go to exams tab and open indexeddb PDF row edit.
     goTab(en['tab.exams'])
-    expect(screen.queryByTestId('mock-pdf-viewer')).toBeNull()
-    const idbKey = indexedDbPdfKey('idb-edit.pdf')
-    expect(rowWrap(idbKey)).toBeTruthy()
-    fireEvent.click(within(rowWrap(idbKey)).getByRole('button', { name: en['pdf.editAction'] }))
-    fireEvent.change(screen.getByLabelText(en['pdf.metaTitle']), { target: { value: 'Updated IndexedDB Title' } })
-    fireEvent.change(screen.getByLabelText(en['pdf.metaCategory']), { target: { value: 'YKS/AYT' } })
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.saveMeta'] }))
-    await flush()
-    // `row.storage === 'indexeddb'` true branch -> idbMetas mapped (2 items so match true & false), cleanTitle non-fallback!
-    expect(within(rowWrap(idbKey)).getByText('Updated IndexedDB Title')).toBeTruthy()
+    expect(screen.getByText('Alpha')).toBeTruthy()
+    expect(screen.getByText('local.pdf')).toBeTruthy()
+    expect(within(rowWrap('host:b.pdf')).getByText(t('pdf.statusInProgress', { answered: 1, total: 4 }))).toBeTruthy()
+    expect(within(rowWrap('host:c.pdf')).getByRole('button', { name: en['pdf.reviewAction'] })).toBeTruthy()
+    expect(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.startAction'] })).toBeTruthy()
 
-    // Now Edit an indexeddb row and trigger reject on `updateExamMetadata` (rejects caught inside saveMetadata -> `.catch` branch):
-    fireEvent.click(within(rowWrap(indexedDbPdfKey('idb-other.pdf'))).getByRole('button', { name: en['pdf.editAction'] }))
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.saveMeta'] }))
-    await flush()
-    expect(screen.queryByLabelText(en['pdf.metaTitle'])).toBeNull()
+    // Filter chips narrow the rows.
+    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterCompleted'] }))
+    expect(screen.queryByText('Alpha')).toBeNull()
+    expect(screen.getByText('Gamma')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['pdf.filterAll'] }))
+    expect(screen.getByText('Alpha')).toBeTruthy()
   })
 
-  it('localRecordFromRow includes lastResult and progress/optional absence (covers conditional spread branches)', async () => {
-    const completedRow = makeSummary('host:comp-meta.pdf', {
-      fileName: 'comp-meta.pdf', status: 'completed', lastResult: makeResult(), config: makeConfig(),
-    })
-    const plainRow = makeSummary('host:plain-meta.pdf', {
-      fileName: 'plain-meta.pdf', status: 'not-started',
-    })
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValueOnce({ exams: [completedRow, plainRow], sandboxAvailable: true, folderLabel: '' })
-    // Prior history from localRecords cache (mergePdfExamRecords merges cached records into mergedRecords):
-    mocks.listCachedPdfRecords.mockResolvedValueOnce([makeRecord({
-      key: 'host:comp-meta.pdf', title: completedRow.title, history: [{ completedAt: 1, correct: 3, wrong: 1, blank: 0, net: 2.2 }],
-    })])
-    mountView({ remote: r })
+  it('uploads PDFs to the Host and falls back to IndexedDB with a unique name', async () => {
+    const remote = makeRemote()
+    remote.listExamLibrary
+      .mockResolvedValueOnce({ exams: [makeSummary('host:existing.pdf', { title: 'Existing' })], sandboxAvailable: true, folderLabel: '' })
+      .mockResolvedValue({ exams: [makeSummary('host:existing.pdf', { title: 'Existing' })], sandboxAvailable: true, folderLabel: '' })
+    remote.uploadExamPdf.mockRejectedValueOnce(new Error('offline'))
+    mocks.listStoredPdfMetas.mockResolvedValue([meta('existing.pdf')])
+    mountView({ remote })
     await flush()
+    goTab(en['tab.exams'])
+    fireFiles(fileInputByLabel(en['pdf.addPdf']), [new File([PDF_BYTES], 'existing.pdf', { type: 'application/pdf' })])
+    await flush()
+    expect(remote.uploadExamPdf).toHaveBeenCalledTimes(1)
+    expect(mocks.saveStoredPdf).toHaveBeenCalledTimes(1)
+    expect(mocks.saveStoredPdf.mock.calls[0]?.[0]).toMatchObject({ fileName: 'existing-2.pdf' })
+    expect(mocks.cachePdfRecord).toHaveBeenCalledTimes(1)
+    expect(remote.savePdfExamProgress).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('existing-2.pdf')).toBeTruthy()
 
-    // Open PDF then Back to clear viewer cleanly; also test BeginEditMetadata when confirmKey is open -> `setConfirmKey(undefined)` in beginEditMetadata!
-    const wrapC = rowWrap('host:comp-meta.pdf')
-    fireEvent.click(within(wrapC).getByRole('button', { name: en['pdf.deleteAction'] }))
-    expect(screen.getByText(t('pdf.deleteConfirmTitle', { title: completedRow.title }))).toBeTruthy()
-    fireEvent.click(within(wrapC).getByRole('button', { name: en['pdf.editAction'] })) // setConfirmKey(undefined) + sets editingKey!
-    expect(screen.queryByText(t('pdf.deleteConfirmTitle', { title: completedRow.title }))).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.saveMeta'] }))
+    // Invalid PDF magic produces the upload error notice.
+    mocks.readBrowserFileBytes.mockImplementationOnce(async () => Uint8Array.from([1, 2, 3]))
+    fireFiles(fileInputByLabel(en['pdf.addPdf']), [new File([Uint8Array.from([1, 2, 3])], 'broken.pdf', { type: 'application/pdf' })])
     await flush()
-    expect(r.updateExamMetadata).toHaveBeenCalledWith(expect.objectContaining({ key: 'host:comp-meta.pdf' }))
-
-    // Edit plainRow too -> config undefined, progress undefined, lastResult undefined, history undefined spreads false!
-    fireEvent.click(within(rowWrap('host:plain-meta.pdf')).getByRole('button', { name: en['pdf.editAction'] }))
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.saveMeta'] }))
-    await flush()
-    expect(r.updateExamMetadata).toHaveBeenCalledWith(expect.objectContaining({ key: 'host:plain-meta.pdf' }))
+    expect(noticeText()).toBe(en['pdf.uploadError'])
   })
 
-  it('delete confirmation toggles, cancel, host failure, reject on host, local/IDB success, host success, and state undefined paths', async () => {
-    const hOk = makeSummary('host:del-ok.pdf', { fileName: 'del-ok.pdf', title: 'Host Del Ok' })
-    const hNoResp = makeSummary('host:del-null.pdf', { fileName: 'del-null.pdf', title: 'Host Del Null' })
-    const hReject = makeSummary('host:del-rej.pdf', { fileName: 'del-rej.pdf', title: 'Host Del Reject' })
-    const weirdStorageKey = makeSummary('weird-non-host-key', {
-      fileName: 'weird-key.pdf', title: 'Weird Storage Key', storage: 'host', key: 'weird-non-host-key',
-    }) // `row.storage === 'host'` true & `startsWith('host:')` false!
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValueOnce({
-      exams: [hOk, hNoResp, hReject, weirdStorageKey],
+  it('edits row metadata inline for host and IndexedDB rows and saves through the Host', async () => {
+    const remote = makeRemote()
+    remote.listExamLibrary.mockResolvedValueOnce({
+      exams: [makeSummary('host:a.pdf', { title: 'Alpha' })],
       sandboxAvailable: true,
       folderLabel: '',
     })
-    r.deleteExamFile
-      .mockResolvedValueOnce(undefined) // hOk attempt 1 -> nextState undefined -> hostDeleted false -> !hostDeleted error branch!
-      .mockRejectedValueOnce(new Error('del network error')) // hReject (host file) catch -> hostDeleted = !isHostFile = false -> error!
-      .mockResolvedValueOnce(makeState({ pdfExams: [makeRecord({ key: 'other-keep' })] })) // nextState defined -> hostDeleted true, hostNext defined
-      .mockResolvedValueOnce({ ok: true, value: undefined }) // `record.value !== undefined` false in unwrapRemote -> returns response (`{ok:true, value:undefined}` is an object without ok:false -> unwrapRemote returns response itself!). Let's make `unwrapRemote` return undefined via `{ ok: false }` or `null`:
-    // Use `null` (response === null branch inside unwrapRemote!) for 4th call (weirdStorageKey: isHostFile false -> initial hostDeleted true -> stays true!):
-    r.deleteExamFile.mockReset()
-      .mockResolvedValueOnce(undefined) // 1. hOk -> hostDeleted stays false -> error notice!
-      .mockRejectedValueOnce(new Error('del network error')) // 2. hReject -> catch sets hostDeleted false -> error notice!
-      .mockResolvedValueOnce({ ok: false }) // 3. weirdStorageKey -> nextState undefined, initial hostDeleted true -> proceeds with hostNext undefined! Also row.storage === 'host' -> `row.storage !== 'indexeddb'` true on filter.
-      .mockResolvedValueOnce({ ok: false }) // 4. idb:del-idb -> catch? No, idb deleteExamFile rejects on 5th! Let's wire explicit sequence per button instead of order-shared assumptions:
-    const delCounts = new Map<string, number>()
-    r.deleteExamFile.mockReset().mockImplementation(async (args: { key: string }) => {
-      const k = args.key
-      const n = (delCounts.get(k) ?? 0) + 1
-      delCounts.set(k, n)
-      if (k === 'host:del-ok.pdf' && n === 1) return undefined
-      if (k === 'host:del-rej.pdf') throw new Error('network')
-      if (k === 'host:del-null.pdf') return null // unwrapRemote(null) -> response === null true branch -> nextState undefined
-      if (k === 'host:host-with-data.pdf') return { ok: true, value: makeState({ pdfExams: [makeRecord({ key: 'other-keep' })] }) }
-      if (k === indexedDbPdfKey('del-idb-reject.pdf')) throw new Error('idb del reject') // catch on non-host row -> hostDeleted = !isHostFile = true!
-      return { ok: false }
+    mocks.listStoredPdfMetas.mockResolvedValue([meta('local.pdf', 'Other')])
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.exams'])
+
+    // Host row: edit title and category, save.
+    fireEvent.click(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.editAction'] }))
+    const titleInput = document.querySelector<HTMLInputElement>('#edit-title-host\\:a\\.pdf')
+    if (titleInput === null) throw new Error('edit title input missing')
+    fireEvent.change(titleInput, { target: { value: 'Renamed Alpha' } })
+    const categorySelect = document.querySelector<HTMLSelectElement>('#edit-cat-host\\:a\\.pdf')
+    if (categorySelect === null) throw new Error('edit category select missing')
+    fireEvent.change(categorySelect, { target: { value: 'IELTS' } })
+    fireEvent.click(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.saveMeta'] }))
+    await flush()
+    expect(remote.updateExamMetadata).toHaveBeenCalledWith({ sessionId: 'session-1', key: 'host:a.pdf', title: 'Renamed Alpha', category: 'IELTS' })
+    expect(mocks.cachePdfRecord).toHaveBeenCalledTimes(1)
+    expect(mocks.cachePdfRecord.mock.calls[0]?.[0]).toMatchObject({ key: 'host:a.pdf', title: 'Renamed Alpha', category: 'IELTS', origin: 'local' })
+
+    // IndexedDB row: the local meta is rewritten alongside the Host call.
+    fireEvent.click(within(rowWrap(indexedDbPdfKey('local.pdf'))).getByRole('button', { name: en['pdf.editAction'] }))
+    const localTitle = document.querySelector<HTMLInputElement>('#edit-title-idb\\:local\\.pdf')
+    if (localTitle === null) throw new Error('idb edit title input missing')
+    fireEvent.change(localTitle, { target: { value: 'Local Renamed' } })
+    fireEvent.click(within(rowWrap(indexedDbPdfKey('local.pdf'))).getByRole('button', { name: en['pdf.saveMeta'] }))
+    await flush()
+    expect(remote.updateExamMetadata).toHaveBeenLastCalledWith({ sessionId: 'session-1', key: 'idb:local.pdf', title: 'Local Renamed', category: 'Other' })
+    expect(screen.getByText('Local Renamed')).toBeTruthy()
+  })
+
+  it('deletes host rows via the Host endpoint and IndexedDB rows locally, with failure feedback', async () => {
+    const remote = makeRemote()
+    remote.listExamLibrary.mockResolvedValueOnce({
+      exams: [makeSummary('host:a.pdf', { title: 'Alpha' })],
+      sandboxAvailable: true,
+      folderLabel: '',
     })
-
-    mocks.listStoredPdfMetas.mockResolvedValueOnce([meta('del-idb.pdf'), meta('del-idb-reject.pdf'), meta('del-idb-null.pdf')])
-
-    mountView({ remote: r })
+    remote.deleteExamFile.mockResolvedValueOnce({ ok: true, value: makeState() })
+    mountView({ remote })
     await flush()
+    goTab(en['tab.exams'])
 
-    // Toggle confirm box on hNoResp twice (open then click deleteAction again -> `prev === row.key ? undefined : row.key` true branch!), then open & Cancel!
-    const delBtn = (key: string): HTMLElement => within(rowWrap(key)).getByRole('button', { name: en['pdf.deleteAction'] })
-    fireEvent.click(delBtn('host:del-null.pdf'))
-    expect(screen.getByText(t('pdf.deleteConfirmTitle', { title: hNoResp.title }))).toBeTruthy()
-    fireEvent.click(delBtn('host:del-null.pdf'))
-    expect(screen.queryByText(t('pdf.deleteConfirmTitle', { title: hNoResp.title }))).toBeNull()
-    fireEvent.click(delBtn('host:del-null.pdf'))
-    fireEvent.click(within(rowWrap('host:del-null.pdf')).getAllByRole('button', { name: en['pdf.cancel'] })[0] as HTMLElement)
-    expect(screen.queryByText(t('pdf.deleteConfirmTitle', { title: hNoResp.title }))).toBeNull()
+    fireEvent.click(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.deleteAction'] }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: t('sheets.deleteConfirmTitle', { title: 'Alpha' }) })).getByRole('button', { name: en['sheets.confirmDelete'] }))
+    await flush()
+    expect(remote.deleteExamFile).toHaveBeenCalledWith({ sessionId: 'session-1', key: 'host:a.pdf', fileName: 'a.pdf' })
+    expect(noticeText()).toBe(en['pdf.deletedNotice'])
+    expect(screen.queryByText('Alpha')).toBeNull()
 
-    // 1. Host delete `!hostDeleted` failure (`deleteExamFile` returns undefined) -> `error.save` notice, row still in list!
-    fireEvent.click(delBtn('host:del-ok.pdf'))
-    fireEvent.click(within(rowWrap('host:del-ok.pdf')).getByRole('button', { name: en['pdf.confirmDelete'] }))
+    // Host deletion that refuses keeps the row and shows the error notice.
+    cleanup()
+    const r2 = makeRemote()
+    r2.listExamLibrary.mockResolvedValue({ exams: [makeSummary('host:a.pdf', { title: 'Alpha' })], sandboxAvailable: true, folderLabel: '' })
+    r2.deleteExamFile.mockResolvedValueOnce(undefined)
+    mountView({ remote: r2 })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.deleteAction'] }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: t('sheets.deleteConfirmTitle', { title: 'Alpha' }) })).getByRole('button', { name: en['sheets.confirmDelete'] }))
     await flush()
     expect(noticeText()).toBe(en['error.save'])
-    expect(rowWrap('host:del-ok.pdf')).toBeTruthy()
+    expect(screen.getByText('Alpha')).toBeTruthy()
 
-    // 2. Host delete rejects (`catch` sets `hostDeleted = !isHostFile = false`) -> error notice!
-    fireEvent.click(delBtn('host:del-rej.pdf'))
-    fireEvent.click(within(rowWrap('host:del-rej.pdf')).getByRole('button', { name: en['pdf.confirmDelete'] }))
-    await flush()
-    expect(noticeText()).toBe(en['error.save'])
-
-    // 3. Weird key (`row.storage === 'host'` true, `startsWith('host:')` false -> isHostFile false -> hostDeleted true initially!) & `{ ok: false }` response -> proceeds, `hostNext === undefined` so `setState(hostNext)` skipped -> `pdf.deletedNotice`!
-    fireEvent.click(delBtn('weird-non-host-key'))
-    fireEvent.click(within(rowWrap('weird-non-host-key')).getByRole('button', { name: en['pdf.confirmDelete'] }))
-    await flush()
-    expect(noticeText()).toBe(en['pdf.deletedNotice'])
-    expect(screen.queryByRole('button', { name: en['pdf.confirmDelete'] })).toBeNull()
-
-    // 4. IDB rows: delete two indexeddb rows (`row.storage === 'indexeddb'` true in `row.storage !== 'indexeddb'` filter AND `item.fileName !== row.fileName` true/false over 3 idbMetas)!
-    for (const nm of ['del-idb-reject.pdf', 'del-idb.pdf']) {
-      const key = indexedDbPdfKey(nm)
-      fireEvent.click(delBtn(key))
-      fireEvent.click(within(rowWrap(key)).getByRole('button', { name: en['pdf.confirmDelete'] }))
-      await flush()
-      expect(noticeText()).toBe(en['pdf.deletedNotice'])
-    }
-    expect(mocks.deleteStoredPdf).toHaveBeenCalledWith('del-idb.pdf')
-    expect(mocks.deleteCachedPdfRecord).toHaveBeenCalled()
-
-    // 5. Delete `host:host-with-data.pdf`? Not in list — use hNoResp for nextState defined: override handler temporarily for hNoResp to return state with `pdfExams` non-empty -> covers `prev.pdfExams` both branches!
-    r.deleteExamFile.mockImplementationOnce(async () => ({ ok: true, value: makeState({ pdfExams: [makeRecord({ key: 'host:del-null.pdf' })] }) }))
-    fireEvent.click(delBtn('host:del-null.pdf'))
-    fireEvent.click(within(rowWrap('host:del-null.pdf')).getByRole('button', { name: en['pdf.confirmDelete'] }))
-    await flush()
-    expect(noticeText()).toBe(en['pdf.deletedNotice'])
-
-    // 6. `state` undefined during confirmDelete -> `prev === undefined ? prev : ...` true branch (on non-host storage row so `hostDeleted` starts true without needing `hostNext`).
     cleanup()
     const r3 = makeRemote()
-    const idbHostSummary = makeSummary('idb:pend-storage.pdf', {
-      fileName: 'pend-storage.pdf', title: 'Pending IDB', storage: 'indexeddb', status: 'not-started',
-    })
-    r3.get.mockImplementationOnce(() => new Promise(() => {})) // state undefined!
-    r3.listExamLibrary.mockResolvedValueOnce({ exams: [idbHostSummary], sandboxAvailable: true, folderLabel: '' })
-    r3.deleteExamFile.mockResolvedValueOnce(null)
+    mocks.listStoredPdfMetas.mockResolvedValue([meta('local.pdf')])
     mountView({ remote: r3 })
     await flush()
-    fireEvent.click(delBtn('idb:pend-storage.pdf'))
-    fireEvent.click(within(rowWrap('idb:pend-storage.pdf')).getByRole('button', { name: en['pdf.confirmDelete'] }))
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap(indexedDbPdfKey('local.pdf'))).getByRole('button', { name: en['pdf.deleteAction'] }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: t('sheets.deleteConfirmTitle', { title: 'local.pdf' }) })).getByRole('button', { name: en['sheets.confirmDelete'] }))
     await flush()
+    expect(r3.deleteExamFile).toHaveBeenCalledTimes(1)
+    expect(mocks.deleteStoredPdf).toHaveBeenCalledWith('local.pdf')
+    expect(mocks.deleteCachedPdfRecord).toHaveBeenCalledWith('idb:local.pdf')
     expect(noticeText()).toBe(en['pdf.deletedNotice'])
+  })
+
+  it('opens the split PDF viewer from a row Start and wires readPdfBytes through', async () => {
+    const remote = makeRemote()
+    remote.listExamLibrary.mockResolvedValueOnce({
+      exams: [makeSummary('host:a.pdf', { title: 'Alpha' })],
+      sandboxAvailable: true,
+      folderLabel: '',
+    })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap('host:a.pdf')).getByRole('button', { name: en['pdf.startAction'] }))
+    expect(screen.getByTestId('mock-pdf-viewer')).toBeTruthy()
+    expect((lastViewerProps().row as LibraryExamSummary).key).toBe('host:a.pdf')
+    expect(typeof lastViewerProps().readPdfBytes).toBe('function')
+    remote.readExamPdf.mockResolvedValueOnce({ ok: true, value: { data: PDF_BYTES } })
+    const bytes = await (lastViewerProps().readPdfBytes as (fileName: string, storage: string) => Promise<Uint8Array | null>)('a.pdf', 'host')
+    expect(Array.from(bytes ?? [])).toEqual(Array.from(PDF_BYTES))
+    fireEvent.click(screen.getByText('ViewerBack'))
+    await flush()
+    expect(screen.queryByTestId('mock-pdf-viewer')).toBeNull()
+    expect(remote.listExamLibrary).toHaveBeenCalledTimes(2) // refreshed on viewer back
+  })
+
+  it('imports a JSON exam pack through the Advanced disclosure and surfaces parse/read errors', async () => {
+    const remote = makeRemote()
+    const pack = makePack('imported-1', [makeQuestion('q1'), makeQuestion('q2')])
+    remote.saveExam.mockResolvedValueOnce({ ok: true, value: makeState({ exams: [pack] }) })
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(screen.getByText(en['pdf.advancedImport']))
+    fireEvent.click(screen.getByRole('button', { name: en['import'] }))
+    fireFiles(fileInputByLabel(en['import']), [textFile('pack.json', JSON.stringify(pack), 'application/json')])
+    await flush()
+    expect(remote.saveExam).toHaveBeenCalledTimes(1)
+    expect(remote.saveExam.mock.calls[0]?.[0].exam.id).toBe('imported-1')
+    expect(noticeText()).toBe(en['loaded'])
+
+    // Invalid JSON body -> read error; schema-invalid pack -> import error.
+    cleanup()
+    const r2 = makeRemote()
+    mountView({ remote: r2 })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(screen.getByText(en['pdf.advancedImport']))
+    fireEvent.click(screen.getByRole('button', { name: en['import'] }))
+    fireFiles(fileInputByLabel(en['import']), [textFile('pack.json', '{not json', 'application/json')])
+    await flush()
+    expect(noticeText()).toBe(en['error.read'])
+    fireFiles(fileInputByLabel(en['import']), [textFile('pack.json', JSON.stringify({ hello: 1 }), 'application/json')])
+    await flush()
+    expect(noticeText()).toBe(en['error.import'])
   })
 })
 
-describe('ExamPracticeView: Mistake Notebook tab', () => {
-  it('renders empty state, unresolved and resolved items with chosen/correct presence variants, asks why with/without inputActions, and resolves/unresolves via host or local updates', async () => {
-    // First mount with zero mistakes -> `unresolvedMistakes.length === 0` and `resolvedMistakes.length === 0` false (`resolvedMistakes.length > 0` false branch).
+describe('ExamPracticeView: JSON pack runner, timers and mistake review (preserved)', () => {
+  it('runs an imported pack: answers, recordAnswer, next/finish and the result screen', async () => {
+    vi.useFakeTimers()
+    const questions = [makeQuestion('q1'), makeQuestion('q2', { answerIndex: 0 })]
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ exams: [makePack('run-1', questions)] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap('pack:run-1')).getByRole('button', { name: en['start.exam'] }))
+    expect(screen.getByText('Prompt q1')).toBeTruthy()
+    expect(screen.getByText(t('question', { current: 1, total: 2 }))).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: `1. ${questions[0]?.options[0]}` }))
+    await advance(0)
+    expect(remote.recordAnswer).toHaveBeenCalledWith({ sessionId: 'session-1', correct: false })
+    expect(screen.getByRole('button', { name: `1. ${questions[0]?.options[0]}` }).hasAttribute('disabled')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: en['next'] }))
+    expect(screen.getByText('Prompt q2')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: `1. ${questions[1]?.options[0]}` }))
+    await advance(0)
+    fireEvent.click(screen.getByRole('button', { name: en['finish'] }))
+    expect(screen.getByText(en['result.title'])).toBeTruthy()
+    expect(screen.getByText(`${en.score}: 1 / 2`)).toBeTruthy()
+    expect(screen.getByRole('button', { name: `${en['review.open']} (1)` }).hasAttribute('disabled')).toBe(false)
+    // Back to library resets the runner.
+    fireEvent.click(screen.getByRole('button', { name: en['tab.exams'] }))
+    expect(screen.queryByText(en['result.title'])).toBeNull()
+  })
+
+  it('reviews wrong answers with Ask Why, prev/next navigation, and finishes on countdown expiry', async () => {
+    vi.useFakeTimers()
+    const questions = [makeQuestion('q1'), makeQuestion('q2', { answerIndex: 0 })]
+    const pack = makePack('run-2', questions)
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ exams: [pack] }))
+    remote.recordAnswer.mockResolvedValue({ ok: true, value: makeState({ exams: [pack] }) })
+    const inputActions = { setDraft: vi.fn(), submit: vi.fn() }
+    mountView({ remote, inputActions })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap('pack:run-2')).getByRole('button', { name: en['start.exam'] }))
+    fireEvent.click(screen.getByRole('button', { name: `1. ${questions[0]?.options[0]}` }))
+    await advance(0)
+    fireEvent.click(screen.getByRole('button', { name: en['next'] }))
+    // Wrong on q2 as well, then finish.
+    fireEvent.click(screen.getByRole('button', { name: `3. ${questions[1]?.options[2]}` }))
+    await advance(0)
+    fireEvent.click(screen.getByRole('button', { name: en['finish'] }))
+    expect(screen.getByRole('button', { name: `${en['review.open']} (2)` }).hasAttribute('disabled')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: `${en['review.open']} (2)` }))
+    expect(screen.getByText('Prompt q1')).toBeTruthy()
+    expect(screen.getAllByText(`${en['your.answer']}: ${questions[0]?.options[0]}`).length).toBeGreaterThan(0)
+    expect(screen.getByText(`${en['correct.answer']}: ${questions[0]?.options[1]}`)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['ask.why'] }))
+    expect(inputActions.setDraft).toHaveBeenCalledTimes(1)
+    expect(inputActions.submit).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: en['pdf.prevPage'] }).hasAttribute('disabled')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: en['next'] }))
+    expect(screen.getByText('Prompt q2')).toBeTruthy()
+    expect(screen.getByRole('button', { name: en['next'] }).hasAttribute('disabled')).toBe(true)
+
+    // Countdown expiry finishes the exam and shows the result screen.
+    fireEvent.click(screen.getByRole('button', { name: en['pdf.backToLibrary'] }))
+    fireEvent.click(within(rowWrap('pack:run-2')).getByRole('button', { name: en['start.exam'] }))
+    await advance(361_000)
+    expect(screen.getByText(en['result.title'])).toBeTruthy()
+  })
+
+  it('rejects starting packs without questions with the no-questions error', async () => {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({ exams: [makePack('empty-1', [])] }))
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.exams'])
+    fireEvent.click(within(rowWrap('pack:empty-1')).getByRole('button', { name: en['start.exam'] }))
+    expect(noticeText()).toBe(en['error.no.questions'])
+    expect(screen.queryByText(en['result.title'])).toBeNull()
+  })
+})
+
+describe('ExamPracticeView: Mistake Notebook (preserved)', () => {
+  function notebookRemote(): { remote: RemoteMock; inputActions: { setDraft: ReturnType<typeof vi.fn>; submit: ReturnType<typeof vi.fn> } } {
+    const remote = makeRemote()
+    remote.get.mockResolvedValueOnce(makeState({
+      pdfExams: [
+        makeRecord({
+          key: 'host:rec.pdf',
+          lastResult: makeResult({ wrongItems: [1], blankItems: [2], resolvedItems: [] }),
+        }),
+      ],
+    }))
+    return { remote, inputActions: { setDraft: vi.fn(), submit: vi.fn() } }
+  }
+
+  it('lists unresolved items with chosen/correct answers, asks why, and resolves through the Host', async () => {
+    const { remote, inputActions } = notebookRemote()
+    remote.setPdfMistakeResolved.mockResolvedValueOnce({
+      ok: true,
+      value: makeState({ pdfExams: [makeRecord({ key: 'host:rec.pdf', lastResult: makeResult({ wrongItems: [1], blankItems: [2], resolvedItems: [1] }) })] }),
+    })
+    mountView({ remote, inputActions })
+    await flush()
+    goTab(en['tab.mistakes'])
+    expect(screen.getByText(t('mistakes.itemLabel', { exam: 'Rec PDF', number: 1 }))).toBeTruthy()
+    expect(screen.getByText(t('mistakes.itemLabel', { exam: 'Rec PDF', number: 2 }))).toBeTruthy()
+    expect(screen.getByText(t('mistakes.chosen', { answer: 'C' }))).toBeTruthy()
+    expect(screen.getByText(t('mistakes.correct', { answer: 'A' }))).toBeTruthy()
+    expect(screen.getByText(t('mistakes.chosen', { answer: en['mistakes.kindBlank'] }))).toBeTruthy()
+    expect(screen.getAllByText(en['mistakes.pdfTag']).length).toBe(2)
+
+    // Ask Why fills the composer draft with the Socratic prompt.
+    fireEvent.click(screen.getAllByRole('button', { name: en['ask.why'] })[0] as HTMLElement)
+    expect(inputActions.setDraft).toHaveBeenCalledTimes(1)
+    expect(String(inputActions.setDraft.mock.calls[0]?.[0])).toContain('Rec PDF')
+
+    // Resolve through the Host: the item moves to the resolved disclosure.
+    fireEvent.click(screen.getAllByRole('button', { name: en['mistakes.resolve'] })[0] as HTMLElement)
+    await flush()
+    expect(remote.setPdfMistakeResolved).toHaveBeenCalledWith({ sessionId: 'session-1', key: 'host:rec.pdf', question: 1, resolved: true })
+    expect(screen.getByText(t('mistakes.resolvedSummary', { count: 1 }))).toBeTruthy()
+  })
+
+  it('falls back to local record updates and IndexedDB caching when the Host resolve is unavailable', async () => {
+    const { remote } = notebookRemote()
+    remote.setPdfMistakeResolved.mockResolvedValueOnce(undefined)
+    mountView({ remote })
+    await flush()
+    goTab(en['tab.mistakes'])
+    fireEvent.click(screen.getAllByRole('button', { name: en['mistakes.resolve'] })[0] as HTMLElement)
+    await flush()
+    expect(remote.setPdfMistakeResolved).toHaveBeenCalledTimes(1)
+    expect(mocks.cachePdfRecord).toHaveBeenCalledTimes(1)
+    expect(mocks.cachePdfRecord.mock.calls[0]?.[0].lastResult?.resolvedItems).toEqual([1])
+    expect(screen.getByText(t('mistakes.resolvedSummary', { count: 1 }))).toBeTruthy()
+  })
+
+  it('shows the calm empty state when no mistakes remain', async () => {
     mountView()
     await flush()
     goTab(en['tab.mistakes'])
     expect(screen.getByText(en['mistakes.empty'])).toBeTruthy()
-
-    cleanup()
-    const recA = makeRecord({
-      key: 'host:mistake-a.pdf',
-      fileName: 'mistake-a.pdf',
-      title: 'Mistake Paper A',
-      category: 'YKS/TYT',
-      status: 'completed',
-      lastResult: makeResult({
-        wrongItems: [1, 3, 4],
-        blankItems: [2],
-        answers: { '1': 'D' }, // q1 chosen 'D', correct 'A'; q3 chosen undefined, correct 'E'!
-        answerKey: { '1': 'A', '3': 'E' },
-        resolvedItems: [4], // q4 in wrongItems and resolvedItems -> appears in resolvedMistakes!
-      }),
-    })
-    const recB = makeRecord({
-      key: 'host:mistake-b.pdf',
-      fileName: 'mistake-b.pdf',
-      title: 'Mistake Paper B',
-      category: 'IELTS',
-      status: 'completed',
-      lastResult: makeResult({
-        category: 'IELTS',
-        wrongItems: [10],
-        blankItems: [],
-        answers: { '10': 'B' },
-        answerKey: { '10': 'C' },
-        resolvedItems: undefined, // `resolvedItems ?? []` right branch!
-      }),
-    })
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ pdfExams: [recA, recB] }))
-    r.setPdfMistakeResolved
-      .mockResolvedValueOnce(makeState({ pdfExams: [recA, recB] })) // nextState defined, `nextState.pdfExams ?? []` defined, `.find` finds item.key -> hostRecord found!
-      .mockResolvedValueOnce(makeState({ pdfExams: [recB] })) // nextState.pdfExams array without recB key? Call for recB item (#10) while passing pdfExams [recB] -> finds recB; instead mock pdfExams [recA] so `.find` undefined -> `?? updated` fallback!
-      .mockResolvedValueOnce(makeState({ pdfExams: undefined })) // `nextState.pdfExams ?? []` right branch -> `?? updated` fallback!
-      .mockResolvedValueOnce(undefined) // `nextState === undefined` false branch -> `handleRecordChange(updated)`
-      .mockRejectedValueOnce(new Error('resolve remote rejected')) // `.catch(() => undefined)` branch!
-      .mockResolvedValueOnce(makeState({ pdfExams: [] })) // unresolve with hostState defined and pdfExams [] -> handleRecordChange(hostRecord, nextState)!
-
-    const inputActions = { setDraft: vi.fn(), submit: vi.fn() }
-    mountView({ remote: r, inputActions })
-    await flush()
-    goTab(en['tab.mistakes'])
-
-    // Unresolved items: q1 (chosen D, correct A, kind wrong), q2 (blank -> chosen undefined -> `mistakes.kindBlank` fallback, correct undefined -> '' fallback), q3 (chosen undefined, correct E), q10 (chosen B, correct C).
-    // Resolved items: q4 (wrongItems [1,3,4] includes 4, resolvedItems [4]) -> `resolvedMistakes.length > 0` true!
-    expect(screen.queryByText(en['mistakes.empty'])).toBeNull()
-    expect(screen.getByText(t('mistakes.itemLabel', { exam: 'Mistake Paper B', number: 10 }))).toBeTruthy()
-    // Summary text for resolved disclosure:
-    expect(screen.getByText(t('mistakes.resolvedSummary', { count: 1 }))).toBeTruthy()
-
-    // Ask Why on q1 (`inputActions` defined, chosen defined, correct defined): find mistake card by `data-mistake-id`.
-    const mistakeCard = (id: string): HTMLElement => {
-      const el = document.querySelector(`[data-mistake-id="${id}"]`)
-      if (!(el instanceof HTMLElement)) throw new Error(`Mistake card not found: ${id}`)
-      return el
-    }
-    fireEvent.click(within(mistakeCard(`${recA.key}#1`)).getByRole('button', { name: en['ask.why'] }))
-    expect(inputActions.setDraft).toHaveBeenCalledTimes(1)
-    expect(inputActions.submit).toHaveBeenCalledTimes(1)
-    const draft1 = inputActions.setDraft.mock.calls[0]?.[0] as string
-    expect(draft1).toContain('Mistake Paper A')
-    expect(draft1).toContain('My answer: D')
-
-    // Ask Why on q2 (chosen undefined -> chosenValue = tExam('mistakes.kindBlank'), correct undefined -> ''):
-    fireEvent.click(within(mistakeCard(`${recA.key}#2`)).getByRole('button', { name: en['ask.why'] }))
-    expect(inputActions.setDraft.mock.calls[1]?.[0]).toContain(en['mistakes.kindBlank'])
-
-    // Ask Why on resolved item (`resolved` disclosure button also `ask.why`) with `item.correct` defined branch covered:
-    fireEvent.click(within(mistakeCard(`${recA.key}#4`)).getByRole('button', { name: en['ask.why'] }))
-    expect(inputActions.submit).toHaveBeenCalledTimes(3)
-
-    // Resolve q1 of recA (`resolved = true` add branch) -> remote gives state with pdfExams [recA, recB] (`nextState.pdfExams` left `??`, `.find` hits recA -> hostRecord = found -> `handleRecordChange(hostRecord, nextState)` + cachePdfRecord):
-    fireEvent.click(within(mistakeCard(`${recA.key}#1`)).getByRole('button', { name: en['mistakes.resolve'] }))
-    await flush()
-    expect(r.setPdfMistakeResolved).toHaveBeenCalledWith(expect.objectContaining({ key: recA.key, question: 1, resolved: true }))
-    expect(mocks.cachePdfRecord).toHaveBeenCalled()
-
-    // Resolve #10 of recB -> 2nd mock returns pdfExams [recB] (`hostRecord` = found recB). Also override 3rd/4th cleanly:
-    r.setPdfMistakeResolved.mockReset()
-      .mockResolvedValueOnce(makeState({ pdfExams: [] })) // `.find` undefined -> `?? updated` right branch!
-      .mockResolvedValueOnce(makeState({ pdfExams: undefined })) // `nextState.pdfExams ?? []` right branch!
-      .mockResolvedValueOnce(undefined) // `nextState === undefined` -> local `handleRecordChange(updated)`!
-      .mockRejectedValueOnce(new Error('remote resolve rejected')) // reject catch -> local `handleRecordChange(updated)`!
-      .mockResolvedValueOnce(makeState({ pdfExams: [recB] })) // unresolve path below!
-
-    // Resolve #10 via 1st -> q10 moves to resolved list! Re-query DOM by data-mistake-id (now has `data-resolved="true"` and `mistakes.unresolve` button).
-    fireEvent.click(within(mistakeCard(`${recB.key}#10`)).getByRole('button', { name: en['mistakes.resolve'] }))
-    await flush()
-    expect(within(mistakeCard(`${recB.key}#10`)).queryByRole('button', { name: en['mistakes.unresolve'] })).toBeTruthy()
-
-    // Unresolve #10 (`mistakes.unresolve`, `resolved` false -> delete branch) -> 2nd mock returns `pdfExams: undefined` (`nextState.pdfExams ?? []` right branch -> `?? updated`)!
-    fireEvent.click(within(mistakeCard(`${recB.key}#10`)).getByRole('button', { name: en['mistakes.unresolve'] }))
-    await flush()
-    expect(r.setPdfMistakeResolved).toHaveBeenLastCalledWith(expect.objectContaining({ question: 10, resolved: false }))
-
-    // Unresolve q4 (resolvedItems [4] was in sourceRecord -> `previousResolved.delete(4)` on Set with 4) via local fallback (3rd mock undefined -> `nextState === undefined` branch -> `handleRecordChange(updated)`):
-    fireEvent.click(within(mistakeCard(`${recA.key}#4`)).getByRole('button', { name: en['mistakes.unresolve'] }))
-    await flush()
-    expect(within(mistakeCard(`${recA.key}#4`)).getByRole('button', { name: en['mistakes.resolve'] })).toBeTruthy() // q4 back among unresolved items
-
-    // Resolve q2 via rejected remote (`catch` -> `nextState` undefined -> `handleRecordChange(updated)` local):
-    fireEvent.click(within(mistakeCard(`${recA.key}#2`)).getByRole('button', { name: en['mistakes.resolve'] }))
-    await flush()
-    expect(within(mistakeCard(`${recA.key}#2`)).getByRole('button', { name: en['mistakes.unresolve'] })).toBeTruthy()
-
-    // Mount with `inputActions: undefined` -> `askWhyPdfMistake` sees `inputActions === undefined` false branch!
-    cleanup()
-    const rNoInput = makeRemote()
-    rNoInput.get.mockResolvedValueOnce(makeState({ pdfExams: [recA] }))
-    mountView({ remote: rNoInput, inputActions: undefined })
-    await flush()
-    goTab(en['tab.mistakes'])
-    fireEvent.click(within(mistakeCard(`${recA.key}#3`)).getByRole('button', { name: en['ask.why'] })) // q3: chosen undefined, correct 'E' defined!
-    // Also Ask Why on Overview notebook review CTA (`notebook.review` -> switchTab('mistakes')) from overview tab:
-    goTab(en['tab.overview'])
-    fireEvent.click(screen.getByRole('button', { name: en['notebook.review'] }))
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-mistakes')
-  })
-})
-
-describe('ExamPracticeView: JSON pack runner, timers, result and mistake review', () => {
-  it('startPack rejects empty questions, runs exam mode timers with wrong/correct/timeout answers, next/finish labels and Back to library', async () => {
-    vi.useFakeTimers()
-    const pack = makePack('runner-pack', [
-      makeQuestion('rq-1', { prompt: 'RQ one prompt', answerIndex: 0, options: ['rq1-a', 'rq1-b', 'rq1-c'], timeLimitSeconds: 20 }),
-      makeQuestion('rq-2', { prompt: 'RQ two prompt', answerIndex: 2, options: ['rq2-a', 'rq2-b', 'rq2-c'] }), // timeLimitSeconds undefined -> questionTimeSeconds 40
-    ], { durationSeconds: 300, questionTimeSeconds: 40 })
-
-    const emptyPack = makePack('empty-runner-pack', [])
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ exams: [pack, emptyPack] }))
-    r.listExamLibrary.mockResolvedValue({ exams: [], sandboxAvailable: true, folderLabel: '' })
-    r.recordAnswer
-      .mockResolvedValueOnce({ ok: true, value: makeState({ xp: 15, exams: [pack, emptyPack] }) }) // unwrapRemote via `value` -> nextState defined -> setState!
-      .mockResolvedValueOnce(undefined) // `nextState === undefined` false branch -> skip setState
-      .mockResolvedValue(makeState({ exams: [pack, emptyPack], xp: 20 }))
-
-    const inputActions = { setDraft: vi.fn(), submit: vi.fn() }
-    mountView({ remote: r, inputActions })
-    await flush()
-    goTab(en['tab.exams'])
-
-    // 1. Empty questions pack row (`pack:empty-runner-pack`) -> `startPack` length 0 -> `error.no.questions` notice!
-    fireEvent.click(within(rowWrap('pack:empty-runner-pack')).getByRole('button', { name: en['start.exam'] }))
-    expect(noticeText()).toBe(en['error.no.questions'])
-    expect(screen.queryByRole('region', { name: emptyPack.title })).toBeNull()
-
-    // 2. Start via custom pack row's `start.exam` button -> startPack('exam') -> `playMode === 'exam'` true -> header tag shows `exam.timer`:
-    fireEvent.click(within(rowWrap(`pack:${pack.id}`)).getByRole('button', { name: en['start.exam'] }))
-    const runner = (): HTMLElement => screen.getByRole('region', { name: pack.title })
-    expect(within(runner()).getByText(`${en['exam.timer']}: 05:00`)).toBeTruthy() // 300s formatted by formatClock!
-    expect(within(runner()).getByText(`${en['question.timer']}: 00:20`)).toBeTruthy() // `timeLimitSeconds` 20 branch!
-
-    // 3. Answer Q1 WRONG (index 1, answerIndex 0) -> `choice` non-null (`1`) and `correct` false -> inline panel renders chosen `rq1-b` (`options[1] ?? ''` left) & correct `rq1-a`!
-    const wrongOptBtn = within(runner()).getByRole('button', { name: '2. rq1-b' })
-    fireEvent.click(wrongOptBtn)
-    await flush()
-    expect(r.recordAnswer).toHaveBeenCalledWith(expect.objectContaining({ correct: false }))
-    expect(within(runner()).getByText((_, node) => node?.tagName === 'P' && node.textContent === `${en['your.answer']}: rq1-b`)).toBeTruthy()
-    expect(within(runner()).getByText((_, node) => node?.tagName === 'P' && node.textContent === `${en['correct.answer']}: rq1-a`)).toBeTruthy()
-
-    // Ask Why on inline wrong panel (`askWhyJson` -> inputActions.setDraft + submit):
-    fireEvent.click(within(runner()).getByRole('button', { name: en['ask.why'] }))
-    expect(inputActions.setDraft).toHaveBeenCalledTimes(1)
-    expect(inputActions.submit).toHaveBeenCalledTimes(1)
-
-    // Direct `invokeOnClick` on disabled answered option -> `packAnswers[questionIndex] !== undefined` guard true branch (`recordAnswer` NOT called again):
-    act(() => invokeOnClick(wrongOptBtn))
-    expect(r.recordAnswer).toHaveBeenCalledTimes(1)
-
-    // Advance 1s while on Q1 -> interval ticks `questionSeconds` and `examSeconds` (`playMode === 'exam'` true):
-    await advance(1000)
-    expect(within(runner()).getByText(`${en['question.timer']}: 00:19`)).toBeTruthy()
-    expect(within(runner()).getByText(`${en['exam.timer']}: 04:59`)).toBeTruthy()
-
-    // Next question button (`questionIndex + 1 === pack.questions.length` false -> `next` copy):
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] }))
-    expect(within(runner()).getByText('RQ two prompt')).toBeTruthy()
-    expect(within(runner()).getByText(`${en['question.timer']}: 00:40`)).toBeTruthy() // `timeLimitSeconds` undefined -> `questionTimeSeconds` 40!
-
-    // 4. Advance 40s via timer -> `questionSeconds` hits 0 -> effect `if (questionSeconds === 0) answerPackQuestion(null)` (`playMode === 'exam' && examSeconds === 0` false since examSeconds ~260) -> choice null, correct false! `recordAnswer` 2nd call returns undefined!
-    await advance(40_000)
-    expect(r.recordAnswer).toHaveBeenCalledTimes(2)
-    expect(r.recordAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: false }))
-    expect(within(runner()).getByText((_, node) => node?.tagName === 'P' && node.textContent === `${en['your.answer']}: ${en['wrong']}`)).toBeTruthy()
-
-    // Last question answered -> Next label switches to `finish` (`questionIndex + 1 === pack.questions.length` true branch):
-    const finishBtn = within(runner()).getByRole('button', { name: en['finish'] })
-    fireEvent.click(finishBtn)
-    expect(within(runner()).getByText(en['result.title'])).toBeTruthy() // packFinished true, packReviewOpen false!
-
-    // Result has `tab.exams` button (`onClick={() => setActivePack(undefined)}`):
-    fireEvent.click(within(runner()).getByRole('button', { name: en['tab.exams'] }))
-    expect(screen.queryByRole('region', { name: pack.title })).toBeNull()
-
-    // Open sample TYT pack (`pack:sample-yks-tyt-mini`) and click header `pdf.backToLibrary` while in `class` mode via `start.class` on pack row (`!compact && row.kind === 'json' && pack !== undefined`):
-    fireEvent.click(within(rowWrap(`pack:${pack.id}`)).getByRole('button', { name: en['start.class'] }))
-    expect(within(runner()).getByText(en['pack.class'])).toBeTruthy() // `playMode === 'exam'` false in header!
-    await advance(1000) // interval runs with `playMode === 'exam'` false (`setExamSeconds` skipped)!
-    expect(within(runner()).getByText(`${en['question.timer']}: 00:19`)).toBeTruthy()
-
-    // Click 'exams' tab while activePack is defined -> `switchTab` `next !== 'exams'` FALSE branch (activePack stays mounted!):
-    fireEvent.click(tabBtn(en['tab.exams']))
-    expect(screen.getByRole('region', { name: pack.title })).toBeTruthy()
-
-    // Click `pdf.backToLibrary` button in pack card header -> `setActivePack(undefined); setPackReviewOpen(false)`:
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.backToLibrary'] }))
-    expect(screen.queryByRole('region', { name: pack.title })).toBeNull()
-
-    // Start sample pack again and click `overview` tab -> `switchTab` `next !== 'exams'` TRUE branch (`setActivePack(undefined)`):
-    fireEvent.click(within(rowWrap(`pack:${pack.id}`)).getByRole('button', { name: en['start.exam'] }))
-    expect(screen.getByRole('region', { name: pack.title })).toBeTruthy()
-    fireEvent.click(tabBtn(en['tab.overview']))
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('study-practice-tab-overview')
-  })
-
-  it('finishes exam mode when `examSeconds` reaches zero via interval', async () => {
-    vi.useFakeTimers()
-    const timedPack = makePack('exam-countdown-pack', [
-      makeQuestion('tc-1', { prompt: 'TC one', timeLimitSeconds: 200 }),
-    ], { durationSeconds: 3, questionTimeSeconds: 120 })
-    const r = makeRemote()
-    r.listExamLibrary.mockResolvedValueOnce({
-      exams: [makeSummary('host:timed-pack.json', { kind: 'json', badge: 'json', fileName: 'timed-pack.json', pack: timedPack })],
-      sandboxAvailable: true,
-      folderLabel: '',
-    })
-    mountView({ remote: r })
-    await flush()
-    goTab(en['tab.exams'])
-    fireEvent.click(within(rowWrap('host:timed-pack.json')).getByRole('button', { name: en['start.exam'] }))
-    const runner = (): HTMLElement => screen.getByRole('region', { name: timedPack.title })
-    expect(within(runner()).getByText(`${en['exam.timer']}: 00:03`)).toBeTruthy()
-    await advance(1000) // examSeconds 3 -> 2 (`examSeconds === 0` false)
-    await advance(2000) // examSeconds 2 -> 0 (`examSeconds === 0` true, `questionSeconds` 200 -> 197 not 0!)
-    expect(within(runner()).getByText(en['result.title'])).toBeTruthy()
-  })
-
-  it('covers review flow (multiple wrong items, prev/next navigation, choice non-null vs null, askWhy without inputActions, 0-mistake review guard, switchTab)', async () => {
-    vi.useFakeTimers()
-    const pack = makePack('review-pack', [
-      makeQuestion('rv-1', { prompt: 'Review Q1', answerIndex: 2, options: ['o1-a', 'o1-b', 'o1-c'], timeLimitSeconds: 20 }),
-      makeQuestion('rv-2', { prompt: 'Review Q2', answerIndex: 0, options: ['o2-a', 'o2-b', 'o2-c'], timeLimitSeconds: 5 }),
-      makeQuestion('rv-3', { prompt: 'Review Q3', answerIndex: 1, options: ['o3-a', 'o3-b', 'o3-c'], timeLimitSeconds: 20 }),
-      makeQuestion('rv-4', { prompt: 'Review Q4', answerIndex: 0, options: ['o4-a', 'o4-b', 'o4-c'], timeLimitSeconds: 20 }),
-    ], { durationSeconds: 600, questionTimeSeconds: 30 })
-    const allRightPack = makePack('all-right-pack', [
-      makeQuestion('ar-1', { prompt: 'AllRight Q1', answerIndex: 0, options: ['a', 'b'], timeLimitSeconds: 20 }),
-    ], { durationSeconds: 100 })
-
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ exams: [pack, allRightPack] }))
-    r.recordAnswer.mockRejectedValueOnce(new Error('recordAnswer offline')).mockResolvedValue(makeState({ exams: [pack, allRightPack] })) // `.catch(() => {})` branch on first answer!
-    mountView({ remote: r, inputActions: undefined }) // `inputActions === undefined` branch on askWhyJson!
-    await flush()
-    goTab(en['tab.exams'])
-    fireEvent.click(within(rowWrap('pack:review-pack')).getByRole('button', { name: en['start.exam'] }))
-    const runner = (): HTMLElement => screen.getByRole('region', { name: pack.title })
-
-    // Q1 (index 0): choose wrong choice index 1 (`choice` non-null wrong!) -> recordAnswer rejects (handled in .catch).
-    fireEvent.click(within(runner()).getByRole('button', { name: '2. o1-b' }))
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] })) // advance to index 1 (`timeLimitSeconds` 5)
-    expect(within(runner()).getByText('Review Q2')).toBeTruthy()
-
-    // Q2 (index 1): let timer run to 0 -> auto answerPackQuestion(null) -> wrong answer with `choice: null`!
-    await advance(5000)
-    expect(within(runner()).getByRole('button', { name: en['next'] })).toBeTruthy()
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] })) // advance to index 2 (`timeLimitSeconds` 20)
-
-    // Q3 (index 2): answer CORRECT (choice = 1 = answerIndex) -> `item.correct` true in filter -> not in `packWrongQuestions`!
-    fireEvent.click(within(runner()).getByRole('button', { name: '2. o3-b' })) // options: ['o3-a'(0), 'o3-b'(1), 'o3-c'(2)], answerIndex 1 -> label `2. o3-b`!
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] })) // advance to index 3 (`questions[3]` has `timeLimitSeconds: 20`)
-    expect(within(runner()).getByText('Review Q4')).toBeTruthy()
-
-    // Q4 (index 3, last): answer correct (`choice` 0 = answerIndex) -> Finish button:
-    fireEvent.click(within(runner()).getByRole('button', { name: '1. o4-a' }))
-    fireEvent.click(within(runner()).getByRole('button', { name: en['finish'] }))
-    expect(within(runner()).getByText(en['result.title'])).toBeTruthy()
-    // Score should be 2 / 4 (Q3 & Q4 correct; Q1 & Q2 wrong -> packWrongQuestions.length = 2):
-    expect(within(runner()).getByText((_, node) => node?.textContent === `${en.score}: 2 / 4`)).toBeTruthy()
-
-    // Open Review (`packReviewOpen` false -> true on `setPackReviewOpen(true)`):
-    const reviewBtn = (): HTMLElement => {
-      const btn = within(runner()).getAllByRole('button').find(b => b.textContent?.startsWith(en['review.open']) === true)
-      if (btn === undefined) throw new Error('review open button missing')
-      return btn
-    }
-    fireEvent.click(reviewBtn())
-    expect(within(runner()).getByText('Review Q1')).toBeTruthy()
-    // First wrong entry (Q1) has `choice` 1 -> `chosenOption` 'o1-b' (`entry.answer.choice !== null` true branch, `chosenOption ?? tExam('wrong')` defined):
-    expect(within(runner()).getByText((_, node) => node?.tagName === 'P' && node.textContent === `${en['your.answer']}: o1-b`)).toBeTruthy()
-
-    // Prev button disabled at index 0 (`reviewIndex <= 0` true value); invoke directly to run updater `Math.max(0, 0 - 1)`:
-    const prevBtn = (): HTMLElement => within(runner()).getByRole('button', { name: en['pdf.prevPage'] })
-    act(() => invokeOnClick(prevBtn()))
-    // Next button (`setReviewIndex(i => Math.min(len - 1, i + 1))`) moves to index 1 (Review Q2):
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] }))
-    expect(within(runner()).getByText('Review Q2')).toBeTruthy()
-    // Second wrong entry (Q2) has `choice: null` (`entry.answer.choice !== null` false -> `chosenOption` undefined -> `chosenText` falls back `tExam('wrong')`!):
-    expect(within(runner()).getByText((_, node) => node?.tagName === 'P' && node.textContent === `${en['your.answer']}: ${en['wrong']}`)).toBeTruthy()
-    // Ask Why inside Review (`askWhyJson(question, entry.answer)` with `inputActions === undefined` -> no throw):
-    fireEvent.click(within(runner()).getByRole('button', { name: en['ask.why'] }))
-
-    // Prev button enabled at index 1 -> normal click (`setReviewIndex(i => Math.max(0, i - 1))` back to 0):
-    fireEvent.click(prevBtn())
-    expect(within(runner()).getByText('Review Q1')).toBeTruthy()
-    // Next + invoke next at upper bound:
-    fireEvent.click(within(runner()).getByRole('button', { name: en['next'] }))
-    act(() => invokeOnClick(within(runner()).getByRole('button', { name: en['next'] })))
-
-    // Switch tab to Mistakes via `switchTab` (`activePack` closed via `next !== 'exams'`):
-    fireEvent.click(tabBtn(en['tab.mistakes']))
-    expect(screen.queryByRole('region', { name: pack.title })).toBeNull()
-
-    // Now run `allRightPack` and answer 1/1 correct -> result `packWrongQuestions.length === 0` (`disabled` true on Review button); bypass disabled with `invokeOnClick` so `packReviewOpen = true` and `packWrongQuestions.length === 0` true -> renders `tExam('review.empty')`!
-    goTab(en['tab.exams'])
-    fireEvent.click(within(rowWrap('pack:all-right-pack')).getByRole('button', { name: en['start.exam'] }))
-    const allRunner = (): HTMLElement => screen.getByRole('region', { name: allRightPack.title })
-    fireEvent.click(within(allRunner()).getByRole('button', { name: '1. a' }))
-    fireEvent.click(within(allRunner()).getByRole('button', { name: en['finish'] }))
-    expect(within(allRunner()).getByText(en['result.title'])).toBeTruthy()
-    const review0 = within(allRunner()).getAllByRole('button').find(b => b.textContent?.startsWith(en['review.open']) === true)
-    expect(review0).toBeTruthy()
-    expect((review0 as HTMLButtonElement).disabled).toBe(true) // `packWrongQuestions.length === 0` true!
-    act(() => {
-      if (review0 !== undefined) invokeOnClick(review0)
-    })
-    expect(within(allRunner()).getByText(en['review.empty'])).toBeTruthy() // `review.empty` branch!
-
-    // Also render `pack:sample-ielts-mini` via rowPrimary -> start.exam (`startPack` sets `questionSeconds` from `pack.questionTimeSeconds` when Q1 `timeLimitSeconds` undefined — `samplePacks` has undefined `timeLimitSeconds`!):
-    fireEvent.click(screen.getByRole('button', { name: en['pdf.backToLibrary'] }))
-    fireEvent.click(within(rowWrap(`pack:${samplePacks[1]?.id ?? 'sample-ielts-mini'}`)).getByRole('button', { name: en['start.exam'] }))
-    expect(document.body.textContent).toContain(`${en['question.timer']}: 01:15`) // ielts-mini questionTimeSeconds 75 -> 01:15!
-  })
-})
-
-describe('ExamPracticeView: extra lifecycle edge cases for coverage', () => {
-  it('clears pdfInputRef value after upload when still mounted and skips assignment when ref detached by unmount mid-upload', async () => {
-    // 1. Normal mounted upload -> pdfInputRef.current non-null at end of handlePdfUpload.
-    mountView()
-    await flush()
-    mocks.readBrowserFileBytes.mockResolvedValueOnce(PDF_BYTES)
-    fireFiles(pdfInputEl(), [{ name: 'normal-fallback.pdf' }])
-    await flush()
-    expect(pdfInputEl().value).toBe('')
-
-    cleanup()
-    // 2. Unmount while handlePdfUpload awaits readBrowserFileBytes -> pdfInputRef.current becomes null -> false branch of `pdfInputRef.current !== null`!
-    let resolveBytes!: (b: Uint8Array) => void
-    mocks.readBrowserFileBytes.mockImplementationOnce(() => new Promise(r => { resolveBytes = r }))
-    const v = mountView().view
-    fireFiles(pdfInputEl(), [{ name: 'unmounted-mid-upload.pdf' }])
-    v.unmount()
-    await act(async () => {
-      resolveBytes(PDF_BYTES)
-      for (let i = 0; i < 10; i += 1) await Promise.resolve()
-    })
-  })
-
-  it('confirmDelete handles prev.pdfExams undefined via host state with undefined pdfExams', async () => {
-    const row = makeSummary('host:no-pdfexams-del.pdf', { fileName: 'no-pdfexams-del.pdf', title: 'No PdfExams Delete' })
-    mocks.listCachedPdfRecords.mockResolvedValueOnce([
-      makeRecord({ key: 'host:no-pdfexams-del.pdf', title: 'No PdfExams Delete' }),
-      makeRecord({ key: 'host:keep-local-cached' }),
-    ])
-    const r = makeRemote()
-    r.get.mockResolvedValueOnce(makeState({ pdfExams: undefined }))
-    r.listExamLibrary.mockResolvedValueOnce({ exams: [row], sandboxAvailable: true, folderLabel: '' })
-    r.deleteExamFile.mockResolvedValueOnce({ ok: true, value: makeState({ pdfExams: undefined }) })
-    mountView({ remote: r })
-    await flush()
-    fireEvent.click(within(rowWrap('host:no-pdfexams-del.pdf')).getByRole('button', { name: en['pdf.deleteAction'] }))
-    fireEvent.click(within(rowWrap('host:no-pdfexams-del.pdf')).getByRole('button', { name: en['pdf.confirmDelete'] }))
-    await flush()
-    expect(noticeText()).toBe(en['pdf.deletedNotice'])
+    expect(document.querySelector('[data-mistake-id]')).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 /** Pure progression and spaced-repetition rules, covered independently of Cordis. */
-import type { Flashcard, PdfExamRecord, PracticeState, ReviewGrade } from './types.ts'
+import type { Flashcard, PdfExamRecord, PracticeState, ReviewGrade, StudySheetRecord } from './types.ts'
 
 /** Starting number of practice hearts for a new learner state. */
 export const STARTING_HEARTS = 5
@@ -13,7 +13,30 @@ export const REVIEW_XP = 3
  * @returns - updated practice state
  */
 export function emptyPracticeState(): PracticeState {
-  return { xp: 0, dailyXp: 0, dailyStreak: 0, hearts: STARTING_HEARTS, lastActiveDate: '', flashcards: [], exams: [], pdfExams: [] }
+  return { xp: 0, dailyXp: 0, dailyStreak: 0, hearts: STARTING_HEARTS, lastActiveDate: '', flashcards: [], exams: [], pdfExams: [], studySheets: [] }
+}
+
+/**
+ * Insert or replace one study-sheet record by its stable `key`, capped at `limit` most recent entries.
+ * @param state - current practice state
+ * @param record - study-sheet record to store or merge
+ * @param limit - maximum number of items to keep or return
+ * @returns - updated practice state
+ */
+export function upsertStudySheetRecord(state: PracticeState, record: StudySheetRecord, limit = 200): PracticeState {
+  const list = state.studySheets ?? []
+  const rest = list.filter(item => item.key !== record.key)
+  return { ...state, studySheets: [record, ...rest].slice(0, Math.max(1, limit)) }
+}
+
+/**
+ * Remove one study-sheet record by its stable `key`.
+ * @param state - current practice state
+ * @param key - record or storage key
+ * @returns - updated practice state
+ */
+export function removeStudySheetRecord(state: PracticeState, key: string): PracticeState {
+  return { ...state, studySheets: (state.studySheets ?? []).filter(item => item.key !== key) }
 }
 
 /**
@@ -105,6 +128,7 @@ export function reviewFlashcard(card: Flashcard, grade: ReviewGrade, now: number
   let intervalDays: number
   if (grade === 'again') intervalDays = 0
   else if (grade === 'hard') intervalDays = Math.max(1, Math.round(Math.max(1, card.intervalDays) * 1.2))
+  else if (grade === 'easy') intervalDays = card.repetitions === 0 ? 4 : Math.min(365, Math.max(1, Math.round(Math.max(1, card.intervalDays) * 2.5)))
   else if (card.repetitions === 0) intervalDays = 1
   else if (card.repetitions === 1) intervalDays = 3
   else intervalDays = Math.min(365, Math.max(1, card.intervalDays * 2))

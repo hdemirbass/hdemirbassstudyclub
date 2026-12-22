@@ -3,7 +3,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-typert-protocol'
 
 /** Spaced-repetition result selected by a learner. */
-export type ReviewGrade = 'again' | 'hard' | 'good'
+export type ReviewGrade = 'again' | 'hard' | 'good' | 'easy'
 
 /** A learner-owned flashcard, stored under its Workspace rather than a Session. */
 export interface Flashcard {
@@ -11,6 +11,8 @@ export interface Flashcard {
   readonly front: string
   readonly back: string
   readonly tags: readonly string[]
+  /** Optional AnkiDroid-style deck name; exported as the TSV deck column. */
+  readonly deck?: string | undefined
   readonly createdAt: number
   readonly dueAt: number
   readonly intervalDays: number
@@ -23,6 +25,7 @@ export interface FlashcardDraft {
   readonly front: string
   readonly back: string
   readonly tags?: readonly string[] | undefined
+  readonly deck?: string | undefined
 }
 
 /** One multiple-choice item in an imported or bundled assessment pack. */
@@ -143,6 +146,23 @@ export interface PracticeState {
   readonly flashcards: readonly Flashcard[]
   readonly exams: readonly ExamPack[]
   readonly pdfExams?: readonly PdfExamRecord[] | undefined
+  /** Question-free study PDFs (notes, worksheets, reference sheets) with their resume page. */
+  readonly studySheets?: readonly StudySheetRecord[] | undefined
+}
+
+/**
+ * One question-free study PDF (worksheet, notes, reference sheet) with its reading position.
+ * `key` is `host:<fileName>` for sandbox files or `sheet:<fileName>` for IndexedDB-only uploads.
+ */
+export interface StudySheetRecord {
+  readonly key: string
+  readonly fileName: string
+  readonly title: string
+  readonly origin: ExamOrigin
+  readonly size: number
+  readonly updatedAt: number
+  /** 1-based last page the learner was reading, persisted for calm resume. */
+  readonly lastPage?: number | undefined
 }
 
 /** One Host-backed exam row after merging sandbox files with Workspace metadata and progress. */
@@ -190,6 +210,19 @@ export interface GradePdfExamResponse {
   readonly result: PdfExamResult
 }
 
+/** Result of listing the Workspace's study sheets merged with the sandbox `study-sheets/` scan. */
+export interface ListStudySheetsResponse {
+  readonly sheets: readonly StudySheetRecord[]
+  readonly sandboxAvailable: boolean
+  readonly folderLabel: string
+}
+
+/** Result of storing an uploaded study-sheet PDF on the Host and recording its Workspace metadata. */
+export interface UploadStudySheetResponse {
+  readonly state: PracticeState
+  readonly sheet: StudySheetRecord
+}
+
 /** Request envelope deliberately carries a Session id, never a client-chosen Workspace id. */
 export interface SessionRequest { readonly sessionId: SessionId }
 
@@ -225,5 +258,9 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'exam-engine/invalid-key': {}
     /** The Host could not reach or write to the sandbox exam library folder. */
     'exam-engine/storage-failed': {}
+    /** The uploaded study-sheet payload or name is invalid or attempts to leave the sandbox folder. */
+    'exam-engine/invalid-sheet': {}
+    /** The requested study-sheet file no longer exists in the sandbox sheets folder. */
+    'exam-engine/sheet-not-found': {}
   }
 }

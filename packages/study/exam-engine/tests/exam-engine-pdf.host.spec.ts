@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -431,6 +431,89 @@ describe('ExamEngine service lifecycle and Host-only PDF endpoints', () => {
       .rejects.toMatchObject({ code: 'exam-engine/invalid-file' })
     await expect(harness.engine.readExamPdf({ sessionId: SESSION_ID, fileName: 'missing.pdf' }))
       .rejects.toMatchObject({ code: 'exam-engine/file-not-found' })
+  })
+
+  it('study sheets: uploads into study-sheets/, lists with resume positions, reads bytes, and deletes with strict traversal rejection', async () => {
+    const wsRoot = path.join(tempRoot, 'sheets-workspace')
+    vi.stubEnv('DSH_DESKTOP_WORKSPACE_ROOT', wsRoot)
+    const engine = buildEngine({
+      domain: makeFakeDomain(new Map()),
+      memberships: [{ id: WORKSPACE_ID, sessionIds: [SESSION_ID] }],
+      remoteAllows: () => true,
+    })
+    await mkdir(path.join(wsRoot, 'study-sheets'), { recursive: true })
+
+    // Uploads auto-rename on collision, default the title from the file name, and mirror into state.
+    const first = await engine.uploadStudySheetPdf({ sessionId: SESSION_ID, fileName: 'notes.pdf', dataBase64: PDF_BASE64 })
+    const second = await engine.uploadStudySheetPdf({ sessionId: SESSION_ID, fileName: 'notes.pdf', dataBase64: PDF_BASE64 })
+    expect(first.sheet.key).toBe('host:notes.pdf')
+    expect(first.sheet.title).toBe('notes')
+    expect(first.sheet.origin).toBe('uploaded')
+    expect(second.sheet.fileName).toBe('notes-2.pdf')
+    expect((first.state.studySheets ?? []).map(sheet => sheet.key)).toEqual(['host:notes.pdf'])
+    expect(practiceStateSchema.safeParse(first.state).success).toBe(true)
+    await expect(access(path.join(wsRoot, 'study-sheets', 'notes.pdf'))).resolves.toBeUndefined()
+
+    // Traversal upload names are sanitized to flat safe basenames inside study-sheets/.
+    const tricky = await engine.uploadStudySheetPdf({ sessionId: SESSION_ID, fileName: '../../escape.pdf', dataBase64: PDF_BASE64 })
+    expect(tricky.sheet.fileName).toBe('escape.pdf')
+    await expect(access(path.join(wsRoot, 'study-sheets', 'escape.pdf'))).resolves.toBeUndefined()
+    await expect(access(path.join(wsRoot, 'escape.pdf'))).rejects.toThrow()
+
+    // Empty or oversized uploads hit the shared file limit; non-PDF bytes map to invalid-sheet.
+    await expect(engine.uploadStudySheetPdf({ sessionId: SESSION_ID, fileName: 'e.pdf', dataBase64: '' }))
+      .rejects.toMatchObject({ code: 'exam-engine/file-limit' })
+    await expect(engine.uploadStudySheetPdf({
+      sessionId: SESSION_ID, fileName: 'fake.pdf', dataBase64: Buffer.from('not a pdf at all').toString('base64'),
+    })).rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+
+    // Reading positions persist under both key prefixes and surface through listStudySheets.
+    await engine.saveStudySheetProgress({
+      sessionId: SESSION_ID,
+      record: { key: 'host:notes.pdf', fileName: 'notes.pdf', title: 'notes', origin: 'uploaded', size: first.sheet.size, updatedAt: 1, lastPage: 5 },
+    })
+    await engine.saveStudySheetProgress({
+      sessionId: SESSION_ID,
+      record: { key: 'sheet:idb-only.pdf', fileName: 'idb-only.pdf', title: 'idb-only', origin: 'indexeddb', size: 10, updatedAt: 2 },
+    })
+    const listed = await engine.listStudySheets({ sessionId: SESSION_ID })
+    expect(listed.sandboxAvailable).toBe(true)
+    expect(listed.sheets.map(sheet => sheet.fileName)).toEqual(['escape.pdf', 'idb-only.pdf', 'notes-2.pdf', 'notes.pdf'])
+    expect(listed.sheets.find(sheet => sheet.key === 'host:notes.pdf')?.lastPage).toBe(5)
+
+    // Reads return the binary payload; traversal and missing names map to typed RemoteErrors.
+    const read = await engine.readStudySheetPdf({ sessionId: SESSION_ID, fileName: 'notes.pdf' })
+    expect(read.fileName).toBe('notes.pdf')
+    expect(read.data).toBeInstanceOf(Uint8Array)
+    await expect(engine.readStudySheetPdf({ sessionId: SESSION_ID, fileName: '../outside.pdf' }))
+      .rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+    await expect(engine.readStudySheetPdf({ sessionId: SESSION_ID, fileName: 'missing.pdf' }))
+      .rejects.toMatchObject({ code: 'exam-engine/sheet-not-found' })
+
+    // Progress validation: bad key prefix and out-of-range lastPage are rejected.
+    await expect(engine.saveStudySheetProgress({
+      sessionId: SESSION_ID,
+      record: { key: 'other:notes.pdf', fileName: 'notes.pdf', title: 'notes', origin: 'uploaded', size: 1, updatedAt: 1 },
+    })).rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+    await expect(engine.saveStudySheetProgress({
+      sessionId: SESSION_ID,
+      record: { key: 'host:notes.pdf', fileName: 'notes.pdf', title: 'notes', origin: 'uploaded', size: 1, updatedAt: 1, lastPage: 0 },
+    })).rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+
+    // Deletion: key/file mismatch and traversal file names are rejected before any filesystem write.
+    await expect(engine.deleteStudySheet({ sessionId: SESSION_ID, key: 'host:notes-2.pdf', fileName: 'other.pdf' }))
+      .rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+    await expect(engine.deleteStudySheet({ sessionId: SESSION_ID, key: 'host:../escape.pdf', fileName: '../escape.pdf' }))
+      .rejects.toMatchObject({ code: 'exam-engine/invalid-sheet' })
+    await expect(access(path.join(wsRoot, 'study-sheets', 'escape.pdf'))).resolves.toBeUndefined()
+
+    const deleted = await engine.deleteStudySheet({ sessionId: SESSION_ID, key: 'host:notes-2.pdf', fileName: 'notes-2.pdf' })
+    await expect(access(path.join(wsRoot, 'study-sheets', 'notes-2.pdf'))).rejects.toThrow()
+    expect((deleted.studySheets ?? []).some(sheet => sheet.key === 'host:notes-2.pdf')).toBe(false)
+    // IndexedDB-only keys never touch the filesystem.
+    const deletedIdb = await engine.deleteStudySheet({ sessionId: SESSION_ID, key: 'sheet:idb-only.pdf', fileName: 'idb-only.pdf' })
+    expect((deletedIdb.studySheets ?? []).some(sheet => sheet.key === 'sheet:idb-only.pdf')).toBe(false)
+    await expect(access(path.join(wsRoot, 'study-sheets', 'notes.pdf'))).resolves.toBeUndefined()
   })
 
   it('savePdfExamProgress stores host: and idb: records validated by pdfExamRecordSchema and serializes workspace writes', async () => {

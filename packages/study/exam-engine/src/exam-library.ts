@@ -16,8 +16,14 @@ export const STUDY_WORKSPACE_FOLDER = 'hdemirbassstudyclub-workspace' as const
 /** Subfolder that holds local `.pdf` and validated `.json` exams. */
 export const EXAMS_FOLDER = 'exams' as const
 
+/** Subfolder that holds question-free study PDFs (notes, worksheets, reference sheets). */
+export const STUDY_SHEETS_FOLDER = 'study-sheets' as const
+
 /** Readable display label for the default sandbox exam directory. */
 export const DEFAULT_EXAMS_FOLDER_LABEL = 'Documents/hdemirbassstudyclub-workspace/exams' as const
+
+/** Readable display label for the default sandbox study-sheet directory. */
+export const DEFAULT_STUDY_SHEETS_FOLDER_LABEL = 'Documents/hdemirbassstudyclub-workspace/study-sheets' as const
 
 /** Maximum accepted PDF size (64 MiB), comfortably inside the Gateway's RPC body budget. */
 export const MAX_PDF_BYTES = 64 * 1024 * 1024
@@ -70,6 +76,23 @@ export function resolveStudyExamsRoot(options: {
     workspaceDir = path.resolve(path.join(options.homeDir ?? homedir(), 'Documents', STUDY_WORKSPACE_FOLDER))
   }
   return path.join(workspaceDir, EXAMS_FOLDER)
+}
+
+/**
+ * Resolve the absolute `.../hdemirbassstudyclub-workspace/study-sheets` directory on the Host.
+ * Shares the desktop workspace root with `resolveStudyExamsRoot` and follows the same rules.
+ * @param options - path resolution options
+ * @returns - formatted result string
+ */
+export function resolveStudySheetsRoot(options: {
+  readonly workspaceRoot?: string
+  readonly env?: Readonly<Record<string, string | undefined>>
+  readonly homeDir?: string
+} = {}): string {
+  return path.join(
+    path.dirname(resolveStudyExamsRoot(options)),
+    STUDY_SHEETS_FOLDER,
+  )
 }
 
 /** Characters forbidden in file names on both Windows and POSIX hosts. */
@@ -180,14 +203,17 @@ function mapFsError(error: unknown): ExamLibraryError {
   return new ExamLibraryError('unavailable', 'The exam library folder could not complete that operation.', error)
 }
 
-/** Filesystem facade over one canonical sandbox `exams/` directory. */
+/** Filesystem facade over one canonical sandbox `exams/` (or `study-sheets/`) directory. */
 export class ExamLibraryStore {
   /** Resolved absolute root folder of the study exam library. */
   readonly rootDir: string
+  /** Whether schema-valid `.json` exam packs are listed (disabled for the question-free sheets folder). */
+  readonly jsonPacks: boolean
   private rootPromise: Promise<string> | undefined
 
-  constructor(rootDir: string) {
+  constructor(rootDir: string, options: { readonly jsonPacks?: boolean } = {}) {
     this.rootDir = path.resolve(rootDir)
+    this.jsonPacks = options.jsonPacks ?? true
   }
 
   /** Create (if needed) and canonicalize the sandbox root once per instance. */
@@ -229,7 +255,7 @@ export class ExamLibraryStore {
   }
 
   /**
-   * List `.pdf` files and schema-valid `.json` exam packs directly inside `exams/`.
+   * List `.pdf` files (and schema-valid `.json` exam packs when enabled) directly inside the sandbox root.
    * Subfolders, symlinks, hidden files, and oversized or invalid JSON files are ignored.
    * @returns - promise resolving to the operation result
    */
@@ -249,6 +275,7 @@ export class ExamLibraryStore {
             items.push({ name, kind: 'pdf', size: info.size, modifiedAt: Math.round(info.mtimeMs) })
             continue
           }
+          if (!this.jsonPacks) continue
           if (info.size <= 0 || info.size > MAX_JSON_FILE_BYTES) continue
           const text = await readFile(full, 'utf8')
           const decoded: unknown = JSON.parse(text)
