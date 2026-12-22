@@ -275,7 +275,7 @@ export function CharacterStudio({ open, onClose, library, t, embedded = false }:
           role: raw.role,
           personality: raw.personality,
           moods,
-          ...(typeof raw.voiceId === 'string' && raw.voiceId.length > 0 ? { voiceId: raw.voiceId } : {}),
+          ...('voiceId' in raw && typeof raw.voiceId === 'string' && raw.voiceId.length > 0 ? { voiceId: raw.voiceId } : {}),
           ...(avatar === undefined ? {} : { avatar }),
         })
       }
