@@ -677,7 +677,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * @param options - optional cancellation.
    * @returns whether the session existed (pending or durably stored) and was removed.
    */
-  async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+  override async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
     options?.signal?.throwIfAborted()
     await this.ensureRootEncoding()
     options?.signal?.throwIfAborted()
