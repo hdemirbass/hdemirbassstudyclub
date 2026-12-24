@@ -31,11 +31,13 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
       optionalDependencies?: Record<string, string>
       peerDependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: unknown; platforms?: DshBundleManifest['platforms'] } }
+      hsc?: { bundle?: { patch?: unknown; platforms?: DshBundleManifest['platforms'] } }
     }
     if (manifests.has(manifest.name)) throw new Error(`duplicate workspace package ${manifest.name}`)
     const runtime = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
-    manifests.set(manifest.name, { path, private: manifest.private === true, bundle: manifest.dsh?.bundle?.patch !== undefined,
-      ...manifest.dsh?.bundle?.platforms === undefined ? {} : { platforms: manifest.dsh.bundle.platforms },
+    const declaredBundle = manifest.hsc?.bundle ?? manifest.dsh?.bundle
+    manifests.set(manifest.name, { path, private: manifest.private === true, bundle: declaredBundle?.patch !== undefined,
+      ...declaredBundle?.platforms === undefined ? {} : { platforms: declaredBundle.platforms },
       runtime: runtime.flatMap(section => Object.keys(manifest[section] ?? {})) })
   }
   const visited = new Set<string>()

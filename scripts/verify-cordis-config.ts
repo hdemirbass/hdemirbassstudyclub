@@ -25,6 +25,7 @@ export interface PackageManifest {
   devDependencies?: Record<string, string>
   optionalDependencies?: Record<string, string>
   dsh?: { bundle?: DshBundleManifest }
+  hsc?: { bundle?: DshBundleManifest }
 }
 
 export interface PluginReference {
@@ -107,13 +108,14 @@ function validateClientHalvesDeclared(): string[] {
     const manifest = readManifest(manifestPath) as PackageManifest & {
       exports?: Record<string, unknown>
       dsh?: { client?: unknown }
+      hsc?: { client?: unknown }
     }
     const shipsClient = manifest.exports !== undefined && Object.hasOwn(manifest.exports, './client')
-    const declaresClient = manifest.dsh?.client !== undefined
+    const declaresClient = (manifest.hsc?.client ?? manifest.dsh?.client) !== undefined
     if (shipsClient === declaresClient) return []
     return [shipsClient
-      ? `${manifestPath}: exports "./client" but declares no dsh.client, so its browser half is never served`
-      : `${manifestPath}: declares dsh.client but exports no "./client" entry to serve`]
+      ? `${manifestPath}: exports "./client" but declares no client section (hsc.client or dsh.client), so its browser half is never served`
+      : `${manifestPath}: declares a client section (hsc.client or dsh.client) but exports no "./client" entry to serve`]
   })
 }
 
@@ -142,8 +144,10 @@ function validatePresetPlaneSeparation(): string[] {
   // layer is its host patch followed by one patch file per shipped preset.
   const hostFile = 'packages/bundle/base/cordis.patch.yml'
   const overlayDir = 'packages/bundle/web-app'
-  const overlayManifest = JSON.parse(readFileSync(resolve(root, overlayDir, 'package.json'), 'utf8')) as { dsh: { bundle: DshBundleManifest } }
-  const overlayFiles = bundlePatchFiles(overlayManifest.dsh.bundle).map(file => `${overlayDir}/${file.replace(/^\.\//, '')}`)
+  const overlayManifest = JSON.parse(readFileSync(resolve(root, overlayDir, 'package.json'), 'utf8')) as { dsh?: { bundle?: DshBundleManifest }; hsc?: { bundle?: DshBundleManifest } }
+  const overlayBundle = overlayManifest.hsc?.bundle ?? overlayManifest.dsh?.bundle
+  if (overlayBundle === undefined) throw new Error(`verify-cordis-config: ${overlayDir} declares no bundle section (hsc.bundle or dsh.bundle)`)
+  const overlayFiles = bundlePatchFiles(overlayBundle).map(file => `${overlayDir}/${file.replace(/^\.\//, '')}`)
   const disabled = new Set<string>()
   const overlayRows = new Set<string>()
   for (const file of overlayFiles) {
@@ -277,7 +281,7 @@ function validateAppResolution(): string[] {
   for (const manifestPath of bundleManifests) {
     const bundleDir = manifestPath.replace(/\/package\.json$/, '')
     const manifest = readManifest(manifestPath)
-    const bundle = manifest.dsh?.bundle
+    const bundle = manifest.hsc?.bundle ?? manifest.dsh?.bundle
     if (bundle === undefined) continue
     const patchFiles = new Set(bundlePatchPaths(resolve(root, bundleDir), bundle)
       .map(file => relative(root, file).replaceAll('\\', '/')))
@@ -383,7 +387,7 @@ function packageTestManifestPath(file: string): string | undefined {
  */
 export function bundleManifestPaths(repoRoot: string = root): string[] {
   return globSync('packages/*/*/package.json', { cwd: repoRoot })
-    .filter(path => readManifest(path, repoRoot).dsh?.bundle?.patch !== undefined)
+    .filter(path => { const manifest = readManifest(path, repoRoot); return (manifest.hsc?.bundle ?? manifest.dsh?.bundle)?.patch !== undefined })
     .map(path => path.replaceAll('\\', '/'))
     .sort()
 }

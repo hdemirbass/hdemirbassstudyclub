@@ -69,15 +69,15 @@ export function isScannedSource(file: string, clientExperimental: ReadonlySet<st
  * List `packages/experimental/*` packages with a Client half.
  * @param repoRoot - repository root.
  * @param files - repository-relative tracked and unignored paths.
- * @returns directory names whose `package.json` declares `dsh.client`.
+ * @returns directory names whose `package.json` declares a client section (`hsc.client` or legacy `dsh.client`).
  */
 function experimentalClientPackages(repoRoot: string, files: readonly string[]): Set<string> {
   const names = new Set<string>()
   for (const file of files) {
     const name = /^packages\/experimental\/([^/]+)\/package\.json$/u.exec(file)?.[1]
     if (name === undefined || !existsSync(resolve(repoRoot, file))) continue
-    const manifest = JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { dsh?: { client?: unknown } }
-    if (manifest.dsh?.client !== undefined) names.add(name)
+    const manifest = JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { dsh?: { client?: unknown }; hsc?: { client?: unknown } }
+    if ((manifest.hsc?.client ?? manifest.dsh?.client) !== undefined) names.add(name)
   }
   return names
 }

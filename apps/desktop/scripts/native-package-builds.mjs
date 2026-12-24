@@ -66,8 +66,9 @@ export function nativePackageBuildAt(root) {
   const manifestPath = join(root, 'package.json')
   if (!existsSync(manifestPath)) return undefined
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  if (manifest.dsh?.native === undefined || typeof manifest.name !== 'string' || !manifest.name.startsWith(NATIVE_PACKAGE_PREFIX)) return undefined
-  return { name: manifest.name, root, ...nativeDeclaration(manifest.name, manifest.dsh.native) }
+  const declaration = manifest.hsc?.native ?? manifest.dsh?.native
+  if (declaration === undefined || typeof manifest.name !== 'string' || !manifest.name.startsWith(NATIVE_PACKAGE_PREFIX)) return undefined
+  return { name: manifest.name, root, ...nativeDeclaration(manifest.name, declaration) }
 }
 
 /**

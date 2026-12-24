@@ -119,6 +119,9 @@ export interface PackageManifest {
   dsh?: {
     bundle?: DshBundleManifest
   }
+  hsc?: {
+    bundle?: DshBundleManifest
+  }
 }
 
 /** Node package export target: a path, a fallback list, a conditional map, or an exclusion. */
@@ -340,7 +343,7 @@ export function expectedDshPackageFiles(manifest: PackageManifest, detailFiles: 
     if (target?.startsWith('./') && target.endsWith('.json')) localeFiles.add(target.slice(2))
   }
   const browserClient = exportDefault(manifest, './client')
-  const bundle = manifest.dsh?.bundle
+  const bundle = manifest.hsc?.bundle ?? manifest.dsh?.bundle
   const bundleFiles = bundle === undefined ? [] : bundlePatchFiles(bundle).map(file => file.replace(/^\.\//, ''))
   const extras = [
     ...bundleFiles,

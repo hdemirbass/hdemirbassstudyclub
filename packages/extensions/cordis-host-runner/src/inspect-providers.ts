@@ -69,7 +69,7 @@ export function hostInspectProviders(ctx: Context): HostCordisInspectProviderReg
     ),
     registration(
       'Runtime',
-      'Running DSH version, the version that plugin engines.dsh ranges and DSH peer dependencies are checked against.',
+      'Running HSC version, the version that plugin engines.hsc (else legacy engines.dsh) ranges and HSC peer dependencies are checked against.',
       'getVersion',
       () => ({ version: getDshRuntimeVersion() }),
       undefined,
