@@ -722,10 +722,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const dir = join(home, 'profiles', 'rescue')
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
         dependencies: Record<string, string>
-        dsh: { profile: { bundles: string[] } }
+        dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(manifest.dependencies).toEqual({})
-      expect(manifest.dsh.profile).toEqual({
+      expect((manifest.hsc ?? manifest.dsh)?.profile).toEqual({
         bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
       })
       expect(readFileSync(join(dir, 'cordis.patch.yml'), 'utf8')).toContain('[]')
@@ -923,14 +923,14 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     try {
       await waitForFile(fixture.settled)
       await withFileLock(manifestPath, async () => {
-        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-        manifest.dsh.profile.bundles.push('extra-bundle')
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
+        ;(manifest.hsc ?? manifest.dsh)!.profile.bundles.push('extra-bundle')
         await writeFileAtomic(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
       })
       await waitForFile(mounted)
       await withFileLock(manifestPath, async () => {
-        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-        manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter(name => name !== 'extra-bundle')
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
+        ;(manifest.hsc ?? manifest.dsh)!.profile.bundles = (manifest.hsc ?? manifest.dsh)!.profile.bundles.filter(name => name !== 'extra-bundle')
         await writeFileAtomic(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
       })
       await waitForFile(unmounted)
@@ -1120,10 +1120,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(result.exitCode).toBe(0)
       const manifest = JSON.parse(readFileSync(join(home, 'profiles', 'anchor', 'package.json'), 'utf8')) as {
         dependencies: Record<string, string>
-        dsh: { profile: { bundles: string[] } }
+        dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(manifest.dependencies)).toEqual(['anchored-bundle'])
-      expect(manifest.dsh.profile.bundles).toContain('anchored-bundle')
+      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toContain('anchored-bundle')
 
       const removed = await runBuiltBin(
         ['plugin', '--profile', 'anchor', 'remove', 'anchored-bundle'],
@@ -1135,10 +1135,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         readFileSync(join(home, 'profiles', 'anchor', 'package.json'), 'utf8'),
       ) as {
         dependencies?: Record<string, string>
-        dsh: { profile: { bundles: string[] } }
+        dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(afterRemove.dependencies ?? {})).toEqual([])
-      expect(afterRemove.dsh.profile.bundles).not.toContain('anchored-bundle')
+      expect((afterRemove.hsc ?? afterRemove.dsh)?.profile.bundles).not.toContain('anchored-bundle')
     } finally {
       rmSync(home, { recursive: true, force: true })
       rmSync(checkout, { recursive: true, force: true })
@@ -1161,29 +1161,29 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         'plugin', '--profile', 'alias', 'add', `bundle-alias@file:${bundle}`, `file:${library}`,
       ], { DSH_HOME: home }, home)
       expect(added.code).toBe(0)
-      expect(added.stderr).toContain('ordinary-library declares no dsh.bundle — installed as a plain dependency, not a profile layer')
+      expect(added.stderr).toContain('ordinary-library declares no hsc.bundle (or legacy dsh.bundle) — installed as a plain dependency, not a profile layer')
       const manifestPath = join(home, 'profiles', 'alias', 'package.json')
       const installed = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
         dependencies: Record<string, string>
-        dsh: { profile: { bundles: string[] } }
+        dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(installed.dependencies).sort()).toEqual(['bundle-alias', 'ordinary-library'])
-      expect(installed.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base', 'bundle-alias'])
-      installed.dsh.profile.bundles = ['@deepseek-ai/dsh-base']
+      expect((installed.hsc ?? installed.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base', 'bundle-alias'])
+      ;(installed.hsc ?? installed.dsh)!.profile.bundles = ['@deepseek-ai/dsh-base']
       writeFileSync(manifestPath, JSON.stringify(installed))
       const refreshed = await runBuiltBin(['plugin', '--profile', 'alias', 'root'], { DSH_HOME: home }, home)
       expect(refreshed.code).toBe(0)
-      expect(refreshed.stderr).not.toContain('declares no dsh.bundle')
-      const active = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(active.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect(refreshed.stderr).not.toContain('declares no hsc.bundle')
+      const active = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
+      expect((active.hsc ?? active.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
       const removed = await runBuiltBin(['plugin', '--profile', 'alias', 'remove', 'bundle-alias'], { DSH_HOME: home }, home)
       expect(removed.code).toBe(0)
       const remaining = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
         dependencies: Record<string, string>
-        dsh: { profile: { bundles: string[] } }
+        dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(remaining.dependencies)).toEqual(['ordinary-library'])
-      expect(remaining.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect((remaining.hsc ?? remaining.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -1206,8 +1206,8 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       writeFileSync(join(installed, 'package.json'), JSON.stringify({ name: 'late-bundle', version: '1.0.0' }))
       const first = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DSH_HOME: home })
       expect(first.code).toBe(0)
-      let manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(manifest.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      let manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
+      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
       // v2: the installed package now declares dsh.bundle (an update landed).
       writeFileSync(join(installed, 'package.json'), JSON.stringify({
         name: 'late-bundle', version: '2.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
@@ -1215,8 +1215,8 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       writeFileSync(join(installed, 'cordis.patch.yml'), '[]\n')
       const second = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DSH_HOME: home })
       expect(second.code).toBe(0)
-      manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(manifest.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
+      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

@@ -151,7 +151,7 @@ describe('Study Stage slot recovery', () => {
     await act(async () => { save.click() })
     const library = readCharacterLibrary()
     const custom = library.characters.find(character => character.name === 'Mood Test Guide')
-    expect(custom?.moods.disappointed).toMatch(/^dsh-character-image:/u)
+    expect(custom?.moods.disappointed).toMatch(/^hsc-character-image:/u)
     expect(localStorage.getItem('characters/library.v1')).not.toContain('data:image/png')
     expect(errors.join('\n')).not.toMatch(/#185|Maximum update depth|Cannot set properties of null.*value|at upload/iu)
   })

@@ -21,6 +21,7 @@ export interface Manifest {
   readonly engines?: unknown
   readonly peerDependencies?: unknown
   readonly dsh?: { readonly bundle?: unknown }
+  readonly hsc?: { readonly bundle?: unknown }
 }
 
 /** Depth limit of the fallback scan, counted in directories below the repository root. */
@@ -54,12 +55,12 @@ export async function readManifest(files: PackageFiles, dir: string): Promise<Ma
 }
 
 /**
- * Whether a manifest declares a DSH bundle.
+ * Whether a manifest declares an HSC bundle.
  * @param manifest - parsed manifest, or undefined for a directory without one.
- * @returns true when `dsh.bundle` is an object whose `patch` is a string or an array of strings.
+ * @returns true when `hsc.bundle` (or legacy `dsh.bundle`) is an object whose `patch` is a string or an array of strings.
  */
 export function isBundle(manifest: Manifest | undefined): boolean {
-  const bundle = manifest?.dsh?.bundle
+  const bundle = manifest?.hsc?.bundle ?? manifest?.dsh?.bundle
   if (!isObject(bundle)) return false
   return typeof bundle.patch === 'string' || (Array.isArray(bundle.patch) && bundle.patch.every(file => typeof file === 'string'))
 }
@@ -75,7 +76,7 @@ export function isPrivate(manifest: Manifest | undefined): boolean {
 
 /** Whether installation reads `range` as a SemVer range; an empty range and other `workspace:` ranges never match. */
 const valid = (range: string): boolean => range !== '' && !range.startsWith('workspace:') && semver.validRange(range) !== null
-const invalidRange = (range: string): Error => new Error(`DSH range ${JSON.stringify(range)} is not a valid SemVer range`)
+const invalidRange = (range: string): Error => new Error(`HSC range ${JSON.stringify(range)} is not a valid SemVer range`)
 
 /** Most `||` alternatives the conjunction of DSH peer ranges may produce; a version needing more is not listed. */
 const MAX_RANGE_ALTERNATIVES = 256
@@ -91,7 +92,7 @@ const MAX_RANGE_ALTERNATIVES = 256
  *   with every DSH version: an empty, `workspace:`, or invalid range, or ranges that no version satisfies together.
  */
 export function dshRange(manifest: Manifest): string | undefined | Error {
-  const declared = isObject(manifest.engines) ? manifest.engines.dsh : undefined
+  const declared = isObject(manifest.engines) ? manifest.engines.hsc ?? manifest.engines.dsh : undefined
   const ranges = typeof declared === 'string' ? [declared]
     : Object.entries(isObject(manifest.peerDependencies) ? manifest.peerDependencies : {})
       .flatMap(([name, range]) => DSH_PEER.test(name) && typeof range === 'string' && !CURRENT_DSH.has(range) ? [range] : [])
@@ -108,7 +109,7 @@ export function dshRange(manifest: Manifest): string | undefined | Error {
     combinations = combinations.flatMap(prefix => alternatives.map(alternative => [...new Set([...prefix, ...alternative])]))
       .filter(combination => semver.minVersion(new semver.Range(combination.join(' ') || '*', { includePrerelease: true })) !== null)
   }
-  if (combinations.length === 0) return new Error(`no DSH version satisfies ${used.length === 1 ? 'the DSH range' : 'every DSH peer range'}: ${used.join(', ')}`)
+  if (combinations.length === 0) return new Error(`no HSC version satisfies ${used.length === 1 ? 'the HSC range' : 'every HSC peer range'}: ${used.join(', ')}`)
   const written = [...new Set(combinations.map(combination => combination.join(' ') || '*'))]
   if (written.includes('*')) return undefined
   return used.length === 1 ? used[0] : written.join(' || ')

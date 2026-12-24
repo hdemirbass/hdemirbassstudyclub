@@ -123,10 +123,21 @@ describe('dsh-base bundle', () => {
       if (expression === undefined) throw new Error(`${id} must gate on a !!js disabled expression`)
       // pwsh-sandbox gates on platform + desktop profile alone; every other
       // shell entry additionally requires the explicit env opt-in on Desktop.
-      if (id !== 'pwsh-sandbox') expect(expression).toContain("process.env?.DSH_AI_LOCAL_SHELL !== '1'")
+      if (id !== 'pwsh-sandbox') {
+        expect(expression).toContain('process.env?.HSC_AI_LOCAL_SHELL')
+        expect(expression).toContain("process.env?.DSH_AI_LOCAL_SHELL")
+      }
       const scope = { process: { platform, env: env === undefined ? {} : { DSH_AI_LOCAL_SHELL: env } }, ctx: desktopCtx }
       expect(Boolean(evaluate(scope, expression)), `${id} desktop ${platform} env=${String(env)}`).toBe(disabled)
     }
+    // The HSC alias opts in on its own, and wins over a legacy DSH value.
+    const pwshLocal = rows.find(candidate => candidate.id === 'pwsh-local')!
+    const pwshLocalExpression = (pwshLocal.disabled as { __jsExpr?: string }).__jsExpr!
+    const evalPwshLocal = (env: Record<string, string>): boolean =>
+      Boolean(evaluate({ process: { platform: 'win32', env }, ctx: desktopCtx }, pwshLocalExpression))
+    expect(evalPwshLocal({ HSC_AI_LOCAL_SHELL: '1' })).toBe(false)
+    expect(evalPwshLocal({ HSC_AI_LOCAL_SHELL: '0', DSH_AI_LOCAL_SHELL: '1' })).toBe(true)
+    expect(evalPwshLocal({ DSH_AI_LOCAL_SHELL: '1' })).toBe(false)
     // Non-desktop hosts are unaffected: the platform fact alone decides.
     for (const [id, expression] of rows
       .filter(row => ['bash-sandbox', 'pwsh-sandbox', 'pwsh-local', 'tool-bash', 'tool-pwsh'].includes(String(row.id)))

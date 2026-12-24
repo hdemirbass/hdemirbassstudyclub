@@ -154,7 +154,7 @@ describe('engines.dsh', () => {
   })
 
   it.each([null, [], {}, 1, false, undefined])('rejects a non-string engines.dsh: %j', (value) => {
-    expect(() => engines(value, passingPeers)).toThrow('Plugin manifest engines.dsh must be a string')
+    expect(() => engines(value, passingPeers)).toThrow('Plugin manifest engines.hsc (or legacy engines.dsh) must be a string')
   })
 
   it('falls back to peers when engines has no own dsh member', () => {

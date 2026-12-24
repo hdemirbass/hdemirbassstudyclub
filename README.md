@@ -1,16 +1,16 @@
-# DeepSeek Harness
+# HSC (hdemirbassstudyclub)
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+HSC (hdemirbassstudyclub) is a study-focused open-source agent harness developed by [hdemirbass](https://github.com/hdemirbass). It is a fork of DeepSeek Harness (`dsh`) by [DeepSeek AI](https://deepseek.com), kept under the upstream MIT license in [LICENSE-DEEPSEEK-MIT](LICENSE-DEEPSEEK-MIT).
 
 It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+Documentation: [docs/user/guide/index.md](docs/user/guide/index.md)
 
 ## Developer preview
 
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+HSC is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
 Review the [safety notice](SAFETY.md) before running the project.
 
@@ -31,8 +31,8 @@ The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it
 To run from a repository checkout:
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/hdemirbass/hdemirbassstudyclub.git
+cd hdemirbassstudyclub
 pnpm install
 pnpm run build
 pnpm dsh web
@@ -42,9 +42,8 @@ pnpm dsh web
 
 ## Community and support
 
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
+- Submit feedback or bug reports through [GitHub Issues](https://github.com/hdemirbass/hdemirbassstudyclub/issues).
 - Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
 
 ## Contributing
 
@@ -72,6 +71,6 @@ For agents, follow [AGENTS.md](AGENTS.md).
 
 ## License
 
-[MIT](LICENSE)
+This fork is [MIT](LICENSE)-licensed. The upstream DeepSeek Harness MIT license is preserved verbatim in [LICENSE-DEEPSEEK-MIT](LICENSE-DEEPSEEK-MIT).
 
 Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

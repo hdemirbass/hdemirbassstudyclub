@@ -54,10 +54,11 @@ function satisfies(runtimeVersion: string, range: string): boolean {
 
 function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
   const engines = Object.hasOwn(fields, 'engines') ? objectOf(fields.engines, 'Plugin manifest engines') : {}
-  if (Object.hasOwn(engines, 'dsh')) {
-    const range = engines.dsh
-    if (typeof range !== 'string') throw new Error('Plugin manifest engines.dsh must be a string')
-    return satisfies(runtimeVersion, range) ? {} : { 'engines.dsh': range }
+  const engineField = Object.hasOwn(engines, 'hsc') ? 'hsc' : Object.hasOwn(engines, 'dsh') ? 'dsh' : undefined
+  if (engineField !== undefined) {
+    const range = engines[engineField]
+    if (typeof range !== 'string') throw new Error('Plugin manifest engines.hsc (or legacy engines.dsh) must be a string')
+    return satisfies(runtimeVersion, range) ? {} : { [`engines.${engineField}`]: range }
   }
   if (!Object.hasOwn(fields, 'peerDependencies')) return {}
   const dependencies = objectOf(fields.peerDependencies, 'Plugin manifest peerDependencies')

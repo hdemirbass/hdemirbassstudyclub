@@ -202,7 +202,7 @@ it('preserves malformed platform metadata errors without selecting the installed
       dsh: { bundle: { patch: './cordis.patch.yml', platforms: ['macos'] } } }))
   }
   await expect(runProfilePnpm(context, ['add', 'malformed'], { execution: 'service', outputBytes: 8192 }))
-    .rejects.toThrow('dsh.bundle.platforms must be a nonempty list of Node platform names')
+    .rejects.toThrow('hsc.bundle.platforms (or legacy dsh.bundle.platforms) must be a nonempty list of Node platform names')
   expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual([])
 })
 

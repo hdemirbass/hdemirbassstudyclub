@@ -101,8 +101,11 @@ describe('the shipped shell composition (real bundle layers)', () => {
 
 describe('shipped agent presets gate both shell tools by platform', () => {
   const webBundle = fileURLToPath(new URL('../../../packages/bundle/web-app/', import.meta.url))
-  const webManifest = JSON.parse(readFileSync(join(webBundle, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }
-  const presetRows = composeEntries([bundlePatchPaths(webBundle, webManifest.dsh.bundle).flatMap(file =>
+  const webManifest = JSON.parse(readFileSync(join(webBundle, 'package.json'), 'utf8')) as {
+    dsh?: { bundle: { patch: string[] } }
+    hsc?: { bundle: { patch: string[] } }
+  }
+  const presetRows = composeEntries([bundlePatchPaths(webBundle, (webManifest.hsc ?? webManifest.dsh)!.bundle).flatMap(file =>
     parseEntryYaml(readFileSync(file, 'utf8')) as import('@deepseek-ai/cordis-plugin-include').PatchOptions[])])
 
   const definitions = presetRows.filter(row => row.name === '@deepseek-ai/dsh-agent-preset').map(row => row.config as import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition)

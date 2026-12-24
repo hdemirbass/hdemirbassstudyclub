@@ -7,6 +7,7 @@ import { DesktopUpdateSettings, type DesktopUpdateConfigVersion } from './update
 import { DesktopSettingsFile, isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
+import { migrateLegacyHome } from '@deepseek-ai/dsh-home-paths'
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -400,6 +401,9 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
 }
 
 async function main(): Promise<void> {
+  // One-time, best-effort copy of a legacy ~/.dsh home into ~/.hsc before any
+  // Host or settings path resolves; explicit HSC_HOME/DSH_HOME homes are untouched.
+  await migrateLegacyHome()
   const desktopSettings = await readDesktopSettings(app.getPath('userData'), defaultStudyWorkspaceRoot(app.getPath('documents')))
   // The active global root fails closed when it does not exist, so the default Study Workspace
   // is created before the Host starts. A creation failure leaves the saved root unchanged and
@@ -432,7 +436,7 @@ async function main(): Promise<void> {
   const prepareHostEnvironment = async (): Promise<void> => {
     hostEnvironment = applyAiLocalShellEnvironment(
       await loginShell,
-      resolveAiLocalShellEnabled(desktopSettings.aiLocalShellEnabled, process.env.DSH_AI_LOCAL_SHELL),
+      resolveAiLocalShellEnabled(desktopSettings.aiLocalShellEnabled, process.env.HSC_AI_LOCAL_SHELL ?? process.env.DSH_AI_LOCAL_SHELL),
     )
   }
   let quitting = false
@@ -939,14 +943,14 @@ async function main(): Promise<void> {
     const requested = new URL(details.url)
     if (requested.host !== target.host || requested.protocol !== (target.protocol === 'https:' ? 'wss:' : 'ws:')) { callback({}); return }
     const headers = Object.fromEntries(Object.entries(details.requestHeaders).map(([name, value]) => [name.toLowerCase(), value]))
-    if (headers.origin !== 'dsh-app://app') { callback({ cancel: true }); return }
+    if (headers.origin !== 'hsc-app://app') { callback({ cancel: true }); return }
     callback({ requestHeaders: { ...headers, origin: target.origin, cookie: hostCookie, 'sec-fetch-site': 'same-origin' } })
   })
 
   const assertMainApplication = (event: IpcMainInvokeEvent): BrowserWindow => {
     const owner = mainWindow
     if (owner === undefined || event.sender !== owner.webContents || event.senderFrame !== owner.webContents.mainFrame
-      || !event.senderFrame.url.startsWith('dsh-app://app/')) throw new Error('Rejected Platform command')
+      || !event.senderFrame.url.startsWith('hsc-app://app/')) throw new Error('Rejected Platform command')
     return owner
   }
   installFileActions(assertMainApplication, () => hostUrl)

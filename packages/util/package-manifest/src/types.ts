@@ -24,11 +24,17 @@ export interface DshPackageManifest {
   peerDependencies?: Record<string, string>
   /** Runtime requirements; DSH compatibility is declarative until a reader enforces it. */
   engines?: DshEnginesManifest
-  /** DSH-specific author declarations. */
+  /**
+   * Legacy DSH-specific author declarations. Readers merge the preferred
+   * `hsc` section over this one per subkey, so `dsh.*` reads keep working for
+   * manifests published before the rebrand.
+   */
   dsh?: DshManifest
+  /** Preferred HSC-specific author declarations (`hsc.bundle`, `hsc.profile`, `hsc.client`). */
+  hsc?: DshManifest
 }
 
-/** Public author fields under `package.json.dsh`; a package may declare several roles. */
+/** Public author fields under `package.json.hsc` (preferred) or legacy `package.json.dsh`; a package may declare several roles. */
 export interface DshManifest {
   /** Manifest format version, independent of the npm package and Session format versions. */
   manifestVersion?: 1
@@ -57,7 +63,9 @@ export interface PluginLocalizedMeta {
 
 /** Runtime version requirements under `package.json.engines`. */
 export interface DshEnginesManifest {
-  /** Compatible DSH versions as a SemVer range, including an exact version. */
+  /** Compatible HSC (legacy: DSH) versions as a SemVer range, including an exact version. Preferred over `dsh` when both are declared. */
+  hsc?: string
+  /** Legacy compatible DSH versions range; honored when `hsc` is absent. */
   dsh?: string
   /** Compatible Node.js versions. */
   node?: string

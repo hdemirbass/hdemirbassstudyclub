@@ -267,12 +267,13 @@
 
     # AI shell stacks stay unmounted on Desktop unless the owner opted in
     # (Settings → AI Local Shell Access, persisted by the Desktop shell and
-    # projected as DSH_AI_LOCAL_SHELL=1 at Host launch; restart required).
+    # projected as HSC_AI_LOCAL_SHELL=1 (legacy DSH_AI_LOCAL_SHELL also accepted)
+    # at Host launch; restart required).
     # Off (the default) the tools are completely unavailable to the AI; the
     # owner's own manual terminal is a separate surface and never gated here.
     - id: bash-sandbox
       name: '@deepseek-ai/dsh-bash-sandbox'
-      disabled: !!js "process.platform === 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
+      disabled: !!js "process.platform === 'win32' || (ctx.get('profileContext')?.name === 'desktop' && (process.env?.HSC_AI_LOCAL_SHELL ?? process.env?.DSH_AI_LOCAL_SHELL) !== '1')"
       config:
         timeoutMs: 60000
 
@@ -290,7 +291,7 @@
     # off, so ctx.shell has exactly one pwsh executor in every combination.
     - id: pwsh-local
       name: '@deepseek-ai/dsh-pwsh-local'
-      disabled: !!js "process.platform !== 'win32' || ctx.get('profileContext')?.name !== 'desktop' || process.env?.DSH_AI_LOCAL_SHELL !== '1'"
+      disabled: !!js "process.platform !== 'win32' || ctx.get('profileContext')?.name !== 'desktop' || (process.env?.HSC_AI_LOCAL_SHELL ?? process.env?.DSH_AI_LOCAL_SHELL) !== '1'"
 
     - id: approval
       name: '@deepseek-ai/dsh-user-approval'
@@ -316,11 +317,11 @@
 
     - id: tool-bash
       name: '@deepseek-ai/dsh-tool-bash'
-      disabled: !!js "process.platform === 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
+      disabled: !!js "process.platform === 'win32' || (ctx.get('profileContext')?.name === 'desktop' && (process.env?.HSC_AI_LOCAL_SHELL ?? process.env?.DSH_AI_LOCAL_SHELL) !== '1')"
 
     - id: tool-pwsh
       name: '@deepseek-ai/dsh-tool-pwsh'
-      disabled: !!js "process.platform !== 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
+      disabled: !!js "process.platform !== 'win32' || (ctx.get('profileContext')?.name === 'desktop' && (process.env?.HSC_AI_LOCAL_SHELL ?? process.env?.DSH_AI_LOCAL_SHELL) !== '1')"
 
     - id: tool-jobs
       name: '@deepseek-ai/dsh-tool-jobs'

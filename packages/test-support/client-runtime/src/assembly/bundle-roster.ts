@@ -31,6 +31,7 @@ export const WEB_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-base', 
 interface PackageManifest {
   name?: unknown
   dsh?: { bundle?: { patch?: unknown }; client?: unknown }
+  hsc?: { bundle?: { patch?: unknown }; client?: unknown }
 }
 
 /** One bundle: where its package.json is (plugin names resolve from there) and its parsed patch list. */
@@ -88,10 +89,11 @@ export function bundleRoster(
 function readLayer(bundle: string, anchor: string): BundleLayer {
   const manifestPath = locateManifest([anchor], bundle)
   if (manifestPath === undefined) throw new Error(`client-test-runtime: cannot resolve bundle ${bundle} from ${anchor}`)
-  const declared = readManifest(manifestPath).dsh?.bundle?.patch
+  const manifest = readManifest(manifestPath)
+  const declared = (manifest.hsc?.bundle ?? manifest.dsh?.bundle)?.patch
   const files = typeof declared === 'string' ? [declared] : declared
   if (!Array.isArray(files) || !files.every(file => typeof file === 'string')) {
-    throw new Error(`client-test-runtime: bundle ${bundle} declares no dsh.bundle.patch file list in ${manifestPath}`)
+    throw new Error(`client-test-runtime: bundle ${bundle} declares no hsc.bundle.patch file list (or legacy dsh.bundle.patch) in ${manifestPath}`)
   }
   const patches = files.flatMap((patch) => {
     const file = join(dirname(manifestPath), patch)

@@ -60,7 +60,7 @@
     "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
     "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
   },
-  "dsh": {
+  "hsc": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

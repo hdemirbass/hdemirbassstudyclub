@@ -1,20 +1,34 @@
 /**
- * Shared filesystem path helpers for DeepSeek Harness user data.
+ * Shared filesystem path helpers for HSC (hdemirbassstudyclub) user data.
  *
  * @module @deepseek-ai/dsh-home-paths
  */
 
-import { opendir, realpath } from 'node:fs/promises'
+import { readdirSync } from 'node:fs'
+import { cp, mkdir, opendir, realpath, rename, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 
-/** Directory name for the default DeepSeek Harness home under the OS home. */
-export const DSH_HOME_DIR_NAME = '.dsh'
+/** Directory name for the current HSC home under the OS home. */
+export const HSC_HOME_DIR_NAME = '.hsc'
 
-/** Stable user-facing display form for the default DeepSeek Harness home. */
-export const DEFAULT_DSH_HOME_DISPLAY = `~/${DSH_HOME_DIR_NAME}`
+/**
+ * Directory name of the pre-rebrand home. Existing installs keep resolving
+ * there (see {@link defaultDshHome}) until {@link migrateLegacyHome} copies
+ * the tree into `~/.hsc`; the legacy directory itself is never deleted.
+ */
+export const LEGACY_DSH_HOME_DIR_NAME = '.dsh'
 
-/** Environment variable that overrides the default DeepSeek Harness home. */
+/** Directory name for the default HSC home under the OS home. The historical export name is retained for importers. */
+export const DSH_HOME_DIR_NAME = HSC_HOME_DIR_NAME
+
+/** Stable user-facing display form for the default HSC home. */
+export const DEFAULT_DSH_HOME_DISPLAY = `~/${HSC_HOME_DIR_NAME}`
+
+/** Preferred environment variable that overrides the default HSC home. */
+export const HSC_HOME_ENV = 'HSC_HOME'
+
+/** Legacy environment variable that overrides the default home; still honored when `HSC_HOME` is unset. */
 export const DSH_HOME_ENV = 'DSH_HOME'
 
 /** Directory name for the default shared agent configuration root under the OS home. */
@@ -63,12 +77,70 @@ export async function canonicalizeWatchPath(path: string): Promise<string> {
   }
 }
 
+function directoryHasContent(path: string): boolean {
+  try {
+    return readdirSync(path).length > 0
+  } catch {
+    return false
+  }
+}
+
+function firstSet(value: string | undefined): string | undefined {
+  return value !== undefined && value.trim().length > 0 ? value : undefined
+}
+
 /**
- * Resolve the default DeepSeek Harness home using Node's platform path rules.
- * @returns the absolute default harness home path.
+ * Resolve the default HSC home using Node's platform path rules. Fresh
+ * installs resolve to `~/.hsc`. When `~/.hsc` is missing or empty but a
+ * legacy `~/.dsh` holds user data, the legacy directory keeps resolving so
+ * existing sessions, profiles, and settings are never stranded;
+ * {@link migrateLegacyHome} copies that tree forward at startup.
+ * @returns the absolute default HSC home path.
  */
 export function defaultDshHome(): string {
-  return join(homedir(), DSH_HOME_DIR_NAME)
+  const current = join(homedir(), HSC_HOME_DIR_NAME)
+  if (directoryHasContent(current)) return current
+  const legacy = join(homedir(), LEGACY_DSH_HOME_DIR_NAME)
+  return directoryHasContent(legacy) ? legacy : current
+}
+
+/**
+ * Copy a legacy `~/.dsh` home into `~/.hsc` when the current home is missing
+ * or empty, so the rebrand never loses a chat, session, workspace, or
+ * setting. The copy lands in a staging sibling first and is renamed into
+ * place only when complete, so a crash or failure can never leave a partial
+ * `~/.hsc` shadowing the legacy tree; the legacy directory is left untouched
+ * either way. Explicit homes (`$HSC_HOME` / `$DSH_HOME`) and an already
+ * populated `~/.hsc` make this a no-op. Never throws: boot must not fail
+ * because a best-effort migration did.
+ * @param env - environment mapping used to detect explicit home overrides.
+ * @returns the home future resolutions will pick.
+ */
+export async function migrateLegacyHome(
+  env: Record<string, string | undefined> = process.env,
+): Promise<string> {
+  if (firstSet(env[HSC_HOME_ENV]) !== undefined || firstSet(env[DSH_HOME_ENV]) !== undefined) {
+    return resolveDshHome(undefined, env)
+  }
+  const current = join(homedir(), HSC_HOME_DIR_NAME)
+  const legacy = join(homedir(), LEGACY_DSH_HOME_DIR_NAME)
+  if (directoryHasContent(current) || !directoryHasContent(legacy)) return resolveDshHome(undefined, env)
+  const staging = `${current}.staging-${process.pid}`
+  try {
+    await rm(staging, { recursive: true, force: true })
+    await cp(legacy, staging, { recursive: true })
+    if (directoryHasContent(current)) {
+      // Another process populated the current home meanwhile; keep theirs.
+      await rm(staging, { recursive: true, force: true })
+      return current
+    }
+    await mkdir(current, { recursive: true })
+    await rm(current, { recursive: true, force: true })
+    await rename(staging, current)
+  } catch {
+    await rm(staging, { recursive: true, force: true }).catch(() => undefined)
+  }
+  return resolveDshHome(undefined, env)
 }
 
 /**
@@ -122,18 +194,21 @@ function rootDisplay(resolvedRoot: string, defaultRoot: string, defaultLabel: st
 }
 
 /**
- * Resolve the single-root DeepSeek Harness home.
+ * Resolve the single-root HSC home.
  *
- * Precedence, highest first: an explicit configured path, `$DSH_HOME`, then
- * `~/.dsh`. The harness keeps all user data under one root. An empty or
- * whitespace-only `$DSH_HOME` is treated as unset, so a blank override never
- * resolves the home to the current working directory.
- * @param configured - explicit harness-home override, which has highest precedence.
- * @param env - environment mapping used to read `DSH_HOME`.
- * @returns the normalized absolute harness home path.
+ * Precedence, highest first: an explicit configured path, `$HSC_HOME`, the
+ * legacy `$DSH_HOME` (kept working so existing launches and scripts do not
+ * change behavior), then the default home from {@link defaultDshHome}
+ * (`~/.hsc`, or a populated legacy `~/.dsh` until migration copies it
+ * forward). An empty or whitespace-only override is treated as unset, so a
+ * blank override never resolves the home to the current working directory.
+ * @param configured - explicit HSC-home override, which has highest precedence.
+ * @param env - environment mapping used to read `HSC_HOME` / `DSH_HOME`.
+ * @returns the normalized absolute HSC home path.
  */
 export function resolveDshHome(configured?: string, env: Record<string, string | undefined> = process.env): string {
-  return resolveRoot(configured, env, DSH_HOME_ENV, defaultDshHome)
+  const selected = configured ?? firstSet(env[HSC_HOME_ENV]) ?? firstSet(env[DSH_HOME_ENV]) ?? defaultDshHome()
+  return resolve(expandHomePath(selected))
 }
 
 /**
@@ -196,7 +271,7 @@ export type DshHomeCategory = 'config' | 'data' | 'state' | 'cache' | 'backup'
 export interface DshPathLocation {
   /** Category directory to join under. */
   category: DshHomeCategory
-  /** Explicit harness-home override, resolved by {@link resolveDshHome}; omission uses `$DSH_HOME`, then `~/.dsh`. */
+  /** Explicit HSC-home override, resolved by {@link resolveDshHome}; omission uses `$HSC_HOME`, then legacy `$DSH_HOME`, then the default home. */
   dshHome?: string | undefined
 }
 
@@ -214,15 +289,18 @@ export function dshPath(location: DshHomeCategory | DshPathLocation, ...segments
 }
 
 /**
- * Describe a resolved harness home symbolically for user-facing display.
+ * Describe a resolved HSC home symbolically for user-facing display.
  *
- * It never returns an absolute machine path: the default home is labelled
- * `~/.dsh`, and any configured home is labelled `$DSH_HOME`.
+ * It never returns an absolute machine path: the current default home is
+ * labelled `~/.hsc`, a still-unmigrated legacy home `~/.dsh`, and any
+ * configured home `$DSH_HOME`.
  * @param resolvedHome - the absolute path returned by {@link resolveDshHome}.
- * @returns `~/.dsh` for the default home, otherwise `$DSH_HOME`.
+ * @returns the symbolic label for the resolved home.
  */
 export function dshHomeDisplay(resolvedHome: string): string {
-  return rootDisplay(resolvedHome, defaultDshHome(), DEFAULT_DSH_HOME_DISPLAY, DSH_HOME_ENV)
+  if (resolvedHome === resolve(join(homedir(), HSC_HOME_DIR_NAME))) return DEFAULT_DSH_HOME_DISPLAY
+  if (resolvedHome === resolve(join(homedir(), LEGACY_DSH_HOME_DIR_NAME))) return `~/${LEGACY_DSH_HOME_DIR_NAME}`
+  return `$${DSH_HOME_ENV}`
 }
 
 /**

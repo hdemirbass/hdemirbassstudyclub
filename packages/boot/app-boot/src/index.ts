@@ -77,6 +77,8 @@ export {
   reportBundlePluginWarnings,
   resolveBundleDir,
   resolveProfileDir,
+  withPreferredManifestSections,
+  withProfileBundles,
   writeProfileManifest,
   type Profile,
   type ProfileLayer,

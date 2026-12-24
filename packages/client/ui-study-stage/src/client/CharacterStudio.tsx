@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { ChangeEvent, DragEvent as ReactDragEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { TUTOR_MOODS, type TutorMood } from '../characters.ts'
 import type { CharacterLibrary, TutorCharacter } from './character-store.ts'
-import { avatarFor, removeCharacterFromLibrary, saveCharacterLibrary, storeCharacterImage, useCharacterThumbnail } from './character-store.ts'
+import { avatarFor, isCharacterImageReference, removeCharacterFromLibrary, saveCharacterLibrary, storeCharacterImage, useCharacterThumbnail } from './character-store.ts'
 import type { StudyStageTranslate } from './StudyStageView.tsx'
 import css from './CharacterStudio.module.css'
 
@@ -12,7 +12,7 @@ const moods: readonly TutorMood[] = TUTOR_MOODS
 
 async function photoDataUrl(reference: string | undefined): Promise<string | undefined> {
   if (reference === undefined) return undefined
-  if (!reference.startsWith('dsh-character-image:')) return reference.startsWith('data:image/') ? reference : undefined
+  if (!isCharacterImageReference(reference)) return reference.startsWith('data:image/') ? reference : undefined
   const blob = await readCharacterImageForExport(reference)
   if (blob === undefined) return undefined
   return await new Promise<string>((resolve, reject) => {

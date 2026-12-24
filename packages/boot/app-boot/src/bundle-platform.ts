@@ -28,7 +28,7 @@ export function assertBundlePlatform(platforms: unknown, platform: string, facts
   if (platforms === undefined) return
   if (!Array.isArray(platforms) || platforms.length === 0
     || !platforms.every((value): value is string => typeof value === 'string' && (value === 'wsl' || NODE_PLATFORMS.includes(value)))) {
-    throw new Error('dsh.bundle.platforms must be a nonempty list of Node platform names or wsl')
+    throw new Error('hsc.bundle.platforms (or legacy dsh.bundle.platforms) must be a nonempty list of Node platform names or wsl')
   }
   if (!platforms.includes(platform) && !(platforms.includes('wsl') && isWsl({ ...facts, platform })))
     throw new UnsupportedBundlePlatformError(platforms, platform)

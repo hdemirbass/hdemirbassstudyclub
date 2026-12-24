@@ -2,7 +2,7 @@
 
 import { join } from 'node:path'
 import { assertBundlePlatform } from './bundle-platform.ts'
-import { readProfileManifest, resolveBundleDir, writeProfileManifest, type ProfileManifest } from './profile.ts'
+import { readProfileManifest, resolveBundleDir, withProfileBundles, writeProfileManifest, type ProfileManifest } from './profile.ts'
 
 /** Profile directory and installation used by the shared bundle resolver. */
 export interface ProfilePluginLocation {
@@ -87,7 +87,7 @@ export function readProfilePlugins(location: ProfilePluginLocation): ProfilePlug
 export function writeProfileBundles(
   profileDir: string, manifest: ProfileManifest, bundles: readonly string[],
 ): ProfileManifest {
-  const updated = { ...manifest, dsh: { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: [...bundles] } } }
+  const updated = withProfileBundles(manifest, bundles)
   writeProfileManifest(profileDir, updated)
   return updated
 }

@@ -100,7 +100,11 @@ const comboReference = (ids: readonly string[], rev: string): string =>
 /** Derive the assembled browser graph from the same bundle patches and package declarations as `dsh web`. */
 function loadAssembledPlugins(): readonly AssembledPlugin[] {
   const entries = appBoot.composeEntries(BUNDLE_LAYERS.map((layer) => {
-    const declared = (JSON.parse(readFileSync(layer.manifest, 'utf8')) as { dsh: { bundle: { patch: string | string[] } } }).dsh.bundle
+    const parsed = JSON.parse(readFileSync(layer.manifest, 'utf8')) as {
+      dsh?: { bundle: { patch: string | string[] } }
+      hsc?: { bundle: { patch: string | string[] } }
+    }
+    const declared = (parsed.hsc ?? parsed.dsh)!.bundle
     return appBoot.bundlePatchPaths(layer.dir, declared).flatMap(patch => appBoot.loadOverlayPatches('assembled boot', patch))
   }))
   const plugins = new Map<string, AssembledPlugin>()

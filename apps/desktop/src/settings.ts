@@ -18,12 +18,16 @@ export interface DesktopSettings {
 /** Host environment variable that carries the AI local shell opt-in to the Host loader. */
 export const AI_LOCAL_SHELL_ENV_VAR = 'DSH_AI_LOCAL_SHELL'
 
+/** Preferred HSC alias of {@link AI_LOCAL_SHELL_ENV_VAR}; the Host accepts either, HSC first. */
+export const HSC_AI_LOCAL_SHELL_ENV_VAR = 'HSC_AI_LOCAL_SHELL'
+
 /**
  * Resolve AI local shell enablement for a Host launch.
- * The persisted Settings choice wins the default; an explicit `DSH_AI_LOCAL_SHELL=1`
- * launch environment is the only other opt-in. Everything else is OFF.
+ * The persisted Settings choice wins the default; an explicit
+ * `HSC_AI_LOCAL_SHELL=1` (or legacy `DSH_AI_LOCAL_SHELL=1`) launch environment
+ * is the only other opt-in. Everything else is OFF.
  * @param persisted - the persisted Settings toggle value (false when absent or invalid)
- * @param envValue - the launch environment's `DSH_AI_LOCAL_SHELL` value, when present
+ * @param envValue - the launch environment's shell opt-in value (HSC alias taken first), when present
  * @returns whether AI shell tools may mount in the Host
  */
 export function resolveAiLocalShellEnabled(persisted: boolean, envValue: string | undefined): boolean {
@@ -34,12 +38,17 @@ export function resolveAiLocalShellEnabled(persisted: boolean, envValue: string 
  * Project the resolved opt-in onto a Host environment copy.
  * @param env - base Host environment (login-shell environment)
  * @param enabled - resolved opt-in from {@link resolveAiLocalShellEnabled}
- * @returns a copy with `DSH_AI_LOCAL_SHELL=1` set when enabled, otherwise with the variable removed
+ * @returns a copy with the opt-in variables set to `1` when enabled, or removed when disabled
  */
 export function applyAiLocalShellEnvironment(env: NodeJS.ProcessEnv, enabled: boolean): NodeJS.ProcessEnv {
   const next: NodeJS.ProcessEnv = { ...env }
-  if (enabled) next[AI_LOCAL_SHELL_ENV_VAR] = '1'
-  else delete next[AI_LOCAL_SHELL_ENV_VAR]
+  if (enabled) {
+    next[AI_LOCAL_SHELL_ENV_VAR] = '1'
+    next[HSC_AI_LOCAL_SHELL_ENV_VAR] = '1'
+  } else {
+    delete next[AI_LOCAL_SHELL_ENV_VAR]
+    delete next[HSC_AI_LOCAL_SHELL_ENV_VAR]
+  }
   return next
 }
 
