@@ -38,30 +38,10 @@ export function LanguageRow({ t, setLocale, useStore }: LanguageRowComponentProp
     setOpen(false)
   }, [setLocale])
 
-  // The study product's two primary languages are one click apart; the full
-  // catalog menu remains available for users who prefer another shipped language.
-  const productOptions = [
-    { id: 'en', label: t('language.english') },
-    { id: 'tr', label: t('language.turkish') },
-  ] as const
-
   return (
     <div className={css.row}>
       <div className={css.rowText}>
         <div className={css.title}>{t('language.title')}</div>
-      </div>
-      <div className={css.quick} role="group" aria-label={t('language.product')}>
-        {productOptions.map(option => (
-          <button
-            key={option.id}
-            type="button"
-            className={css.quickButton}
-            aria-pressed={active === option.id}
-            onClick={() => { selectLocale(option.id) }}
-          >
-            {option.label}
-          </button>
-        ))}
       </div>
       <Menu
         open={open}

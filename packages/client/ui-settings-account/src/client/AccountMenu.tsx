@@ -51,23 +51,26 @@ export function AccountMenu({
     catch (_error) { setSignOutImpact('unknown'); setOpen(false) }
     finally { setBusy(false) }
   }, [hasRunningAccountTasks])
-  // The plugin's start publishes `loginFailed` before it rejects, so the dialog owns the report.
-  const beginSignIn = useCallback((): void => { setOpen(false); void start().catch(() => undefined) }, [start])
+  const [signInComingSoon, setSignInComingSoon] = useState(false)
   const closeMenu = useCallback((): void => { setOpen(false) }, [])
   const selectMenuItem = useCallback((id: string): void => {
     if (id === 'settings') { setOpen(false); trigger.current?.focus(); openSettings() }
     else if (id === 'contact') { setOpen(false); contactUs() }
-    else if (id === 'signin') beginSignIn()
+    // Account sign-in is not offered yet: the popover entry explains instead
+    // of redirecting into the DeepSeek browser login flow.
+    else if (id === 'signin') { setOpen(false); setSignInComingSoon(true) }
     else void requestSignOut()
-  }, [beginSignIn, contactUs, openSettings, requestSignOut])
+  }, [contactUs, openSettings, requestSignOut])
   const dismissSignInNotice = useCallback((): void => { setSignInNotice(0) }, [])
   const dismissExpiryNotice = useCallback((): void => { setExpiryNotice(false) }, [])
+  const dismissSignInComingSoon = useCallback((): void => { setSignInComingSoon(false) }, [])
   const closeSignIn = useCallback((): void => { showLogin(false) }, [showLogin])
   const signInWithApiKey = useCallback((): void => { showLogin(false); openOnboarding('deepseek-official') }, [openOnboarding, showLogin])
   const closeSignOut = useCallback((): void => { setSignOutImpact(undefined) }, [])
   return <div className={css.root} data-inset={signedIn && wide}>
     {signInNotice > 0 && <Toast key={signInNotice} text={t('modelSignInRequired')} onDone={dismissSignInNotice} />}
     {expiryNotice && <Toast text={t('sessionExpired')} onDone={dismissExpiryNotice} />}
+    {signInComingSoon && <Toast text={t('signInComingSoon')} onDone={dismissSignInComingSoon} />}
     <Menu open={open} side="top" portal autoFocus className={css.anchor} listClassName={signedIn ? undefined : css.signedOutMenu}
       anchor={<button ref={trigger} type="button" className={css.trigger} data-collapsed={!wide} data-signed-out={!signedIn} aria-label={t('menu')}
         aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(value => !value) }}>

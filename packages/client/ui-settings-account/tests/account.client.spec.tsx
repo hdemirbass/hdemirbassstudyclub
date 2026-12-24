@@ -228,25 +228,21 @@ it.each([true, false])('keeps the account inset local through sign-in changes wi
   expect(root?.getAttribute('data-inset')).toBe('false')
 })
 
-it('reports a failed start in the login dialog, not as a sidebar alert', async () => {
+it('reports a visible login failure in the dialog, not as a sidebar alert', async () => {
   const operations = mount({ status: 'signed-out', attempt: null })
   cleanup()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   const links = { usageUrl: 'http://localhost:8081/usage', topUpUrl: 'http://localhost:8081/top_up' }
-  let snapshot: AccountSnapshot = { view: { status: 'signed-out', attempt: null, links }, details: undefined, avatar: undefined, failed: false }
-  // The plugin's start publishes the failure through the account snapshot, then rejects.
-  const start = vi.fn((): Promise<void> => {
-    snapshot = { ...snapshot, loginVisible: true, loginFailed: true }
-    return Promise.reject(new Error('account start failed'))
-  })
+  // A login surfaced as visible + failed: the dialog owns the report. (The
+  // popover's Sign in entry no longer starts this flow — see the next test.)
+  const snapshot: AccountSnapshot = { view: { status: 'signed-out', attempt: null, links }, details: undefined, avatar: undefined, failed: false, loginVisible: true, loginFailed: true }
+  const start = vi.fn((): Promise<void> => Promise.reject(new Error('account start failed')))
   const view = render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     start={start}
     useAccount={selector => selector(snapshot)} useTheme={selector => selector(themeOf('light'))}
     wide openOnboarding={() => {}} openSettings={() => {}}
     t={key => key in en ? en[key as AccountKey] : key} />)
-  fireEvent.click(screen.getByRole('button', { name: en.menu }))
-  await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: en.signIn })) })
-  expect(start).toHaveBeenCalledOnce()
+  expect(start).not.toHaveBeenCalled()
   expect(screen.queryByRole('alert')).toBeNull()
   view.rerender(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     start={start}
@@ -258,6 +254,21 @@ it('reports a failed start in the login dialog, not as a sidebar alert', async (
   // The dialog is the only place that reports the failure, so its copy appears once.
   expect(document.body.textContent.split(en.failed)).toHaveLength(2)
   await expect(`${document.body.textContent}\n`).toMatchFileSnapshot('./expected/login-failed-en.txt')
+})
+
+it('shows a coming-soon notice instead of starting sign-in from the account menu', async () => {
+  const operations = mount({ status: 'signed-out', attempt: null })
+  cleanup()
+  const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
+  render(<AccountMenu {...({} as GlobalStandardProps)} {...operations}
+    settingsOpen={false}
+    useAccount={selector => selector(operations.hooks.account.getSnapshot())}
+    useTheme={selector => selector(themeOf('light'))} wide openOnboarding={() => {}} openSettings={() => {}}
+    t={key => key in en ? en[key as AccountKey] : key} />)
+  fireEvent.click(screen.getByRole('button', { name: en.menu }))
+  await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: en.signIn })) })
+  expect(screen.getByRole('alert').textContent).toBe(en.signInComingSoon)
+  expect(operations.start).not.toHaveBeenCalled()
 })
 
 it('keeps the confirmation dialog open after a failed sign-out', async () => {

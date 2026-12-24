@@ -279,7 +279,10 @@ export class WorkspaceCommands {
    * nothing knows — not live, not stored, not referenced — is refused as
    * `session/not-found` without a write, so a typo cannot masquerade as a
    * successful deletion; a ghost reference whose session is already gone is
-   * cleaned and resolves.
+   * cleaned and resolves. Crucially, the registry references drop ONLY after
+   * the stored log is removed: if the backend delete fails, the error
+   * surfaces and the Session keeps its archived/Workspace state instead of
+   * being un-archived into an Ungrouped ghost.
    * @param request - Session identity to delete permanently.
    * @returns deletion confirmation.
    */
@@ -290,12 +293,17 @@ export class WorkspaceCommands {
       const hosts = this.ctx as unknown as SessionDeleteHosts
       const persistence = hosts.get('sessionPersistence')
       const live = hosts.get('sessions')?.get(sessionId)
-      const stored = persistence !== undefined ? await persistence.stat(sessionId) : undefined
+      // A failing stat (e.g. duplicate artifacts across storage buckets, which
+      // deletion itself cleans up) counts as known: the delete below removes
+      // every copy, while a definite miss stays unknown.
+      const storedKnown = persistence === undefined
+        ? false
+        : await persistence.stat(sessionId).then(value => value !== undefined, () => true)
       const registry = this.ctx.workspaceRegistry
       const referenced = registry.archivedSessionIds.includes(sessionId)
         || registry.pinnedSessionIds.includes(sessionId)
         || registry.list().some(workspace => workspace.sessionIds.includes(sessionId))
-      if (live === undefined && stored === undefined && !referenced) {
+      if (live === undefined && !storedKnown && !referenced) {
         throw new RemoteError(
           'session/not-found',
           `cannot delete unknown session "${sessionId}"`,
@@ -315,9 +323,12 @@ export class WorkspaceCommands {
       if (cache !== undefined) await cache.forgetSession(sessionId)
       const agents = hosts.get('agents')
       if (agents !== undefined) await agents.dispose(sessionId)
-      if (persistence !== undefined && (live !== undefined || stored !== undefined)) {
-        await persistence.delete(sessionId)
-      }
+      // Always attempt the backend delete when a backend exists — never skip
+      // it on a stale snapshot: leftovers the stat missed (other buckets,
+      // partial artifacts) would resurrect after the references drop. A
+      // failure here throws before `forgetSession`, leaving the Session in
+      // its archived/Workspace state for a retry.
+      if (persistence !== undefined) await persistence.delete(sessionId)
       await registry.forgetSession(sessionId)
       return { deleted: true }
     })

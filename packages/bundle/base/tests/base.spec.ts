@@ -106,8 +106,14 @@ describe('dsh-base bundle', () => {
       ['tool-bash', 'linux', undefined, true],
       ['tool-bash', 'linux', '1', false],
       ['pwsh-sandbox', 'win32', undefined, true],
-      ['pwsh-sandbox', 'win32', '1', false],
+      // Desktop never mounts the confining executor (the Windows ACL runner
+      // cannot honor the access-root boundary); pwsh-local takes over below.
+      ['pwsh-sandbox', 'win32', '1', true],
       ['pwsh-sandbox', 'darwin', '1', true],
+      ['pwsh-local', 'win32', undefined, true],
+      ['pwsh-local', 'win32', '0', true],
+      ['pwsh-local', 'win32', '1', false],
+      ['pwsh-local', 'darwin', '1', true],
       ['tool-pwsh', 'win32', '0', true],
       ['tool-pwsh', 'win32', '1', false],
     ] as const) {
@@ -115,13 +121,15 @@ describe('dsh-base bundle', () => {
       if (row === undefined) throw new Error(`base patch must mount ${id}`)
       const expression = (row.disabled as { __jsExpr?: string } | undefined)?.__jsExpr
       if (expression === undefined) throw new Error(`${id} must gate on a !!js disabled expression`)
-      expect(expression).toContain("process.env?.DSH_AI_LOCAL_SHELL !== '1'")
+      // pwsh-sandbox gates on platform + desktop profile alone; every other
+      // shell entry additionally requires the explicit env opt-in on Desktop.
+      if (id !== 'pwsh-sandbox') expect(expression).toContain("process.env?.DSH_AI_LOCAL_SHELL !== '1'")
       const scope = { process: { platform, env: env === undefined ? {} : { DSH_AI_LOCAL_SHELL: env } }, ctx: desktopCtx }
       expect(Boolean(evaluate(scope, expression)), `${id} desktop ${platform} env=${String(env)}`).toBe(disabled)
     }
     // Non-desktop hosts are unaffected: the platform fact alone decides.
     for (const [id, expression] of rows
-      .filter(row => ['bash-sandbox', 'pwsh-sandbox', 'tool-bash', 'tool-pwsh'].includes(String(row.id)))
+      .filter(row => ['bash-sandbox', 'pwsh-sandbox', 'pwsh-local', 'tool-bash', 'tool-pwsh'].includes(String(row.id)))
       .map(row => [String(row.id), (row.disabled as { __jsExpr?: string }).__jsExpr ?? ''] as const)) {
       expect(Boolean(evaluate({ process: { platform: 'darwin', env: {} }, ctx: { get: () => undefined } }, expression)), `${id} web darwin`).toBe(id.startsWith('pwsh') || id === 'tool-pwsh')
     }

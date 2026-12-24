@@ -276,9 +276,21 @@
       config:
         timeoutMs: 60000
 
+    # On Desktop the confining pwsh executor never mounts: the Windows ACL
+    # runner cannot honor the session access-root read boundary, so confined
+    # execution always refuses there. The warned Settings opt-in therefore
+    # runs the unconfined local executor instead (see pwsh-local below);
+    # non-Desktop hosts keep the sandboxing executor unchanged.
     - id: pwsh-sandbox
       name: '@deepseek-ai/dsh-pwsh-sandbox'
-      disabled: !!js "process.platform !== 'win32' || (ctx.get('profileContext')?.name === 'desktop' && process.env?.DSH_AI_LOCAL_SHELL !== '1')"
+      disabled: !!js "process.platform !== 'win32' || ctx.get('profileContext')?.name === 'desktop'"
+
+    # Desktop + explicit AI Local Shell opt-in: unconfined local PowerShell.
+    # Mounts only on win32/Desktop/opted-in, exactly where pwsh-sandbox is
+    # off, so ctx.shell has exactly one pwsh executor in every combination.
+    - id: pwsh-local
+      name: '@deepseek-ai/dsh-pwsh-local'
+      disabled: !!js "process.platform !== 'win32' || ctx.get('profileContext')?.name !== 'desktop' || process.env?.DSH_AI_LOCAL_SHELL !== '1'"
 
     - id: approval
       name: '@deepseek-ai/dsh-user-approval'
