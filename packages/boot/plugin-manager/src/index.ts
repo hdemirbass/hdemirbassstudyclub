@@ -1161,7 +1161,7 @@ export class PluginManager extends TypertRemoteService {
         const dir = resolveBundleDir('dsh', name, this.profile.installAnchor, this.profile.dir)
         const manifest = bundleManifest(name, this.profile.dir, this.profile.installAnchor)
         const declaredBundle = manifest?.hsc?.bundle ?? manifest?.dsh?.bundle
-        if (declaredBundle === undefined) throw new ManagementFailure('not-bundle')
+        if (manifest === undefined || declaredBundle === undefined) throw new ManagementFailure('not-bundle')
         const compatibility = evaluatePluginCompatibility(manifest, readProfileVersionExemptions(this.profile.dir))
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
         for (const file of bundlePatchPaths(dir, declaredBundle)) loadOverlayPatches('dsh', file)
