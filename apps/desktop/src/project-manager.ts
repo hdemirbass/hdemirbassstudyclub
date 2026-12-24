@@ -174,7 +174,7 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
 export function createPluginProfile(projectDir: string): void {
   initProfile(projectDir, DESKTOP_BUNDLES)
   const manifest = readProfileManifest('dsh', projectDir)
-  const bundles = manifest.dsh?.profile?.bundles ?? []
+  const bundles = manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles ?? []
   if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
   const hostIndex = bundles.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
   writeProfileBundles(projectDir, manifest, [

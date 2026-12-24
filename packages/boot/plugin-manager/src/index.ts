@@ -254,7 +254,7 @@ type Reload = Pick<ChangeResult, 'warnings' | 'restartReason'>
 
 /** The bundles a profile manifest selects. */
 function bundleSelection(manifest: ProfileManifest): readonly string[] {
-  return manifest.dsh?.profile?.bundles ?? []
+  return manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles ?? []
 }
 
 /**
@@ -615,11 +615,11 @@ export class PluginManager extends TypertRemoteService {
           continue
         }
         version = info.version
-        const listedByDefault = info.dsh?.bundle?.listedByDefault
+        const listedByDefault = (info.hsc?.bundle ?? info.dsh?.bundle)?.listedByDefault
         // The launcher ignores this display field, so an invalid value is a metadata diagnostic, not a load error.
         const listingDiagnostic = listedByDefault === undefined || typeof listedByDefault === 'boolean'
           ? undefined
-          : 'dsh.bundle.listedByDefault must be a boolean'
+          : 'bundle.listedByDefault must be a boolean'
         if (typeof listedByDefault === 'boolean') listing = { listedByDefault }
         const compatibility = evaluatePluginCompatibility(info, exemptions)
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
@@ -631,7 +631,7 @@ export class PluginManager extends TypertRemoteService {
           ? read
           : { ...read, error: read?.error === undefined ? listingDiagnostic : `${read.error}; ${listingDiagnostic}` }
         let platformError: ManagementError | undefined
-        try { assertBundlePlatform(info.dsh?.bundle?.platforms, process.platform) }
+        try { assertBundlePlatform((info.hsc?.bundle ?? info.dsh?.bundle)?.platforms, process.platform) }
         catch (error) { platformError = managementError(error) }
         if (platformError?.code === 'unsupported-platform') listing = { listedByDefault: false }
         const error = platformError ?? targetError
@@ -719,7 +719,7 @@ export class PluginManager extends TypertRemoteService {
         if (typeof latest !== 'object' || latest === null) return { status: 'refused', problem: 'unknown', reason: 'pnpm view answered no package', registries }
         const inspection = inspectionOf('registry', latest, asked.registry)
         const named = inspection.name === undefined ? { ...inspection, name: parsed.name } : inspection
-        if (!named.bundle) return { status: 'refused', problem: 'not-a-bundle', reason: `${named.name} declares no dsh.bundle`, registries }
+        if (!named.bundle) return { status: 'refused', problem: 'not-a-bundle', reason: `${named.name} declares no bundle section (hsc.bundle or dsh.bundle)`, registries }
         return named
       }
     }
@@ -1160,10 +1160,11 @@ export class PluginManager extends TypertRemoteService {
         name = target
         const dir = resolveBundleDir('dsh', name, this.profile.installAnchor, this.profile.dir)
         const manifest = bundleManifest(name, this.profile.dir, this.profile.installAnchor)
-        if (manifest?.dsh?.bundle === undefined) throw new ManagementFailure('not-bundle')
+        const declaredBundle = manifest?.hsc?.bundle ?? manifest?.dsh?.bundle
+        if (declaredBundle === undefined) throw new ManagementFailure('not-bundle')
         const compatibility = evaluatePluginCompatibility(manifest, readProfileVersionExemptions(this.profile.dir))
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
-        for (const file of bundlePatchPaths(dir, manifest.dsh.bundle)) loadOverlayPatches('dsh', file)
+        for (const file of bundlePatchPaths(dir, declaredBundle)) loadOverlayPatches('dsh', file)
         version = manifest.version
         this.installedFrom.set(name, used)
       } catch (error) {
@@ -1259,7 +1260,7 @@ export class PluginManager extends TypertRemoteService {
 
   /** The rows a bundle's patch inserts and the existing rows it changes; an unreadable patch throws. */
   private declaredRows(name: string, info: ProfileManifest): Pick<BundleInfo, 'rows' | 'overrides'> {
-    const bundle = info.dsh?.bundle
+    const bundle = info.hsc?.bundle ?? info.dsh?.bundle
     /* v8 ignore next -- bundleManifest answers only manifests that declare a patch */
     if (bundle === undefined) return { rows: [], overrides: [] }
     const dir = resolveBundleDir('dsh', name, this.profile.installAnchor, this.profile.dir)
@@ -1351,7 +1352,7 @@ export class PluginManager extends TypertRemoteService {
       const metadata = bundleManifest(name, this.profile.dir, this.profile.installAnchor)
       if (metadata === undefined) throw new ManagementFailure('not-bundle')
       if (enabled) {
-        assertBundlePlatform(metadata.dsh?.bundle?.platforms, process.platform)
+        assertBundlePlatform((metadata.hsc?.bundle ?? metadata.dsh?.bundle)?.platforms, process.platform)
         const compatibility = evaluatePluginCompatibility(metadata, readProfileVersionExemptions(this.profile.dir))
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
         this.bundleRows(name)
@@ -1369,9 +1370,10 @@ export class PluginManager extends TypertRemoteService {
 
   private bundleRows(name: string): EntryOptions[] {
     const info = bundleManifest(name, this.profile.dir, this.profile.installAnchor)
-    if (info?.dsh?.bundle === undefined) return []
+    const declaredBundle = info?.hsc?.bundle ?? info?.dsh?.bundle
+    if (declaredBundle === undefined) return []
     const dir = resolveBundleDir('dsh', name, this.profile.installAnchor, this.profile.dir)
-    return flatten(composeEntries([bundlePatchPaths(dir, info.dsh.bundle).flatMap(file => loadOverlayPatches('dsh', file))]))
+    return flatten(composeEntries([bundlePatchPaths(dir, declaredBundle).flatMap(file => loadOverlayPatches('dsh', file))]))
   }
 
   private protectsManager(name: string): boolean {
