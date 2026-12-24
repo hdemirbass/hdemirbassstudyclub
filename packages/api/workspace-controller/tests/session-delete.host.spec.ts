@@ -130,14 +130,14 @@ describe('WorkspaceController.deleteSession', () => {
     // attached, so it is known even though stat cannot prove it.
     const id = brandString<SessionId>('dupes-one')
     await createLiveSession(ctx, { id, meta: { cwd: created.workspace.path } })
-    await ctx.workspaceRegistry.get(created.workspaceId)!.attachSession(id)
+    await ctx.workspaceRegistry.get(created.workspace.workspaceId)!.attachSession(id)
     stored.add(id)
     persistence.stat = vi.fn(async (_id: SessionId) => { throw new Error('duplicate session artifacts') })
 
     await expect(controller.deleteSession({ sessionId: id }))
       .resolves.toEqual({ deleted: true })
     expect(stored.has('dupes-one')).toBe(false)
-    expect(ctx.workspaceRegistry.get(created.workspaceId)!.sessionIds).not.toContain('dupes-one')
+    expect(ctx.workspaceRegistry.get(created.workspace.workspaceId)!.sessionIds).not.toContain('dupes-one')
   })
 
   it('deletes an archived session too', async () => {
