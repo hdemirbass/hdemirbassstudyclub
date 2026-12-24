@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-commands",
-  "description": "Plugin-owned human command registry for DeepSeek Harness UIs",
+  "description": "Plugin-owned human command registry for HSC UIs",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"

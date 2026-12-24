@@ -138,5 +138,5 @@ it('resolves the Host opt-in env from the persisted choice or an explicit launch
   expect(resolveAiLocalShellEnabled(true, '0')).toBe(true)
   expect(applyAiLocalShellEnvironment({}, true)[AI_LOCAL_SHELL_ENV_VAR]).toBe('1')
   expect(applyAiLocalShellEnvironment({ [AI_LOCAL_SHELL_ENV_VAR]: '1' }, false)[AI_LOCAL_SHELL_ENV_VAR]).toBeUndefined()
-  expect(applyAiLocalShellEnvironment({ OTHER: 'kept' }, true)).toEqual({ OTHER: 'kept', [AI_LOCAL_SHELL_ENV_VAR]: '1' })
+  expect(applyAiLocalShellEnvironment({ OTHER: 'kept' }, true)).toEqual({ OTHER: 'kept', [AI_LOCAL_SHELL_ENV_VAR]: '1', HSC_AI_LOCAL_SHELL: '1' })
 })

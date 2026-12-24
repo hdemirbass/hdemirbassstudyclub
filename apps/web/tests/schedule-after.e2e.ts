@@ -74,7 +74,11 @@ const CATALOG_FIXTURE = join(CATALOG_SNAPSHOT_DIR, 'session.v3.jsonl')
 const CATALOG_EXPECTED = join(CATALOG_SNAPSHOT_DIR, 'catalog.expected.md')
 const BASE_PATCH = fileURLToPath(new URL('../../../packages/bundle/base/cordis.patch.yml', import.meta.url))
 const WEB_BUNDLE = fileURLToPath(new URL('../../../packages/bundle/web-app/', import.meta.url))
-const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).dsh.bundle)
+const webBundleManifest = JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as {
+  dsh?: { bundle: { patch: string[] } }
+  hsc?: { bundle: { patch: string[] } }
+}
+const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (webBundleManifest.hsc ?? webBundleManifest.dsh)!.bundle)
 
 /**
  * Write the overlay that makes every step carry a fresh clock reading.

@@ -48,7 +48,7 @@ const tmp = (): string => {
 /** Stage a fake installed app: package.json with deps and a node_modules holding bundles. */
 function stageInstallation(
   bundles: Record<string, { patch?: string; deps?: Record<string, string>; platforms?: string[] }>,
-  appName = 'dsh-app',
+  appName = 'hsc-app',
 ): string {
   const root = tmp()
   const appDir = join(root, 'app')
@@ -253,6 +253,28 @@ describe('manifest round-trip', () => {
     writeFileSync(join(dir, 'package.json'), '[]')
     expect(() => readProfileManifest('t', dir)).toThrow('must hold a JSON object')
     expect(() => readProfileManifest('t', join(dir, 'nope'))).toThrow('failed to read profile manifest')
+
+  it('reads hsc.bundle as preferred and legacy dsh.bundle as fallback', () => {
+    const dir = tmp()
+    const write = (manifest: unknown): void => writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
+    // Legacy-only declaration stays readable.
+    write({ name: 'legacy', dsh: { bundle: { patch: './legacy.yml' } } })
+    expect(readProfileManifest('t', dir).dsh?.bundle?.patch).toBe('./legacy.yml')
+    // The hsc section becomes the dsh view after normalization.
+    write({ name: 'current', hsc: { bundle: { patch: './hsc.yml' }, profile: { bundles: ['b1'] } } })
+    const current = readProfileManifest('t', dir)
+    expect(current.dsh?.bundle?.patch).toBe('./hsc.yml')
+    expect(current.dsh?.profile?.bundles).toEqual(['b1'])
+    // Per subkey, hsc wins over a stale legacy section.
+    write({
+      name: 'both',
+      dsh: { bundle: { patch: './legacy.yml' }, profile: { bundles: ['old'] } },
+      hsc: { bundle: { patch: './hsc.yml' } },
+    })
+    const both = readProfileManifest('t', dir)
+    expect(both.dsh?.bundle?.patch).toBe('./hsc.yml')
+    expect(both.dsh?.profile?.bundles).toEqual(['old'])
+  })
   })
 })
 
@@ -353,7 +375,7 @@ describe('loadProfile', () => {
       { id: 'b', name: pathToFileURL(join(bundleDir, 'layers', 'local.js')).href },
     ])
     expect(profile.skippedBundles).toEqual([
-      { packageName: 'broken', reason: 'Error: dsh.bundle.patch must be a file path or a list of file paths' },
+      { packageName: 'broken', reason: 'Error: hsc.bundle.patch (or legacy dsh.bundle.patch) must be a file path or a list of file paths' },
     ])
   })
 
@@ -450,7 +472,7 @@ describe('loadProfile', () => {
       const resolution = await createRuntimeResolution({ installAnchor: anchor, profile, home })
       const unavailable = failure === 'missing package' || failure === 'invalid manifest'
       expect(resolution.entries.map(entry => entry.name))
-        .toEqual(['dsh-app', 'before', ...unavailable ? [] : ['broken'], 'after'])
+        .toEqual(['hsc-app', 'before', ...unavailable ? [] : ['broken'], 'after'])
       mkdirSync(bundleDir, { recursive: true })
       writeFileSync(manifestPath, original)
       writeFileSync(patchPath, '[]\n')
@@ -521,7 +543,7 @@ describe('createRuntimeResolution', () => {
     writeFileSync(join(modules, 'dep-of-a', 'package.json'), JSON.stringify({ name: 'dep-of-a', version: '0.0.0' }))
     const home = tmp()
     const resolution = await createRuntimeResolution({ installAnchor: anchor, home })
-    expect(resolution.entries.map(entry => entry.name)).toEqual(['dsh-app', 'bundle-a', 'plain-lib', 'dep-of-a'])
+    expect(resolution.entries.map(entry => entry.name)).toEqual(['hsc-app', 'bundle-a', 'plain-lib', 'dep-of-a'])
     expect(resolution.entries.find(entry => entry.name === 'dep-of-a')?.packageDir).toBe(join(modules, 'dep-of-a'))
     expect(existsSync(join(home, 'profiles', 'node_modules'))).toBe(false)
     await expect(createRuntimeResolution({ installAnchor: anchor, home })).resolves.toEqual(resolution)

@@ -1,7 +1,7 @@
 /** Web-only host plugin: owner sign-in routes, the share-management Remote, and gateway lifetime. */
 
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-remote-access'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
@@ -724,8 +724,7 @@ function bundleGroupingOf(titles: ReadonlyMap<string, BundleTitleEntry>): Plugin
 }
 
 function defaultOwnerStateFile(): string {
-  const dshHome = nonEmpty(process.env.DSH_HOME) ?? join(homedir(), '.dsh')
-  return join(dshHome, 'liveshare', 'owner-shares.json')
+  return join(resolveDshHome(), 'liveshare', 'owner-shares.json')
 }
 
 function nonEmpty(value: string | undefined): string | undefined {

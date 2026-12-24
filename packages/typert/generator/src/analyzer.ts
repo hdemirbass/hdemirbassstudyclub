@@ -2941,10 +2941,9 @@ function hasPackageSurface(model: PackageModel): boolean {
 }
 
 function isDualFacePackage(manifest: Record<string, unknown>): boolean {
-  const dsh = manifest.dsh
-  const client = dsh !== null && typeof dsh === 'object'
-    ? (dsh as Record<string, unknown>).client
-    : undefined
+  const sectionOf = (value: unknown): Record<string, unknown> | undefined =>
+    value !== null && typeof value === 'object' ? value as Record<string, unknown> : undefined
+  const client = sectionOf(manifest.hsc)?.client ?? sectionOf(manifest.dsh)?.client
   return client !== null
     && typeof client === 'object'
     && clientExportSubpaths(manifest).length > 0

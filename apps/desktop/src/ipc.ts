@@ -127,7 +127,7 @@ export interface DshDesktopProductApi {
 }
 
 /** Scheme of Desktop-owned application documents. */
-export const SCHEME = 'dsh-app'
+export const SCHEME = 'hsc-app'
 
 /**
  * Reject IPC outside the allowed Desktop document origins.

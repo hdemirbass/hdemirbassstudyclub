@@ -19,6 +19,7 @@ const root = resolve(import.meta.dirname, '..')
 interface Manifest {
   name: string
   dsh?: { bundle?: DshBundleManifest }
+  hsc?: { bundle?: DshBundleManifest }
 }
 
 const bundles = new Map(globSync(['packages/*/*/package.json', 'apps/desktop-host/package.json'], { cwd: root }).map((path) => {
@@ -28,8 +29,9 @@ const bundles = new Map(globSync(['packages/*/*/package.json', 'apps/desktop-hos
 
 function bundle(name: string): { dir: string; patches: ReturnType<typeof loadOverlayPatches> } {
   const entry = bundles.get(name)
-  if (entry?.manifest.dsh?.bundle === undefined) throw new Error(`${name} is not a workspace bundle`)
-  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, entry.manifest.dsh.bundle).flatMap(path => loadOverlayPatches('test', path)) }
+  const declaredBundle = entry?.manifest.hsc?.bundle ?? entry?.manifest.dsh?.bundle
+  if (entry === undefined || declaredBundle === undefined) throw new Error(`${name} is not a workspace bundle`)
+  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, declaredBundle).flatMap(path => loadOverlayPatches('test', path)) }
 }
 
 /** Optional bundles that compose a profile of their own; the plugin page hides them, the Host inventory still reports them. */
@@ -58,7 +60,8 @@ function profileLayers(surface: 'web' | 'desktop'): ReturnType<typeof loadOverla
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   if (surface === 'desktop') createPluginProfile(directory)
   else initProfile(directory, PROFILE_TEMPLATES.web!.bundles)
-  const names = readProfileManifest('test', directory).dsh?.profile?.bundles
+  const profileManifest = readProfileManifest('test', directory)
+  const names = profileManifest.hsc?.profile?.bundles ?? profileManifest.dsh?.profile?.bundles
   if (names === undefined) throw new Error(`${surface} profile has no bundle list`)
   return names.map(name => bundle(name).patches)
 }
@@ -97,7 +100,7 @@ describe.each(['web', 'desktop'] as const)('%s optional bundle overrides', (surf
 
 describe('optional bundles', () => {
   it('admits Computer Use on macOS and native Windows Hosts', () => {
-    expect(bundles.get('@deepseek-ai/dsh-cua-bundle')?.manifest.dsh?.bundle?.platforms).toEqual(['darwin', 'win32'])
+    expect((bundles.get('@deepseek-ai/dsh-cua-bundle')?.manifest.hsc?.bundle ?? bundles.get('@deepseek-ai/dsh-cua-bundle')?.manifest.dsh?.bundle)?.platforms).toEqual(['darwin', 'win32'])
   })
   const shipped = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'].map(name => bundle(name).patches)
 

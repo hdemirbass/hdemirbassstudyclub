@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-settings",
-  "description": "Abstract user-settings seam (ctx.settings) for the DeepSeek Harness",
+  "description": "Abstract user-settings seam (ctx.settings) for the HSC",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"

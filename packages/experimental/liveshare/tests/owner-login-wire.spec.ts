@@ -149,7 +149,7 @@ describe('owner login wire', () => {
     const response = await call('/api/liveshare.ownerLoginStart', {}, {})
     expect(response.status).toBe(200)
     const { state, authorizeUrl } = await response.json() as { state: string; authorizeUrl: string }
-    expect(new URL(authorizeUrl).searchParams.get('origin')).toBe('dsh-app://app')
+    expect(new URL(authorizeUrl).searchParams.get('origin')).toBe('hsc-app://app')
 
     await expect(status(state, OWNER_ORIGIN)).resolves.toEqual(expired)
     expect(polls).toEqual([])

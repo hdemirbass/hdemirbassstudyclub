@@ -99,7 +99,7 @@ export class PluginRecommendations extends TypertRemoteService {
       action: ACTION, details: detailsSchema,
       verbs: { enable: { global: true }, approve: { global: true } },
       openPhases: ['failed', 'unconfirmed'],
-      statusGuidance: 'Plugin cards: enabled means the plugin is on now, or after a DSH restart when application is restart-required; '
+      statusGuidance: 'Plugin cards: enabled means the plugin is on now, or after a HSC restart when application is restart-required; '
         + 'already-enabled means it was on before; failed, or unconfirmed when a reload cut enabling off, can be retried from the card; '
         + 'dismissed means the user declined it, so do not offer it again in this conversation; enabling authorizes nothing beyond that plugin; '
         + 'an enabled connector works once the user connects their account from the card or its Plugins page.',
@@ -198,7 +198,7 @@ export class PluginRecommendations extends TypertRemoteService {
     }
     const { packageName: name } = target.connector
     return this.settle(record, name, async () => {
-      // Each release publishes the connectors at the DSH version; any other package or version is undone.
+      // Each release publishes the connectors at the HSC version; any other package or version is undone.
       const version = getDshRuntimeVersion()
       const result = await this.ctx.pluginManager.installBundle(`${name}@${version}`, {
         saveExact: true, expected: { name, version }, ...approvedBuilds === undefined ? {} : { approvedBuilds },

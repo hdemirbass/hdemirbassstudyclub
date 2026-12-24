@@ -75,7 +75,7 @@ export interface OwnerHttpRouteDeps {
  * every later request from that page is compared with it. The Relay requires the field in the
  * authorization URL, though a polled sign-in never posts to it.
  */
-const SHELL_PAGE_ORIGIN = 'dsh-app://app'
+const SHELL_PAGE_ORIGIN = 'hsc-app://app'
 
 /**
  * The origin a page's request is bound to.

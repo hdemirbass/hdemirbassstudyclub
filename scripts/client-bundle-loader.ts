@@ -11,6 +11,7 @@ interface ClientDeclaration {
 interface PackageManifest {
   readonly name?: string
   readonly dsh?: { readonly client?: ClientDeclaration }
+  readonly hsc?: { readonly client?: ClientDeclaration }
 }
 
 interface BundleTarget {
@@ -57,9 +58,9 @@ function graphModules(id: string, manifests: ReadonlyMap<string, PackageManifest
     const manifest = manifests.get(current)
     if (manifest === undefined) throw new Error(`${id} injects ${current}, but no workspace package manifest exists`)
     modules.add(current)
-    const inject = manifest.dsh?.client?.inject ?? []
+    const inject = (manifest.hsc?.client ?? manifest.dsh?.client)?.inject ?? []
     if (!Array.isArray(inject) || inject.some(value => typeof value !== 'string')) {
-      throw new TypeError(`${current} dsh.client.inject must be a string array`)
+      throw new TypeError(`${current} client.inject (hsc.client or dsh.client) must be a string array`)
     }
     pending.push(...inject)
   }

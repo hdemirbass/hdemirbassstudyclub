@@ -210,13 +210,15 @@ function source(value: unknown, path: string): MarketSource {
 
 function engines(value: unknown, path: string): MarketEngines {
   const object = objectAt(value, path)
-  const dsh = optional(object, 'dsh', path, (member, at) => {
-    const range = stringAt(member, at)
-    if (range.startsWith('workspace:')) fail(at, 'must not be a workspace: range')
-    if (semver.validRange(range) === null) fail(at, 'must be a SemVer range')
-    return range
+  const range = (key: 'hsc' | 'dsh'): string | undefined => optional(object, key, path, (member, at) => {
+    const text = stringAt(member, at)
+    if (text.startsWith('workspace:')) fail(at, 'must not be a workspace: range')
+    if (semver.validRange(text) === null) fail(at, 'must be a SemVer range')
+    return text
   })
-  return dsh === undefined ? {} : { dsh }
+  const hsc = range('hsc')
+  const dsh = range('dsh')
+  return { ...hsc === undefined ? {} : { hsc }, ...dsh === undefined ? {} : { dsh } }
 }
 
 function icon(value: unknown, path: string, indexUrl: URL): string {

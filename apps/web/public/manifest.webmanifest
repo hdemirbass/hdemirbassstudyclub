@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "HSC",
+  "short_name": "HSC",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

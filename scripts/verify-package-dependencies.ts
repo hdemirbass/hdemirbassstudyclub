@@ -78,6 +78,7 @@ export interface PackageDependencyManifest {
   peerDependencies?: Record<string, string>
   peerDependenciesMeta?: Record<string, unknown>
   dsh?: { client?: { inject?: string[] }; bundle?: DshBundleManifest }
+  hsc?: { client?: { inject?: string[] }; bundle?: DshBundleManifest }
 }
 
 /** One workspace package and its source location. */
@@ -196,7 +197,7 @@ export function discoverPackageDependencyScope(
     if (pkg !== undefined && pkg.manifestPath.startsWith('packages/client/')) {
       violations.push(`clientFaceExclude cannot exempt packages/client package ${name}`)
     } else if (pkg !== undefined && !hasClientDeclaration(pkg.manifest.dsh)) {
-      violations.push(`clientFaceExclude names ${name}, which declares no dsh.client entry`)
+      violations.push(`clientFaceExclude names ${name}, which declares no client section (hsc.client or dsh.client) entry`)
     }
   }
 
@@ -552,7 +553,7 @@ export async function readPackageDependencyFacts(
   generatedHostSource?: string,
   precomputedSourceUses?: Map<string, string[]>,
 ): Promise<PackageDependencyFacts> {
-  const inject = pkg.manifest.dsh?.client?.inject ?? []
+  const inject = (pkg.manifest.hsc?.client ?? pkg.manifest.dsh?.client)?.inject ?? []
   const hostRuntime = role === 'client-only'
     ? { packageUses: new Map<string, string[]>(), exportUses: [] }
     : readHostRuntimeUses(root, pkg, await readHostBuildEntries(root, pkg), generatedHostSource)
@@ -592,11 +593,11 @@ export async function readPackageDependencyFacts(
  * @param root - Repository containing the package.
  * @param pkg - Package manifest and directory.
  * @returns package names of the declared rows, including rows nested in groups, Agent presets and Include patches,
- * without the Bundle package itself; empty for a package that declares no `dsh.bundle`.
+ * without the Bundle package itself; empty for a package that declares no bundle section.
  */
 function readBundlePlugins(root: string, pkg: WorkspacePackageManifest): Set<string> {
   const names = new Set<string>()
-  const bundle = pkg.manifest.dsh?.bundle
+  const bundle = pkg.manifest.hsc?.bundle ?? pkg.manifest.dsh?.bundle
   if (bundle === undefined) return names
   const walk = (value: unknown): void => {
     if (Array.isArray(value)) {

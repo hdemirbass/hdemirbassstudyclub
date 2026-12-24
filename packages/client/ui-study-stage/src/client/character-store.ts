@@ -23,7 +23,32 @@ export interface CharacterLibrary {
 const STORAGE_KEY = 'characters/library.v1'
 const DATABASE = 'dsh-study-stage-characters'
 const IMAGE_STORE = 'images'
-const IMAGE_REFERENCE = 'dsh-character-image:'
+const IMAGE_REFERENCE = 'hsc-character-image:'
+/** Prefix written by earlier releases; kept readable forever so saved portraits never break. */
+const LEGACY_IMAGE_REFERENCE = 'dsh-character-image:'
+
+/** Whether a reference names an IndexedDB-backed character image under either prefix era. */
+export function isCharacterImageReference(value: string): boolean {
+  return value.startsWith(IMAGE_REFERENCE) || value.startsWith(LEGACY_IMAGE_REFERENCE)
+}
+
+/**
+ * Rewrite a legacy `dsh-character-image:` reference to the current prefix.
+ * IndexedDB keys keep their original spelling, so reads fall back to the
+ * alternate key (see {@link readCharacterImage}); only metadata migrates.
+ */
+function normalizeImageReference(value: string): string {
+  return value.startsWith(LEGACY_IMAGE_REFERENCE)
+    ? IMAGE_REFERENCE + value.slice(LEGACY_IMAGE_REFERENCE.length)
+    : value
+}
+
+/** The same image key under the other prefix era, for fallback reads. */
+function alternateImageReference(value: string): string | undefined {
+  if (value.startsWith(IMAGE_REFERENCE)) return LEGACY_IMAGE_REFERENCE + value.slice(IMAGE_REFERENCE.length)
+  if (value.startsWith(LEGACY_IMAGE_REFERENCE)) return IMAGE_REFERENCE + value.slice(LEGACY_IMAGE_REFERENCE.length)
+  return undefined
+}
 const MAX_LIBRARY_CHARS = 6_000_000
 const MAX_PHOTO_BYTES = 16 * 1024 * 1024
 const MAX_CHARACTERS = 20
@@ -47,7 +72,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isImageValue(value: unknown): value is string {
   return typeof value === 'string' && value.length <= MAX_PHOTO_BYTES * 2
-    && (value.startsWith(IMAGE_REFERENCE) || value.startsWith('data:image/'))
+    && (isCharacterImageReference(value) || value.startsWith('data:image/'))
 }
 
 function normalizeCharacter(value: unknown): TutorCharacter | undefined {
@@ -65,11 +90,11 @@ function normalizeCharacter(value: unknown): TutorCharacter | undefined {
   for (const [rawMood, image] of Object.entries(value.moods)) {
     const mood = rawMood === 'embrassed' ? 'embarrassed' : rawMood === 'explaining' ? 'neutral' : rawMood
     if (!TUTOR_MOODS.includes(mood as TutorMood) || !isImageValue(image)) continue
-    moods[mood as CharacterMood] ??= image
+    moods[mood as CharacterMood] ??= normalizeImageReference(image)
   }
   return {
     id: value.id, name: value.name, bio: value.bio, role: value.role, personality: value.personality,
-    ...(value.avatar === undefined ? {} : { avatar: value.avatar as string }), moods,
+    ...(value.avatar === undefined ? {} : { avatar: normalizeImageReference(value.avatar as string) }), moods,
     ...(typeof value.voiceId === 'string' ? { voiceId: value.voiceId } : {}),
   }
 }
@@ -236,7 +261,7 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error ?? new Error('Could not open local character photo storage.'))
-    request.onblocked = () => reject(new Error('Close other DSH windows before updating character photo storage.'))
+    request.onblocked = () => reject(new Error('Close other HSC windows before updating character photo storage.'))
   }).catch(error => { database = undefined; throw error })
   database = opening
   return opening
@@ -259,13 +284,19 @@ export async function storeCharacterImage(file: Blob): Promise<string> {
 }
 
 async function readCharacterImage(reference: string): Promise<Blob | undefined> {
-  if (!reference.startsWith(IMAGE_REFERENCE)) return undefined
+  if (!isCharacterImageReference(reference)) return undefined
   const db = await openDatabase()
-  return await new Promise<Blob | undefined>((resolve, reject) => {
-    const request = db.transaction(IMAGE_STORE, 'readonly').objectStore(IMAGE_STORE).get(reference)
+  const readKey = async (key: string): Promise<Blob | undefined> => await new Promise<Blob | undefined>((resolve, reject) => {
+    const request = db.transaction(IMAGE_STORE, 'readonly').objectStore(IMAGE_STORE).get(key)
     request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : undefined)
     request.onerror = () => reject(request.error ?? new Error('Could not load this character photo.'))
   })
+  const direct = await readKey(reference)
+  if (direct !== undefined) return direct
+  // Metadata normalized to the current prefix still resolves blobs stored
+  // under the legacy key (and vice versa), so portraits never disappear.
+  const alternate = alternateImageReference(reference)
+  return alternate === undefined ? undefined : await readKey(alternate)
 }
 
 /** Read a stored image reference for local export without moving image bytes into metadata storage. */
@@ -275,11 +306,11 @@ export async function readCharacterImageForExport(reference: string): Promise<Bl
 
 /** Resolve an IndexedDB reference to a revocable object URL for an image element. */
 export function useCharacterImage(reference: string | undefined): string | undefined {
-  const [resolved, setResolved] = useState<string | undefined>(() => reference?.startsWith(IMAGE_REFERENCE) ? undefined : reference)
+  const [resolved, setResolved] = useState<string | undefined>(() => reference !== undefined && isCharacterImageReference(reference) ? undefined : reference)
   useEffect(() => {
     let active = true
     let objectUrl: string | undefined
-    if (reference === undefined || !reference.startsWith(IMAGE_REFERENCE)) {
+    if (reference === undefined || !isCharacterImageReference(reference)) {
       setResolved(reference)
       return () => { active = false }
     }
@@ -395,6 +426,7 @@ async function loadThumbnailBlob(reference: string): Promise<Blob | undefined> {
   const cached = await readImageKey(db, thumbKey)
   if (cached !== undefined) return cached
   const full = await readImageKey(db, reference)
+    ?? (alternateImageReference(reference) === undefined ? undefined : await readImageKey(db, alternateImageReference(reference)!))
   if (full === undefined) return undefined
   const thumb = await makeThumbnailBlob(full)
   if (thumb === undefined) return undefined
@@ -419,7 +451,7 @@ export function useCharacterThumbnail(reference: string | undefined): string | u
     let active = true
     let objectUrl: string | undefined
     setThumbUrl(undefined)
-    if (reference !== undefined && reference.startsWith(IMAGE_REFERENCE)) {
+    if (reference !== undefined && isCharacterImageReference(reference)) {
       void cachedThumbnailBlob(reference).then(blob => {
         if (!active || blob === undefined) return
         objectUrl = URL.createObjectURL(blob)

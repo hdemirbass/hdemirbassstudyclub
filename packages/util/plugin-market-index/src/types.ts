@@ -60,7 +60,9 @@ export type MarketSource =
 
 /** Runtime requirements of one version. */
 export interface MarketEngines {
-  /** SemVer range of DSH versions the version runs on; absent means any DSH version. */
+  /** SemVer range of HSC versions the version runs on; absent means any HSC version. */
+  readonly hsc?: string
+  /** Legacy SemVer range of DSH versions; honored when `hsc` is absent. */
   readonly dsh?: string
 }
 

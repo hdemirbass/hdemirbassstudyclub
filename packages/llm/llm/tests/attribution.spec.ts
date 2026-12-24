@@ -42,7 +42,7 @@ describe('userAgent', () => {
   })
 
   it('appends the identity suffix after the comment', () => {
-    expect(userAgent({ ...forkIdentity, suffix: 'dsh-profile/web' })).toBe('fork-agent/9.9.9 (+https://example.com/fork-agent) dsh-profile/web')
+    expect(userAgent({ ...forkIdentity, suffix: 'hsc-profile/web' })).toBe('fork-agent/9.9.9 (+https://example.com/fork-agent) hsc-profile/web')
   })
 })
 

@@ -115,7 +115,7 @@ export function createElectronBuilderConfig(
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
-    protocols: [{ name: 'hdemirbassstudyclub', schemes: ['dsh'] }],
+    protocols: [{ name: 'hdemirbassstudyclub', schemes: ['hsc', 'dsh'] }],
     extraMetadata: {
       dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),

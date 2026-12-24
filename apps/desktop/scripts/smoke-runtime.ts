@@ -96,7 +96,7 @@ export function apply(ctx) {
     if (cordis === undefined) throw new Error('desktop runtime: missing shared Cordis package')
     writeFileSync(join(plugin, 'package.json'), JSON.stringify({
       name: pluginName, version: '1.0.0', type: 'module', exports: './index.js',
-      peerDependencies: { '@deepseek-ai/cordis': cordis.version }, dsh: { bundle: { patch: './bundle.yml' } },
+      peerDependencies: { '@deepseek-ai/cordis': cordis.version }, hsc: { bundle: { patch: './bundle.yml' } },
     }))
     writeFileSync(join(plugin, 'index.js'), `
 import { Context } from '@deepseek-ai/cordis'
@@ -176,10 +176,15 @@ export function apply(ctx) {
     cpSync(plugin, join(profile, 'node_modules', pluginName), { recursive: true })
     const manifest = JSON.parse(readFileSync(join(profile, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>
-      dsh: { profile: { bundles: string[] } }
+      dsh?: { profile?: { bundles: string[] } }
+      hsc?: { profile?: { bundles: string[] } }
     }
     manifest.dependencies = { ...manifest.dependencies, [pluginName]: `file:${plugin}` }
-    manifest.dsh.profile.bundles.push(pluginName)
+    const bundles = manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles ?? []
+    if (!bundles.includes(pluginName)) bundles.push(pluginName)
+    if (manifest.hsc !== undefined) manifest.hsc = { ...manifest.hsc, profile: { ...manifest.hsc.profile, bundles } }
+    else if (manifest.dsh !== undefined) manifest.dsh = { ...manifest.dsh, profile: { ...manifest.dsh.profile, bundles } }
+    else manifest.hsc = { profile: { bundles } }
     writeFileSync(join(profile, 'package.json'), JSON.stringify(manifest))
     writeFileSync(join(profile, 'cordis.patch.yml'), '- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n')
     const ready = await Promise.race([host.start(), new Promise<never>((_, reject) => {

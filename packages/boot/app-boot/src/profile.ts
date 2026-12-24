@@ -55,7 +55,7 @@ export type ProfileManifest = Partial<DshPackageManifest>
 export function bundlePatchFiles(bundle: DshBundleManifest): string[] {
   const declared = typeof bundle.patch === 'string' ? [bundle.patch] : bundle.patch
   if (!Array.isArray(declared) || !declared.every(file => typeof file === 'string')) {
-    throw new Error('dsh.bundle.patch must be a file path or a list of file paths')
+    throw new Error('hsc.bundle.patch (or legacy dsh.bundle.patch) must be a file path or a list of file paths')
   }
   return declared
 }
@@ -200,7 +200,7 @@ export function resolveProfileDir(name: string, home: string = resolveDshHome())
   return join(home, PROFILES_DIR, name)
 }
 
-const PROFILE_PATCH_TEMPLATE = `# Your patch layer for this dsh profile, applied after every bundle layer:
+const PROFILE_PATCH_TEMPLATE = `# Your patch layer for this hsc profile, applied after every bundle layer:
 # a top-level YAML array of loader patch entries (id-targeted config
 # overrides, disables, and insert lists; \`!!js\` expressions allowed).
 []
@@ -224,6 +224,31 @@ autoInstallPeers: false
  * @param dir - the profile directory from {@link resolveProfileDir}.
  * @param bundles - the initial `dsh.profile.bundles` layer list.
  */
+/**
+ * Merge a manifest's preferred `hsc` section over its legacy `dsh` section
+ * (per subkey), so every reader sees one view: `hsc.bundle` wins when
+ * declared, `dsh.bundle` remains the fallback for pre-rebrand packages.
+ */
+export function withPreferredManifestSections(manifest: ProfileManifest): ProfileManifest {
+  if (manifest.hsc === undefined) return manifest
+  return { ...manifest, dsh: { ...manifest.dsh, ...manifest.hsc } }
+}
+
+/** Return `manifest` with `profile.bundles` replaced in every declared section (creating `hsc` when neither exists). */
+export function withProfileBundles(manifest: ProfileManifest, bundles: readonly string[]): ProfileManifest {
+  const next: ProfileManifest = { ...manifest }
+  if (manifest.hsc !== undefined) {
+    next.hsc = { ...manifest.hsc, profile: { ...manifest.hsc.profile, bundles: [...bundles] } }
+  }
+  if (manifest.dsh !== undefined) {
+    next.dsh = { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: [...bundles] } }
+  }
+  if (manifest.hsc === undefined && manifest.dsh === undefined) {
+    next.hsc = { profile: { bundles: [...bundles] } }
+  }
+  return next
+}
+
 export function initProfile(
   dir: string,
   bundles: readonly string[],
@@ -235,7 +260,7 @@ export function initProfile(
       name: `dsh-profile-${basename(dir)}`,
       private: true,
       dependencies: {},
-      dsh: { profile: { bundles: [...bundles] } },
+      hsc: { profile: { bundles: [...bundles] } },
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, undefined, 2) + '\n')
   }
@@ -334,7 +359,7 @@ function pointsInto(link: string, root: string): boolean {
 
 /** Read one package manifest while traversing a dependency graph. */
 function readPackageManifest(anchor: string): ProfileManifest {
-  return JSON.parse(readFileSync(anchor, 'utf8')) as ProfileManifest
+  return withPreferredManifestSections(JSON.parse(readFileSync(anchor, 'utf8')) as ProfileManifest)
 }
 
 /** Return dependency names that may be imported by a loader-visible plugin. */
@@ -660,7 +685,7 @@ export function readProfileManifest(binName: string, dir: string): ProfileManife
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`${binName}: profile manifest ${path} must hold a JSON object`)
   }
-  return parsed
+  return withPreferredManifestSections(parsed)
 }
 
 /**
@@ -677,18 +702,9 @@ function sameBundles(left: readonly string[], right: readonly string[]): boolean
   return left.length === right.length && left.every((value, index) => value === right[index])
 }
 
-/** Return `manifest` with `dsh.profile.bundles` replaced, preserving all other fields. */
+/** Return `manifest` with `profile.bundles` replaced, preserving all other fields. */
 function withBundles(manifest: ProfileManifest, bundles: readonly string[]): ProfileManifest {
-  return {
-    ...manifest,
-    dsh: {
-      ...manifest.dsh,
-      profile: {
-        ...manifest.dsh?.profile,
-        bundles: [...bundles],
-      },
-    },
-  }
+  return withProfileBundles(manifest, bundles)
 }
 
 /**
@@ -698,7 +714,7 @@ function withBundles(manifest: ProfileManifest, bundles: readonly string[]): Pro
 function normalizeShippedProfile(name: string, dir: string, manifest: ProfileManifest): ProfileManifest {
   const installationOwned = INSTALLATION_OWNED_PROFILE_TUPLES[name]
   const template = PROFILE_TEMPLATES[name]
-  const bundles = manifest.dsh?.profile?.bundles
+  const bundles = manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles
   if (template === undefined || bundles === undefined) return manifest
   const isRetiredTuple = installationOwned !== undefined && sameBundles(bundles, installationOwned)
   if (!isRetiredTuple) return manifest
@@ -712,7 +728,7 @@ function normalizeShippedProfile(name: string, dir: string, manifest: ProfileMan
  * manifest back only when it listed one.
  */
 function dropRetiredBundles(dir: string, manifest: ProfileManifest): ProfileManifest {
-  const bundles = manifest.dsh?.profile?.bundles ?? []
+  const bundles = manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles ?? []
   const kept = bundles.filter(bundle => !RETIRED_BUNDLES.has(bundle))
   if (kept.length === bundles.length) return manifest
   const normalized = withBundles(manifest, kept)
@@ -784,7 +800,7 @@ export function loadProfileDirectory(
   options: { userLayer?: boolean } = {},
 ): Profile {
   const manifest = dropRetiredBundles(dir, readProfileManifest(binName, dir))
-  const bundles = manifest.dsh?.profile?.bundles ?? []
+  const bundles = manifest.hsc?.profile?.bundles ?? manifest.dsh?.profile?.bundles ?? []
   const layers: ProfileLayer[] = []
   const skippedBundles: SkippedBundle[] = []
   const exemptions = bundles.length === 0 ? {} : readProfileVersionExemptions(dir)
@@ -792,9 +808,9 @@ export function loadProfileDirectory(
     try {
       const packageDir = resolveBundleDir(binName, packageName, installAnchor, dir)
       const bundleManifest = readProfileManifest(binName, packageDir)
-      const bundle = bundleManifest.dsh?.bundle
+      const bundle = bundleManifest.hsc?.bundle ?? bundleManifest.dsh?.bundle
       if (bundle === undefined) {
-        throw new Error(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no dsh.bundle in its package.json`)
+        throw new Error(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no hsc.bundle (or legacy dsh.bundle) in its package.json`)
       }
       assertBundlePlatform(bundle.platforms, process.platform)
       // A bundle is not a plugin row, so row admission never reads its own dsh requirements.

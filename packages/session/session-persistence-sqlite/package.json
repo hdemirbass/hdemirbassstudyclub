@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-session-persistence-sqlite",
-  "description": "SQLite Session event storage backend for the DeepSeek Harness",
+  "description": "SQLite Session event storage backend for the HSC",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"

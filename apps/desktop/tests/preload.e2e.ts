@@ -67,7 +67,7 @@ describe.skipIf(!existsSync(preload('preload-app')))('built sandboxed Desktop pr
         return electron
       },
       process: { argv: ['electron', '--dsh-welcome-locale=en'], isMainFrame: true },
-      location: new URL('dsh-app://app/'),
+      location: new URL('hsc-app://app/'),
       navigation: new EventTarget(),
       URL,
       exports: {},

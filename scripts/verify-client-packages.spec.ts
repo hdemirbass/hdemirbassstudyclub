@@ -590,7 +590,7 @@ describe('manifest declarations', () => {
     expect(result.declarations).toHaveLength(2)
     expect(result.malformed).toEqual([
       'packages/g/a/package.json: @f/a dsh.client.external must be a string array',
-      'packages/g/a/package.json: @f/a dsh.client.inject must be a string array',
+      'packages/g/a/package.json: @f/a client.inject (hsc.client or dsh.client) must be a string array',
     ])
   })
 
