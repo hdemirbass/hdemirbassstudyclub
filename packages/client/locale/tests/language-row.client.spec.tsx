@@ -90,12 +90,14 @@ describe('LanguageRow', () => {
     expect(b.setLocale).not.toHaveBeenCalled()
   })
 
-  it('offers one-click English and Turkish selection', () => {
-    const b = mount('tr')
-    expect(screen.getByRole('group', { name: 'Product language' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Türkçe' }).getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: 'English' }))
-    expect(b.setLocale).toHaveBeenCalledWith('en')
+  it('renders no quick toggle beside the dropdown selector', () => {
+    mount('tr')
+    // The full catalog dropdown is the only language control: no
+    // English/Turkish pill group duplicates it.
+    expect(screen.queryByRole('group', { name: 'Product language' })).toBeNull()
+    // Exactly one button exists: the dropdown trigger. No quick-toggle pills.
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getByRole('button', { expanded: false })).toBeDefined()
   })
 
   it('follows store changes; an unknown active id falls back to the id itself', () => {

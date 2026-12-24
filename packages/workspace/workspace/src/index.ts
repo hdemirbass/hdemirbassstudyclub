@@ -626,11 +626,22 @@ export class WorkspaceRegistry extends Service {
       // The chain slot serializes against every other registry write, so the
       // account probe and the set writes cannot interleave with a concurrent
       // attach, archive, or pin of the same id.
+      // Purge the in-memory header index first, unconditionally: a stale
+      // header keeps the id "known" (and matched to a Workspace directory)
+      // after its durable references are gone, resurrecting it as Ungrouped.
+      // The purge is self-healing — a later listing re-indexes a session
+      // whose files actually remain.
+      const purged = [
+        this.headers.delete(sessionId),
+        this.sessionPaths.delete(sessionId),
+        this.missingSessionPaths.delete(sessionId),
+        this.invalidSessionPaths.delete(sessionId),
+      ].some(entry => entry)
       const state = this.requireState()
       const referenced = state.archivedSessionIds.includes(sessionId)
         || state.pinnedSessionIds.includes(sessionId)
         || [...this.entities.values()].some(entity => entity.sessionIds.includes(sessionId))
-      if (!referenced) return false
+      if (!referenced) return purged
       for (const entity of this.entities.values()) {
         if (entity.sessionIds.includes(sessionId)) await entity.detachSession(sessionId)
       }

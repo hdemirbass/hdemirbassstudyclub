@@ -687,27 +687,60 @@ export class JsonlSessionPersistence extends SessionPersistence {
     if (this.tracker.hasWriterClaim(id)) {
       throw new Error(`cannot delete session "${id}": a write handle is still open in this process`)
     }
-    const snapshot = await this.stat(id, options)
+    // Remove the artifact from EVERY project bucket holding it: the stored
+    // header's cwd is not a reliable locator (headers move or go missing),
+    // and any surviving copy resurfaces as an Ungrouped ghost on the next
+    // listing. `stat`/`findLog` are deliberately not consulted here: both
+    // refuse duplicate ids across buckets, and duplicates are exactly what
+    // permanent deletion must clean up.
+    const segment = encodeSegment(id)
+    const dirs: string[] = []
+    for (const project of await this.listProjectDirs(options?.signal)) {
+      const dir = join(project, segment)
+      try {
+        await stat(dir)
+      } catch (error) {
+        if (isENOENT(error)) continue
+        throw error
+      }
+      // encodeSegment already makes the final segment traversal-proof; assert
+      // the bucket shape anyway so removal can never escape the storage root.
+      const rel = relative(this.root, dir)
+      if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)
+        || basename(dir) !== segment || dirname(dir) === this.root) {
+        throw new Error(`refusing to delete session "${id}": resolved path escapes the storage root`)
+      }
+      dirs.push(dir)
+    }
     this.coldLogMemo.delete(id)
     this.migrationPreparations.delete(id)
-    if (snapshot === undefined) {
-      this.tracker.forgetPending(id)
-      return false
+    const existed = dirs.length > 0 || this.tracker.hasPending(id)
+    for (const dir of dirs) {
+      // Transient Windows locks (antivirus, indexer) retry instead of failing
+      // the whole deletion after the agent already detached.
+      await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+      options?.signal?.throwIfAborted()
+      for (const path of [...this.listedHeaders.keys()]) {
+        if (path.startsWith(dir + sep)) this.listedHeaders.delete(path)
+      }
     }
-    const dir = sessionDir(this.root, snapshot.header.cwd, id)
-    // encodeSegment already makes the final segment traversal-proof; assert
-    // containment anyway so a future path-helper change cannot escape root.
-    const rel = relative(this.root, dir)
-    if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) || basename(dir) !== encodeSegment(id)) {
-      throw new Error(`refusing to delete session "${id}": resolved path escapes the storage root`)
-    }
-    await rm(dir, { recursive: true, force: true })
-    options?.signal?.throwIfAborted()
     this.tracker.forgetPending(id)
-    for (const path of [...this.listedHeaders.keys()]) {
-      if (path.startsWith(dir + sep)) this.listedHeaders.delete(path)
+    // Verify before reporting success: a surviving artifact must surface as
+    // failure so the caller keeps its registry references instead of letting
+    // the leftover copy resurrect on the next refresh.
+    for (const dir of dirs) {
+      let remains = true
+      try {
+        await stat(dir)
+      } catch (error) {
+        if (isENOENT(error)) remains = false
+        else throw error
+      }
+      if (remains) {
+        throw new Error(`cannot delete session "${id}": artifact still present at "${dir}" after removal`)
+      }
     }
-    return true
+    return existed
   }
 
   // --- handle-facing storage internals (package-private via the handle class below) ---

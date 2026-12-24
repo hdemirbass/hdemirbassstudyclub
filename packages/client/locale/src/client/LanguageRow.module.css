@@ -33,35 +33,6 @@
   color: var(--dsw-alias-label-primary);
 }
 
-/* One-click English/Turkish product toggle. */
-.quick {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
-}
-
-.quickButton {
-  min-width: 68px;
-  height: 30px;
-  padding: 0 10px;
-  border: none;
-  border-radius: calc(var(--dsw-radius-md) - 2px);
-  background: transparent;
-  color: var(--dsw-alias-label-secondary);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.quickButton[aria-pressed='true'] {
-  background: var(--dsw-alias-bg-module-raised, var(--dsw-alias-bg-module-platform));
-  color: var(--dsw-alias-label-primary);
-  font-weight: 600;
-}
-
 /* Language selector uses the standard control size. */
 .selector {
   display: inline-flex;
