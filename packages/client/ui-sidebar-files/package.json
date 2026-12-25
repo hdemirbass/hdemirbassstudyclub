@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-sidebar-files",
+  "name": "@hdemirbass/dsh-client-ui-sidebar-files",
   "description": "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -29,12 +29,12 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-workspace-files",
-        "@deepseek-ai/dsh-client-ui-sidebar-right",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-shortcuts",
-        "@deepseek-ai/dsh-client-ui-context-menu"
+        "@hdemirbass/dsh-api-workspace-files",
+        "@hdemirbass/dsh-client-ui-sidebar-right",
+        "@hdemirbass/dsh-client-ui-session",
+        "@hdemirbass/dsh-api-remotes",
+        "@hdemirbass/dsh-client-shortcuts",
+        "@hdemirbass/dsh-client-ui-context-menu"
       ],
       "platform": "web"
     }
@@ -45,27 +45,27 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-context-menu": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-dockkit": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-workspace-path": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-api-remotes": "workspace:*",
+    "@hdemirbass/dsh-api-session-controller": "workspace:*",
+    "@hdemirbass/dsh-api-workspace-files": "workspace:*",
+    "@hdemirbass/dsh-client-locale": "workspace:*",
+    "@hdemirbass/dsh-client-shortcuts": "workspace:*",
+    "@hdemirbass/dsh-client-store": "workspace:*",
+    "@hdemirbass/dsh-client-test-runtime": "workspace:*",
+    "@hdemirbass/dsh-client-ui-context-menu": "workspace:*",
+    "@hdemirbass/dsh-client-ui-dockkit": "workspace:*",
+    "@hdemirbass/dsh-client-ui-primitives": "workspace:*",
+    "@hdemirbass/dsh-client-ui-renderer": "workspace:*",
+    "@hdemirbass/dsh-client-ui-session": "workspace:*",
+    "@hdemirbass/dsh-client-ui-sidebar-right": "workspace:*",
+    "@hdemirbass/dsh-client-ui-slots": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/dsh-util-workspace-path": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "clsx": "^2.0.0",
     "react": "^19.3.1",

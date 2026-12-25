@@ -1,14 +1,14 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
 import { memoryContext } from './context.ts'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
 import { fixtureLive, fixturePrepared, fixtureRestored, fixtureSession } from './fixtures.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createDeveloperMessage, createSystemMessage, createUserMessage, type ToolCallId, createMessage, createToolResultMessage, type MessageId, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createDeveloperMessage, createSystemMessage, createUserMessage, type ToolCallId, createMessage, createToolResultMessage, type MessageId, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
+import type { ContentBlock } from '@hdemirbass/dsh-llm'
+import type { ContextFormed } from '@hdemirbass/dsh-llm'
 import {
   adoptSessionEvent,
   checkSessionLog,
@@ -18,12 +18,12 @@ import {
   SessionLogOffset,
   SessionSeq,
   snapshotSessionEvent,
-} from '@deepseek-ai/dsh-session'
-import type { SessionEventType, SessionHeader, SessionHeaderMeta, SessionSurface } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
+} from '@hdemirbass/dsh-session'
+import type { SessionEventType, SessionHeader, SessionHeaderMeta, SessionSurface } from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import SessionStore, { Session } from '@hdemirbass/dsh-session-store'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
     'watcher': { kind: 'watcher' } & ContextFormed

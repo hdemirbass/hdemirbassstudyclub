@@ -3,20 +3,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as CommandFeedback from '@deepseek-ai/dsh-command-feedback'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import { createLiveSession, unsupportedModel, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import type { Agent, AgentStatus } from '@hdemirbass/dsh-agent'
+import CommandRuntime from '@hdemirbass/dsh-commands'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import * as CommandFeedback from '@hdemirbass/dsh-command-feedback'
+import { getOrCreateAnonymousUserId } from '@hdemirbass/dsh-anonymous-user-id'
+import { createLiveSession, unsupportedModel, unsupportedInbox } from '@hdemirbass/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 let root: string | undefined
 let context: Context | undefined
@@ -61,13 +61,13 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     vi.stubEnv('DSH_HOME', root)
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
-      "- name: '@deepseek-ai/dsh-session-data-persisted'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-agent'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-session-store'",
-      "- name: '@deepseek-ai/dsh-commands'",
-      "- name: '@deepseek-ai/dsh-command-feedback'",
+      "- name: '@hdemirbass/dsh-session-data-persisted'",
+      "- name: '@hdemirbass/dsh-session-projection'",
+      "- name: '@hdemirbass/dsh-agent'",
+      "- name: '@hdemirbass/dsh-session-projection'",
+      "- name: '@hdemirbass/dsh-session-store'",
+      "- name: '@hdemirbass/dsh-commands'",
+      "- name: '@hdemirbass/dsh-command-feedback'",
       '',
     ].join('\n'))
 
@@ -76,13 +76,13 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     await context.plugin(Loader)
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-session-store', SessionStore],
-      ['@deepseek-ai/dsh-commands', CommandRuntime],
-      ['@deepseek-ai/dsh-command-feedback', CommandFeedback],
+      ['@hdemirbass/dsh-session-data-persisted', PersistedSessionDataService],
+      ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+      ['@hdemirbass/dsh-agent', AgentRegistry],
+      ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+      ['@hdemirbass/dsh-session-store', SessionStore],
+      ['@hdemirbass/dsh-commands', CommandRuntime],
+      ['@hdemirbass/dsh-command-feedback', CommandFeedback],
     ])
     context.loader.internal = {
       version: 'v2',

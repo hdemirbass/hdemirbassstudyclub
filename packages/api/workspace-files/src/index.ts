@@ -22,17 +22,17 @@
  */
 
 import { posix, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import type {} from '@deepseek-ai/dsh-session-projection-cache'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Remote, RemoteError, TypertRemoteService, type TypertLookup } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import type {} from '@hdemirbass/dsh-fs'
+import type { FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@hdemirbass/dsh-fs'
+import type {} from '@hdemirbass/dsh-sandbox-policy'
+import type {} from '@hdemirbass/dsh-session'
+import type {} from '@hdemirbass/dsh-session-persistence'
+import type {} from '@hdemirbass/dsh-session-projection-cache'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import { Remote, RemoteError, TypertRemoteService, type TypertLookup } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-working-directory'
 import { WorkspaceChangeFeed } from './changes.ts'
 import { DesktopFiles } from './desktop-files.ts'
 import { workspaceDescent } from './descent.ts'
@@ -54,7 +54,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     /** Host owner of the `workspaceFiles` Remote namespace. */
     workspaceFiles: WorkspaceFiles
@@ -97,7 +97,7 @@ async function workspaceFileScopeOf(
   return { sessionId, workspaceRoot: globalRoot ?? cached ?? stored.header.cwd ?? ctx.sandboxPolicy.workspaceRoot }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@hdemirbass/dsh-typert-protocol' {
   interface TypertLookupMap {
     /** Resolve a Session id to its workspace root without loading its event body or activating an Agent. */
     workspaceFileScope: TypertLookup<WorkspaceFileScope, SessionId>
@@ -255,8 +255,8 @@ export class WorkspaceFiles extends TypertRemoteService {
         parameter: 'workspaceFileScope',
         wire: 'workspaceFileScopeId',
         resource: 'session',
-        hostTypeSymbol: '@deepseek-ai/dsh-api-workspace-files#WorkspaceFileScope',
-        wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+        hostTypeSymbol: '@hdemirbass/dsh-api-workspace-files#WorkspaceFileScope',
+        wireTypeSymbol: '@hdemirbass/dsh-session/types#SessionId',
         resolve: sessionId => workspaceFileScopeOf(scope, sessionId),
       })
     })

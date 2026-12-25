@@ -1,17 +1,17 @@
 /** Projection state over Session data: handles and snapshots read by key, shared-key registration lifetimes, and synchronous hydration. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@hdemirbass/dsh-session'
+import type { SessionEvent, SessionHeader, SessionId } from '@hdemirbass/dsh-session'
+import { ArraySessionData } from '@hdemirbass/dsh-session-data'
+import type { SessionStateDefinition } from '@hdemirbass/dsh-session-data'
+import SessionStore, { Session } from '@hdemirbass/dsh-session-store'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@hdemirbass/dsh-session-projection/types' {
   interface SessionProjectionMap {
     testDataCount: number
     testReleased: number

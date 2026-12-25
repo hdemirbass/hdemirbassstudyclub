@@ -3,14 +3,14 @@
 import { bindSubagentActivation, dropActivation } from './manager-internals.ts'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@hdemirbass/cordis'
+import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@hdemirbass/dsh-agent'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox } from '@hdemirbass/dsh-agent-loop-testkit'
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { carrierKeyOf } from '@deepseek-ai/dsh-scope'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { HarnessError, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
+import { carrierKeyOf } from '@hdemirbass/dsh-scope'
 import SubagentRuntime, {
   foldSubagentDescriptor,
   snapshotSubagentDescriptor,
@@ -25,9 +25,9 @@ import SubagentRuntime, {
   type SubagentRun,
   type SubagentRunEndInfo,
   type SubagentStartRequest,
-} from '@deepseek-ai/dsh-subagent'
-import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@hdemirbass/dsh-subagent'
+import { type SessionId, type SessionEvent } from '@hdemirbass/dsh-session'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 
 function fakeParent(id = 'parent-1'): Agent {
   return { id: brandString<SessionId>(id) } as Agent

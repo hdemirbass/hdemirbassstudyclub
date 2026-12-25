@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-file-upload",
+  "name": "@hdemirbass/dsh-client-file-upload",
   "description": "Agent-scoped browser file upload, streaming intake, and staged receipt service",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -41,7 +41,7 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes"
+        "@hdemirbass/dsh-api-remotes"
       ],
       "platform": "web",
       "immediately": true
@@ -69,20 +69,20 @@
   ],
   "dependencies": {
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*"
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/dsh-brand": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-client-connection": "workspace:*",
+    "@hdemirbass/dsh-commands": "workspace:*",
+    "@hdemirbass/dsh-util-crypto": "workspace:*",
+    "@hdemirbass/dsh-api-remotes": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-attachment": "workspace:*"
   }
 }

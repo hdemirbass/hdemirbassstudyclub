@@ -4,34 +4,34 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import OfficeKit from '@deepseek-ai/dsh-office-kit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { resolveKitModule } from '@deepseek-ai/dsh-office-kit/src/locate.ts'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillOffice from '@deepseek-ai/dsh-skill-office'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolDocument from '@deepseek-ai/dsh-tool-document'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime, { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import * as WorkspaceDependencies from '@deepseek-ai/dsh-tool-workspace-dependencies'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import AgentRegistry, { agentEvents, type Agent } from '@hdemirbass/dsh-agent'
+import { loadOverlayPatches } from '@hdemirbass/dsh-app-boot'
+import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@hdemirbass/dsh-agent-loop-testkit'
+import LocalFileSystem from '@hdemirbass/dsh-fs-local'
+import { dshHomePath } from '@hdemirbass/dsh-home-paths'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { ToolCallId } from '@hdemirbass/dsh-llm'
+import OfficeKit from '@hdemirbass/dsh-office-kit'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import { resolveKitModule } from '@hdemirbass/dsh-office-kit/src/locate.ts'
+import SkillRegistry from '@hdemirbass/dsh-skill'
+import * as SkillOffice from '@hdemirbass/dsh-skill-office'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import * as ToolDocument from '@hdemirbass/dsh-tool-document'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import ToolRuntime, { projectToolSchema } from '@hdemirbass/dsh-tools'
+import { ToolStep } from '@hdemirbass/dsh-tools/pipeline'
+import * as WorkspaceDependencies from '@hdemirbass/dsh-tool-workspace-dependencies'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 
 // Kit presence is the deployment fact under test; every other row runs unmodified.
-vi.mock('@deepseek-ai/dsh-office-kit/src/locate.ts', async (original) => {
-  const actual = await original<typeof import('@deepseek-ai/dsh-office-kit/src/locate.ts')>()
+vi.mock('@hdemirbass/dsh-office-kit/src/locate.ts', async (original) => {
+  const actual = await original<typeof import('@hdemirbass/dsh-office-kit/src/locate.ts')>()
   return { ...actual, resolveKitModule: vi.fn(() => ({ kind: 'missing', error: new Error('Cannot find package') })) }
 })
 
@@ -51,8 +51,8 @@ function presetPlugins(preset: string): { id: string; name: string }[] {
 
 it('mounts the Office tools in the standard and PTC presets and omits it from the minimal preset', () => {
   const office = (preset: string) => presetPlugins(preset).filter(row => row.id === 'tool-document').map(row => row.name)
-  expect(office('standard')).toEqual(['@deepseek-ai/dsh-tool-document'])
-  expect(office('ptc')).toEqual(['@deepseek-ai/dsh-tool-document'])
+  expect(office('standard')).toEqual(['@hdemirbass/dsh-tool-document'])
+  expect(office('ptc')).toEqual(['@hdemirbass/dsh-tool-document'])
   expect(office('minimal')).toEqual([])
   const host = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).map(row => row.id)

@@ -9,10 +9,10 @@
  * it.
  */
 import type { ReactNode } from 'react'
-import { IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { IconWarningOutlineRegular, Toast } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
+import type {} from '@hdemirbass/dsh-client-ui-layout/client'
+import { assertNever } from '@hdemirbass/dsh-util-values'
 import type { CatalogDeleteOutcome } from './catalog-source.ts'
 import type { ClearEndedOutcome } from './clear-ended.ts'
 

@@ -3,17 +3,17 @@
  * authorization as the operation, and the page's operations run through the manager.
  */
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
 import type {
   ConnectorAccountButton, ConnectorAccountCopy, ConnectorAccountDisplay, ConnectorAccountSource, ConnectorAccountView,
   ConnectorOperationId, ConnectorOperationResult,
-} from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import type { McpAuthorizationReason, McpOAuthAttemptId, McpOAuthAttemptView } from '@deepseek-ai/dsh-mcp-client/types'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type { McpManagedServerView } from '@deepseek-ai/dsh-mcp-manager/types'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@hdemirbass/dsh-client-ui-connector-account/types'
+import type { McpAuthorizationReason, McpOAuthAttemptId, McpOAuthAttemptView } from '@hdemirbass/dsh-mcp-client/types'
+import type {} from '@hdemirbass/dsh-mcp-manager'
+import type { McpManagedServerView } from '@hdemirbass/dsh-mcp-manager/types'
+import type { LocalizedText } from '@hdemirbass/dsh-package-manifest'
+import { assertNever } from '@hdemirbass/dsh-util-values'
 import { text, type McpAccountKey } from './locales.ts'
 import type { McpAccountCopy } from './types.ts'
 

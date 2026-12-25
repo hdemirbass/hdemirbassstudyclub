@@ -1,27 +1,27 @@
 /**
- * Unit + real-load-path coverage for @deepseek-ai/dsh-tool-call-timeout-policy. The
+ * Unit + real-load-path coverage for @hdemirbass/dsh-tool-call-timeout-policy. The
  * timeout-wins cases drive the deadline under fake timers (deterministic — no
  * wall-clock race) and use a COOPERATIVE tool that settles only when its
  * `exec.signal` aborts, mirroring how a real capability forwards the signal and
  * reaches quiescence.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
 
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeRoot from '@hdemirbass/dsh-tool-registry-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED, type ToolExecutionInput, type PostToolDecision } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as timeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
-import { TOOL_TIMEOUT } from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { ToolCallId } from '@hdemirbass/dsh-llm/types'
+import { HarnessError } from '@hdemirbass/dsh-llm'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime, { TOOL_ABORTED, type ToolExecutionInput, type PostToolDecision } from '@hdemirbass/dsh-tools'
+import { NativeToolRegistry } from '@hdemirbass/dsh-tools/pipeline'
+import { defineContentToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import * as timeoutPolicy from '@hdemirbass/dsh-tool-call-timeout-policy'
+import { TOOL_TIMEOUT } from '@hdemirbass/dsh-tool-call-timeout-policy'
 
 const testToolSignal = new AbortController().signal
 

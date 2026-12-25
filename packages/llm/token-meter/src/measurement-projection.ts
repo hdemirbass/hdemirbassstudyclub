@@ -1,11 +1,11 @@
 /** Fixed-size recovery facts; positional attachment prices remain a rebuildable cache. */
 import { z } from 'zod'
-import { assembleAssistantStream } from '@deepseek-ai/dsh-llm'
-import type { TokenUsage } from '@deepseek-ai/dsh-llm'
-import { deriveEventMessage, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import { assembleAssistantStream } from '@hdemirbass/dsh-llm'
+import type { TokenUsage } from '@hdemirbass/dsh-llm'
+import { deriveEventMessage, SessionSeq } from '@hdemirbass/dsh-session'
+import type { SessionEvent } from '@hdemirbass/dsh-session'
+import { canonicalHeader } from '@hdemirbass/dsh-session-store'
+import type { ProjectionDefinition } from '@hdemirbass/dsh-session-projection'
 import { estimateContent, estimateMessage, ROLE_OVERHEAD } from './estimate.ts'
 
 const seqSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).transform(SessionSeq)

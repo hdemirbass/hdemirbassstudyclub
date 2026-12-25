@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-core",
+  "name": "@hdemirbass/cordis-plugin-im-core",
   "description": "Core components of Satorijs",
   "version": "5.0.1-alpha.3",
   "type": "module",
@@ -31,7 +31,7 @@
     "ecosystem": {
       "name": "im",
       "pattern": [
-        "@deepseek-ai/cordis-plugin-im-*"
+        "@hdemirbass/cordis-plugin-im-*"
       ]
     },
     "service": {
@@ -41,18 +41,18 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~"
+    "@hdemirbass/cordis-plugin-http": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/satori-element": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@hdemirbass/satori-element": "workspace:~",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cosmokit": "workspace:~",
     "path-to-regexp": "^8.3.0",
     "path-to-regexp-typed": "^8.0.0",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@hdemirbass/schemastery": "workspace:~"
   },
   "publishConfig": {
     "access": "public"

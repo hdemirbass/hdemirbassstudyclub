@@ -3,24 +3,24 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CuaOperation } from '@deepseek-ai/dsh-cua/api'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import type { NativeClient } from '@deepseek-ai/dsh-cua/native-client'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubprocessLocal from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@hdemirbass/cordis'
+import Include from '@hdemirbass/cordis-plugin-include'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@hdemirbass/dsh-agent-loop-testkit'
+import type { CuaOperation } from '@hdemirbass/dsh-cua/api'
+import UserQuestions from '@hdemirbass/dsh-user-questions'
+import ComputerUseRegistry from '@hdemirbass/dsh-computer-use'
+import type { NativeClient } from '@hdemirbass/dsh-cua/native-client'
+import type { ToolCallId } from '@hdemirbass/dsh-llm'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import SubprocessLocal from '@hdemirbass/dsh-subprocess-local'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as WindowsProvider from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const native = vi.hoisted(() => ({ request: vi.fn<NativeClient['request']>() }))
-vi.mock('@deepseek-ai/dsh-cua/native-client', async original => ({
-  ...await original<typeof import('@deepseek-ai/dsh-cua/native-client')>(),
+vi.mock('@hdemirbass/dsh-cua/native-client', async original => ({
+  ...await original<typeof import('@hdemirbass/dsh-cua/native-client')>(),
   NativeClient: class {
     disposed = false
     request = native.request

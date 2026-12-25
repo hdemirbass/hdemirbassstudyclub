@@ -10,16 +10,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as SessionStatsPlugin from '@deepseek-ai/dsh-session-stats'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import * as SessionStatsPlugin from '@hdemirbass/dsh-session-stats'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
 
 let root: string | undefined
 let context: Context | undefined
@@ -41,10 +41,10 @@ async function loadYaml(lines: readonly string[]): Promise<Context> {
   await context.plugin(Loader)
   context.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-session-stats', SessionStatsPlugin],
+    ['@hdemirbass/dsh-session-store', SessionStore],
+    ['@hdemirbass/dsh-session-data-persisted', PersistedSessionDataService],
+    ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+    ['@hdemirbass/dsh-session-stats', SessionStatsPlugin],
   ])
   context.loader.internal = {
     version: 'v2',
@@ -64,10 +64,10 @@ async function loadYaml(lines: readonly string[]): Promise<Context> {
 describe('real Loader composition', () => {
   it('loads the shipped session-stats YAML shape and serves whole-log counts', async () => {
     const loaded = await loadYaml([
-      "- name: '@deepseek-ai/dsh-session-store'",
-      "- name: '@deepseek-ai/dsh-session-data-persisted'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-session-stats'",
+      "- name: '@hdemirbass/dsh-session-store'",
+      "- name: '@hdemirbass/dsh-session-data-persisted'",
+      "- name: '@hdemirbass/dsh-session-projection'",
+      "- name: '@hdemirbass/dsh-session-stats'",
     ])
 
     const unloaded = [...loaded.loader.entries()]

@@ -3,10 +3,10 @@
  * fake Host behind the bots `watch` stream.
  */
 import { vi, type Mock } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { RemoteResult } from '@hdemirbass/dsh-typert-protocol'
+import { createSnapshotStore } from '@hdemirbass/dsh-client-store'
+import type { WorkspaceId, WorkspaceSnapshot } from '@hdemirbass/dsh-api-workspace-controller/client'
 import type { DispatchChoiceReaders, ImBotsStream, ImBotsStreamOpener, ImConnectorRemote } from '../src/client/model.ts'
 import type {
   ImBotId, ImBotReadinessView, ImBotView, ImConnectorSnapshot, ImProvisionFrame, ImProvisionStart,

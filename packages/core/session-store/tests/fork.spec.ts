@@ -1,16 +1,16 @@
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
 import { fixtureLive } from './fixtures.ts'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, createMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, type SessionId, SessionLogOffset, SessionSeq, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SurfaceEvent, TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createUserMessage, type ToolCallId, createMessage } from '@hdemirbass/dsh-llm'
+import type { MessageSource } from '@hdemirbass/dsh-llm'
+import { buildForkSeed, type SessionId, SessionLogOffset, SessionSeq, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@hdemirbass/dsh-session'
+import type { SessionEvent, SurfaceEvent, TurnEndReason } from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@hdemirbass/dsh-session/types' {
   interface SessionEventMap {
     'test/log-only': { value: string }
     /** Stands in for a plugin's open/close bracket (`compaction/start`). */

@@ -1,7 +1,7 @@
 /** `ctx.im.sessions`: records, durable delivery, reset/stop/bind/of, ephemeral disposal and restart recovery. */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { h } from '@deepseek-ai/cordis-plugin-im-core'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { h } from '@hdemirbass/cordis-plugin-im-core'
+import { SessionId } from '@hdemirbass/dsh-session'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImMessage, type ImSessionSpec,
 } from '../src/api.ts'

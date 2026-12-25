@@ -1,8 +1,8 @@
 /** Native action-card body for the tutor's save-flashcard proposal. */
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ActionCardBodyProps } from '@deepseek-ai/dsh-client-ui-action-cards/client'
+import { Button, Pill } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { ActionCardBodyProps } from '@hdemirbass/dsh-client-ui-action-cards/client'
 import css from './PracticeView.module.css'
 
 /** Render a tutor-proposed card and require an explicit learner save action. */

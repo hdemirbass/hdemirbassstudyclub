@@ -9,18 +9,18 @@
  * registry, and removes the projection key on unload (HMR safety).
  */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@hdemirbass/dsh-agent-loop-testkit'
+import { Context } from '@hdemirbass/cordis'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import type { Session } from '@hdemirbass/dsh-session'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { createScope } from '@hdemirbass/dsh-scope'
+import CommandRuntime from '@hdemirbass/dsh-commands'
+import PermissionPresetService from '@hdemirbass/dsh-permission-presets'
+import { AUTO_PRESET } from '@hdemirbass/dsh-permission-presets'
+import ApprovalService from '@hdemirbass/dsh-user-approval'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 async function harness(options: {
   withPermission?: boolean

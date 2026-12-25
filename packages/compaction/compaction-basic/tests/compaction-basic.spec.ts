@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import type { BasicCompactionConfig } from '@deepseek-ai/dsh-compaction-basic'
-import { selectCompactableRange } from '@deepseek-ai/dsh-compaction-basic/src/region.ts'
-import { answeredRouteProjectionDefinition } from '@deepseek-ai/dsh-compaction-basic/src/answered-route.ts'
-import { frameSummary } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import type { SummarizationInput, SummaryResult } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
+import { Context } from '@hdemirbass/cordis'
+import type { AttachmentId } from '@hdemirbass/dsh-attachment/types'
+import BasicCompactionEngine from '@hdemirbass/dsh-compaction-basic'
+import type { BasicCompactionConfig } from '@hdemirbass/dsh-compaction-basic'
+import { selectCompactableRange } from '@hdemirbass/dsh-compaction-basic/src/region.ts'
+import { answeredRouteProjectionDefinition } from '@hdemirbass/dsh-compaction-basic/src/answered-route.ts'
+import { frameSummary } from '@hdemirbass/dsh-compaction-basic/src/summarizer.ts'
+import type { SummarizationInput, SummaryResult } from '@hdemirbass/dsh-compaction-basic/src/summarizer.ts'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { CompactionId } from '@hdemirbass/dsh-compaction/types'
+import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@hdemirbass/dsh-compaction'
 import {
   resolveCompactSpec,
   resolveConfig,
   resolveTargetPolicy,
-} from '@deepseek-ai/dsh-compaction-basic/src/config.ts'
-import type { CompactionResult } from '@deepseek-ai/dsh-compaction'
-import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+} from '@hdemirbass/dsh-compaction-basic/src/config.ts'
+import type { CompactionResult } from '@hdemirbass/dsh-compaction'
+import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage } from '@hdemirbass/dsh-llm'
+import type { ContextFormed, ReasoningEffortId } from '@hdemirbass/dsh-llm'
 import type {
   ContentBlock,
   GenerateOptions,
@@ -27,19 +27,19 @@ import type {
   Message,
   StreamChunk,
   TokenUsage,
-} from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionCheckpoint } from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { agentEvents, type Agent, type RequestErrorAction } from '@deepseek-ai/dsh-agent'
-import ToolResultPruner from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@hdemirbass/dsh-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import SessionStore, { type Session } from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import type { ProjectionCheckpoint } from '@hdemirbass/dsh-session-projection'
+import TokenMeter from '@hdemirbass/dsh-token-meter'
+import { agentEvents, type Agent, type RequestErrorAction } from '@hdemirbass/dsh-agent'
+import ToolResultPruner from '@hdemirbass/dsh-compaction-tool-result-pruner'
+import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@hdemirbass/dsh-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

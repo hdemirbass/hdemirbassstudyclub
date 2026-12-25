@@ -1,14 +1,14 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { ToolExecutionPipeline } from '@hdemirbass/dsh-tools/pipeline'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, type ToolCallId, HarnessError , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@deepseek-ai/dsh-timeout'
-import * as TimeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context, type Fiber } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import AgentRegistry, { type Agent } from '@hdemirbass/dsh-agent'
+import { createUserMessage, type ToolCallId, HarnessError , createMessage } from '@hdemirbass/dsh-llm'
+import type { ContextFormed } from '@hdemirbass/dsh-llm'
+import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@hdemirbass/dsh-timeout'
+import * as TimeoutPolicy from '@hdemirbass/dsh-tool-call-timeout-policy'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
@@ -17,10 +17,10 @@ import {
   type SessionEvent,
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import SessionQueryEngine, {
   SessionQueryError,
   type SessionSearchCursor,
@@ -33,14 +33,14 @@ import SessionQueryEngine, {
   type SessionSearchPage,
   type SessionSearchRequest,
   type SessionTitleObservationResult,
-} from '@deepseek-ai/dsh-session-query'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Config as ToolSessionQueryConfig } from '@deepseek-ai/dsh-tool-session-query'
-import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@hdemirbass/dsh-session-query'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime, { type ToolExecutionResult } from '@hdemirbass/dsh-tools'
+import type { Config as ToolSessionQueryConfig } from '@hdemirbass/dsh-tool-session-query'
+import * as ToolSessionQuery from '@hdemirbass/dsh-tool-session-query'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

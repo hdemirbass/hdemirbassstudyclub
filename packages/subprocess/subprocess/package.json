@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-subprocess",
+  "name": "@hdemirbass/dsh-subprocess",
   "description": "Subprocess seam (ctx.subprocess) for the HSC \u2014 managed process groups, bounded spill-backed output, and escalated kills behind one abstract service",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -35,14 +35,14 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-http-proxy": "workspace:*",
+    "@hdemirbass/dsh-error": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*",
-    "@deepseek-ai/dsh-launch-environment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-http-proxy": "workspace:*",
+    "@hdemirbass/dsh-launch-environment": "workspace:*",
+    "@hdemirbass/dsh-error": "workspace:*"
   }
 }

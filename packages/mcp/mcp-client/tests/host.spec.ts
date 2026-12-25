@@ -1,13 +1,13 @@
 /** The MCP client host: configuration validation, instances below the host, probes, and authorization owners. */
 
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import { McpClientHost, type ConfigInput } from '@deepseek-ai/dsh-mcp-client'
+import { Context } from '@hdemirbass/cordis'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import Tools from '@hdemirbass/dsh-tools'
+import { NativeToolRegistry } from '@hdemirbass/dsh-tools/pipeline'
+import { McpClientHost, type ConfigInput } from '@hdemirbass/dsh-mcp-client'
 import { authorize, oauthWorld } from './oauth-fixture.ts'
 import { startHttpMcpFixture } from './http-fixture.ts'
 

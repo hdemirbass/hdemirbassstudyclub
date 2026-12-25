@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import clsx from 'clsx'
 import {
   IconFullscreenOutlineRegular, IconPanelLeftOutlineRegular, IconSearchOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@hdemirbass/dsh-client-ui-primitives/client'
 import type { ConversationHeaderProps } from '../contract/slots.ts'
 import { conversationPhase } from '../contract/snapshot.ts'
 import { CONVERSATION_TITLEBAR_ACTION_EVENT, conversationShellView, type ConversationTitlebarAction } from '../view-navigation.ts'

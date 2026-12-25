@@ -5,13 +5,13 @@
  * replays the original reply instead of recomputing against mutated session state.
  */
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Fragment } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-commands'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { ImChatKey, ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@deepseek-ai/dsh-im'
+import type { Context } from '@hdemirbass/cordis'
+import type { Fragment } from '@hdemirbass/cordis-plugin-im-core'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type {} from '@hdemirbass/dsh-commands'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import { defineDomain, domainTable, type Domain } from '@hdemirbass/dsh-storage-domain'
+import type { ImChatKey, ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@hdemirbass/dsh-im'
 import type { SessionCommandsConfig } from './config.ts'
 import {
   describeAge, fill, stringsOf, type BuiltinCommandName, type SessionCommandStrings,

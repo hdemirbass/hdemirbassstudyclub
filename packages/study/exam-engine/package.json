@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-exam-engine",
+  "name": "@hdemirbass/dsh-exam-engine",
   "description": "Workspace-local progress, spaced repetition, and timed study exams",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -66,20 +66,20 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-workspace": "workspace:*",
+    "@hdemirbass/dsh-action-cards": "workspace:*",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-storage-domain": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/dsh-workspace": "workspace:*",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-api-remote-access": "workspace:*"
   }
 }

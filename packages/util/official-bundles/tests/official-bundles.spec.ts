@@ -8,7 +8,7 @@ import {
 
 describe('Official catalogs', () => {
   it('offers exactly the two native subagent integrations on demand', () => {
-    expect(ON_DEMAND_BUNDLES).toEqual(['@deepseek-ai/dsh-subagent-claude-code', '@deepseek-ai/dsh-subagent-codex'])
+    expect(ON_DEMAND_BUNDLES).toEqual(['@hdemirbass/dsh-subagent-claude-code', '@hdemirbass/dsh-subagent-codex'])
   })
 
   it.each([
@@ -29,7 +29,7 @@ describe('Official catalogs', () => {
 
 describe('Optional Office bundle', () => {
   it('ships disabled by default and appears in More with the Experimental badge', () => {
-    const office = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
+    const office = '@hdemirbass/dsh-office-frame-forwarding-bundle'
     expect(OPTIONAL_BUNDLES).toContain(office)
     expect(MORE_BUNDLES).toContain(office)
     expect(EXPERIMENTAL_BUNDLES.has(office)).toBe(true)
@@ -43,16 +43,16 @@ describe('Optional Office bundle', () => {
 describe('Desktop built-in study plugins', () => {
   it('keeps bundled study tools and their UI/action-card support read-only in Plugins', () => {
     for (const name of [
-      '@deepseek-ai/dsh-study-stage', '@deepseek-ai/dsh-client-ui-study-stage', '@deepseek-ai/dsh-voice-tutor',
-      '@deepseek-ai/dsh-exam-engine', '@deepseek-ai/dsh-client-ui-exam-engine',
-      '@deepseek-ai/dsh-action-cards', '@deepseek-ai/dsh-client-ui-action-cards',
+      '@hdemirbass/dsh-study-stage', '@hdemirbass/dsh-client-ui-study-stage', '@hdemirbass/dsh-voice-tutor',
+      '@hdemirbass/dsh-exam-engine', '@hdemirbass/dsh-client-ui-exam-engine',
+      '@hdemirbass/dsh-action-cards', '@hdemirbass/dsh-client-ui-action-cards',
     ]) expect(PROTECTED_PLUGINS.has(name)).toBe(true)
   })
 })
 
 describe('Desktop-only plugin visibility', () => {
   it('hides DeepSeek-account voice experiments only in the Desktop Plugin list', () => {
-    const cloudVoice = ['@deepseek-ai/dsh-experimental-voice-input-bundle', '@deepseek-ai/dsh-read-aloud-bundle']
+    const cloudVoice = ['@hdemirbass/dsh-experimental-voice-input-bundle', '@hdemirbass/dsh-read-aloud-bundle']
     for (const name of cloudVoice) {
       expect(DESKTOP_HIDDEN_BUNDLES.has(name)).toBe(true)
       expect(HIDDEN_BUNDLES.has(name)).toBe(false)
@@ -64,11 +64,11 @@ describe('Desktop-only plugin visibility', () => {
 describe('Shipped profile templates', () => {
   it('stack each mode bundle on base except the standalone minimal SDK', () => {
     expect(PROFILE_TEMPLATES).toEqual({
-      acp: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
-      web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
-      headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-      sdk: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-      'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
+      acp: { bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-acp-app'] },
+      web: { bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-web-app'] },
+      headless: { bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-headless'] },
+      sdk: { bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-sdk-app'] },
+      'sdk-minimal': { bundles: ['@hdemirbass/dsh-sdk-minimal'] },
     })
   })
 })

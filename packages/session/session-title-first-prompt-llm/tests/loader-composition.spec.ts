@@ -1,24 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GenerateOptions, LlmCallConfig, StreamChunk } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionSeq } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import * as providerPlugin from '@deepseek-ai/dsh-session-title-first-prompt-llm'
+import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { GenerateOptions, LlmCallConfig, StreamChunk } from '@hdemirbass/dsh-llm'
+import * as LlmPiAi from '@hdemirbass/dsh-llm-pi-ai'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
+import type { Session, SessionSeq } from '@hdemirbass/dsh-session'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import SessionTitleService from '@hdemirbass/dsh-session-title'
+import * as providerPlugin from '@hdemirbass/dsh-session-title-first-prompt-llm'
 import { anthropicTextEvents, closeMockServers, mockServer } from '../../../llm/llm-pi-ai/tests/mock-server.ts'
 
 let root: string | undefined
@@ -58,17 +58,17 @@ async function loadComposition(
   root = await mkdtemp(join(tmpdir(), 'dsh-title-loader-'))
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
-    "- name: '@deepseek-ai/dsh-llm'",
-    "- name: '@deepseek-ai/dsh-session-store'",
-    "- name: '@deepseek-ai/dsh-session-data-persisted'",
-    "- name: '@deepseek-ai/dsh-session-projection'",
-    "- name: '@deepseek-ai/dsh-agent'",
-    "- name: '@deepseek-ai/dsh-session-title'",
+    "- name: '@hdemirbass/dsh-llm'",
+    "- name: '@hdemirbass/dsh-session-store'",
+    "- name: '@hdemirbass/dsh-session-data-persisted'",
+    "- name: '@hdemirbass/dsh-session-projection'",
+    "- name: '@hdemirbass/dsh-agent'",
+    "- name: '@hdemirbass/dsh-session-title'",
     '  config:',
     '    fallbackMaxWords: 5',
     '    fallbackMaxBytes: 40',
     '    maxTitleBytes: 80',
-    "- name: '@deepseek-ai/dsh-session-title-first-prompt-llm'",
+    "- name: '@hdemirbass/dsh-session-title-first-prompt-llm'",
     '  config:',
     '    targetWords: 5',
     '    targetCjkCharacters: 10',
@@ -82,13 +82,13 @@ async function loadComposition(
   await context.plugin(Loader)
   context.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-llm', LlmRuntime],
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-agent', AgentRegistry],
-    ['@deepseek-ai/dsh-session-title', SessionTitleService],
-    ['@deepseek-ai/dsh-session-title-first-prompt-llm', providerPlugin],
+    ['@hdemirbass/dsh-llm', LlmRuntime],
+    ['@hdemirbass/dsh-session-store', SessionStore],
+    ['@hdemirbass/dsh-session-data-persisted', PersistedSessionDataService],
+    ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+    ['@hdemirbass/dsh-agent', AgentRegistry],
+    ['@hdemirbass/dsh-session-title', SessionTitleService],
+    ['@hdemirbass/dsh-session-title-first-prompt-llm', providerPlugin],
     ...entryModules,
   ])
   context.loader.internal = {
@@ -176,7 +176,7 @@ describe('session-title Loader composition', () => {
       'maxOutputTokens: 64',
       'timeoutMs: 60000',
     ], [
-      "- name: '@deepseek-ai/dsh-llm-pi-ai'",
+      "- name: '@hdemirbass/dsh-llm-pi-ai'",
       '  config:',
       '    providers:',
       '      gateway:',
@@ -189,7 +189,7 @@ describe('session-title Loader composition', () => {
       '            reasoningEfforts: { low: low, high: high, max: max }',
       '            compat:',
       '              forceAdaptiveThinking: true',
-    ], new Map([['@deepseek-ai/dsh-llm-pi-ai', LlmPiAi]]))
+    ], new Map([['@hdemirbass/dsh-llm-pi-ai', LlmPiAi]]))
 
     const { session, messageSeq } = await promptThenRequest(ctx, 'pi-ai-title', {
       provider: 'gateway',

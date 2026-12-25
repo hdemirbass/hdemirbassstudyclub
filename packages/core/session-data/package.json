@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-data",
+  "name": "@hdemirbass/dsh-session-data",
   "description": "Session data layer for the HSC: the data views behind ctx.sessions and the abstract ctx.sessionData service that creates and opens them",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -30,18 +30,18 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-session": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-agent-loop-testkit": "workspace:*",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-session-store": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@hdemirbass/dsh-error": "workspace:*",
+    "@hdemirbass/dsh-util-values": "workspace:*"
   }
 }

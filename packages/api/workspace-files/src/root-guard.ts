@@ -1,8 +1,8 @@
 /** Selected global workspace-root checks shared by file previews and desktop handoff. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@hdemirbass/cordis'
+import type { FsTarget } from '@hdemirbass/dsh-fs'
+import { RemoteError } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-working-directory'
 import type {} from './types.ts'
 
 /**

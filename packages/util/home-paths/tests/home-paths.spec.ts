@@ -21,7 +21,7 @@ import {
   migrateLegacyHome,
   resolveAgentsHome,
   resolveDshHome,
-} from '@deepseek-ai/dsh-home-paths'
+} from '@hdemirbass/dsh-home-paths'
 
 // Isolate the OS home so default-home resolution is deterministic (the real
 // ~/.dsh or ~/.hsc content must never leak into expectations).

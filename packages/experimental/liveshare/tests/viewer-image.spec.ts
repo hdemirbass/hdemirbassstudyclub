@@ -5,9 +5,9 @@
 
 import { resolve as native } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { Context } from '@hdemirbass/cordis'
+import { FsError } from '@hdemirbass/dsh-fs'
+import type { ShareRpcActor } from '@hdemirbass/dsh-experimental-liveshare-protocol'
 import {
   createViewerImageReader,
   markdownImageDestinations,

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-subagent-claude-code",
+  "name": "@hdemirbass/dsh-subagent-claude-code",
   "description": "One-shot Claude Code subagent provider over the official Agent SDK",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -40,42 +40,42 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-subagent": "workspace:*",
+    "@hdemirbass/dsh-subprocess": "workspace:*",
+    "@hdemirbass/dsh-timeout": "workspace:*"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.263",
     "@anthropic-ai/sdk": "0.93.0",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/schemastery": "workspace:~",
     "@modelcontextprotocol/sdk": "^1.31.0",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-tool-subagent": "workspace:*"
+    "@hdemirbass/dsh-tool-subagent": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subagent-codex": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tool-jobs": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-include": "workspace:~",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-app-boot": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-loader-smoke": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-session-checkpoint-policy": "workspace:*",
+    "@hdemirbass/dsh-session-persistence-jsonl": "workspace:*",
+    "@hdemirbass/dsh-session-projection": "workspace:*",
+    "@hdemirbass/dsh-subagent": "workspace:*",
+    "@hdemirbass/dsh-subagent-codex": "workspace:*",
+    "@hdemirbass/dsh-subprocess": "workspace:*",
+    "@hdemirbass/dsh-subprocess-local": "workspace:*",
+    "@hdemirbass/dsh-timeout": "workspace:*",
+    "@hdemirbass/dsh-tool-jobs": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-agent-loop-testkit": "workspace:*",
+    "@hdemirbass/dsh-session-data-persisted": "workspace:*"
   },
   "icon": "./icon.svg"
 }

@@ -1,5 +1,5 @@
 /** Compose the complete mistake context the active Socratic tutor needs. */
-import type { ExamQuestion } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ExamQuestion } from '@hdemirbass/dsh-exam-engine/types'
 import type { ExamEngineKey } from './locales.ts'
 
 /** A submitted or timed-out answer. */

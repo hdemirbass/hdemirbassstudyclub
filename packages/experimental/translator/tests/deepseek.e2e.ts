@@ -1,19 +1,19 @@
 /** Explicitly enabled billed Flash smoke through the actual native official provider. */
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import type { ModuleLoaderV2 } from '@hdemirbass/cordis-plugin-loader'
+import { boot } from '@hdemirbass/dsh-app-boot'
+import LlmRuntime from '@hdemirbass/dsh-llm'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import * as JsonlPersistence from '@hdemirbass/dsh-session-persistence-jsonl'
+import * as Official from '@hdemirbass/dsh-llm-deepseek-api-key'
+import DeepSeekAuth from '@hdemirbass/dsh-deepseek-auth'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import Translator from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createLiveSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
 
 const enabled = process.env.DSH_TRANSLATION_DEEPSEEK_LIVE === '1' && (process.env.DEEPSEEK_API_KEY?.length ?? 0) > 0
 
@@ -25,18 +25,18 @@ it.skipIf(!enabled)('translates a small independent billed query with exact Flas
   try {
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, JSON.stringify([
-      { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-      { id: 'sessions', name: '@deepseek-ai/dsh-session-store' },
-      { id: 'storage', name: '@deepseek-ai/dsh-session-persistence-jsonl', config: { root: join(root, 'sessions'), compression: 'none' } },
-      { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-      { id: 'official-live-owner', name: '@deepseek-ai/dsh-llm-deepseek-api-key' },
-      { id: 'translator', name: '@deepseek-ai/dsh-experimental-translator', config: { deepseekMaxOutputTokens: 128 } },
+      { id: 'llm', name: '@hdemirbass/dsh-llm' },
+      { id: 'sessions', name: '@hdemirbass/dsh-session-store' },
+      { id: 'storage', name: '@hdemirbass/dsh-session-persistence-jsonl', config: { root: join(root, 'sessions'), compression: 'none' } },
+      { id: 'deepseek-auth', name: '@hdemirbass/dsh-deepseek-auth' },
+      { id: 'official-live-owner', name: '@hdemirbass/dsh-llm-deepseek-api-key' },
+      { id: 'translator', name: '@hdemirbass/dsh-experimental-translator', config: { deepseekMaxOutputTokens: 128 } },
     ]))
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-session-store', SessionStore],
-      ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlPersistence],
-      ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-      ['@deepseek-ai/dsh-llm-deepseek-api-key', Official], ['@deepseek-ai/dsh-experimental-translator', Translator],
+      ['@hdemirbass/dsh-llm', LlmRuntime], ['@hdemirbass/dsh-session-store', SessionStore],
+      ['@hdemirbass/dsh-session-persistence-jsonl', JsonlPersistence],
+      ['@hdemirbass/dsh-deepseek-auth', DeepSeekAuth],
+      ['@hdemirbass/dsh-llm-deepseek-api-key', Official], ['@hdemirbass/dsh-experimental-translator', Translator],
     ])
     const ctx = await boot('paid-translation-live', configPath, [], (host) => {
       const source: ModuleLoaderV2 = {

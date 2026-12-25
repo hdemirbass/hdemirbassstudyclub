@@ -8,22 +8,22 @@
  * reads the project roots in that environment through the optional
  * `ctx.environments` service; the other roots stay on the host.
  *
- * @module @deepseek-ai/dsh-skill-filesystem
+ * @module @hdemirbass/dsh-skill-filesystem
  */
 
 import { access, lstat, readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { unwatchFile, watchFile, type Stats } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { EnvironmentRegistry } from '@deepseek-ai/dsh-environment'
-import { EnvironmentFiles } from '@deepseek-ai/dsh-fs-env'
+import type { Context } from '@hdemirbass/cordis'
+import type { EnvironmentRegistry } from '@hdemirbass/dsh-environment'
+import { EnvironmentFiles } from '@hdemirbass/dsh-fs-env'
 import chokidar from 'chokidar'
-import z from '@deepseek-ai/schemastery'
-import type Schema from '@deepseek-ai/schemastery'
+import z from '@hdemirbass/schemastery'
+import type Schema from '@hdemirbass/schemastery'
 import { parse as parseYaml } from 'yaml'
-import type { FileSystem, FsDirEntry, FsTarget } from '@deepseek-ai/dsh-fs'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { canonicalizeWatchPath, resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import type { FileSystem, FsDirEntry, FsTarget } from '@hdemirbass/dsh-fs'
+import { errorMessage } from '@hdemirbass/dsh-error'
+import { canonicalizeWatchPath, resolveAgentsHome, resolveDshHome } from '@hdemirbass/dsh-home-paths'
 import {
   BUNDLED_SKILL_RANK,
   isSkillName,
@@ -36,7 +36,7 @@ import {
   type SkillProviderControl,
   type SkillProviderObservation,
   type SkillSource,
-} from '@deepseek-ai/dsh-skill'
+} from '@hdemirbass/dsh-skill'
 
 const PROJECT_DSH_RANK = 100
 const PROJECT_AGENTS_RANK = 200

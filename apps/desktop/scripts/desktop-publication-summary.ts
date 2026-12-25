@@ -3,9 +3,9 @@ import { load } from 'js-yaml'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { desktopWebsiteInstallerUrl } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
-import type { DesktopRetainedSource } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
-import type { desktopDeploymentEnvironment } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-route.ts'
+import { desktopWebsiteInstallerUrl } from '@hdemirbass/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
+import type { DesktopRetainedSource } from '@hdemirbass/dsh-desktop-publisher/desktop-release-store.ts'
+import type { desktopDeploymentEnvironment } from '@hdemirbass/dsh-desktop-publisher/desktop-publish-route.ts'
 import type { DesktopUploadPlan } from './desktop-upload-plan.ts'
 
 function text(value: string): string {

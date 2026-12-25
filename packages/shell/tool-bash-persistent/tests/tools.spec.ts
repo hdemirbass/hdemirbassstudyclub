@@ -1,15 +1,15 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@hdemirbass/dsh-agent-loop-testkit'
+import { Context } from '@hdemirbass/cordis'
+import type { ToolCallId } from '@hdemirbass/dsh-llm'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@hdemirbass/dsh-session'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import TerminalSessionService from '@hdemirbass/dsh-terminal'
 import type {
   TerminalBackend,
   TerminalBackendSession,
@@ -19,11 +19,11 @@ import type {
   TerminalSessionStatus,
   TerminalSignal,
   TerminalWaitReason,
-} from '@deepseek-ai/dsh-terminal'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as ToolBashPersistent from '@deepseek-ai/dsh-tool-bash-persistent'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@hdemirbass/dsh-terminal'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import * as ToolBashPersistent from '@hdemirbass/dsh-tool-bash-persistent'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const contexts: Context[] = []
 let callNumber = 0

@@ -1,10 +1,10 @@
 /** Deterministic projected source shared by reference snapshot and Loader tests. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@hdemirbass/cordis'
+import { createMessage, createUserMessage } from '@hdemirbass/dsh-llm'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 export const name = 'session-reference-source-fixture'
 export const inject = ['sessions']

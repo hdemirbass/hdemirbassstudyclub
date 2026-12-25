@@ -3,28 +3,28 @@
  * without stale catalog injection, unavailable-model refusals, and the prompt-assembly
  * boundary for a running selection change.
  */
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { createInboxStub, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { AgentModel, modelSelectionProjectionDefinition } from '@hdemirbass/dsh-agent'
+import { createInboxStub, createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 
 import { describe, expect, it, vi, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@hdemirbass/cordis'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import AttachmentStore from '@hdemirbass/dsh-attachment'
+import { brandString } from '@hdemirbass/dsh-brand'
+import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
 import type {
   GenerateOptions, LlmCallConfigAdapterDefaults, LlmModelInfo,
   LlmModelReasoningInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk,
   UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+} from '@hdemirbass/dsh-llm'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import type { SessionId } from '@hdemirbass/dsh-session'
 import type { SessionPromptRequest, SessionRequestId } from '../src/types.ts'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import { RemoteError } from '@hdemirbass/dsh-typert-protocol'
 import { createSessionTestRemote } from './test-remote.ts'
 
 function request<P>(payload: P): P {

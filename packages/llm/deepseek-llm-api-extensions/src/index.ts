@@ -1,10 +1,10 @@
 /**
  * Plugins contribute top-level fields and `x-deepseek-harness-` headers to official
  * DeepSeek requests. The adapter prepares and accepts the body fields together.
- * @module @deepseek-ai/dsh-deepseek-llm-api-extensions
+ * @module @hdemirbass/dsh-deepseek-llm-api-extensions
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@hdemirbass/cordis'
 import type {
   DeepSeekLlmApiExtensionMap,
   DeepSeekLlmApiExtensionProvider,
@@ -18,7 +18,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     deepseekLlmApiExtensions: DeepSeekLlmApiExtensionRegistry
   }

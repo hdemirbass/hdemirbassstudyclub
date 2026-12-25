@@ -3,7 +3,7 @@ description: "Bubblewrap（bwrap）参数与 stderr 诊断，在 read-only 或 w
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-util-bwrap
+# @hdemirbass/dsh-util-bwrap
 
 [English](README.md) | 中文
 
@@ -35,8 +35,8 @@ kind: "package-library"
 
 ```ts
 import { spawnSync } from 'node:child_process'
-import { matchesSignature } from '@deepseek-ai/dsh-sandbox'
-import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@deepseek-ai/dsh-util-bwrap'
+import { matchesSignature } from '@hdemirbass/dsh-sandbox'
+import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@hdemirbass/dsh-util-bwrap'
 
 const policy = { mode: 'read-only', workspaceRoot: '/home/me/project' } as const
 const command = ['bash', '-c', 'echo hi > /home/me/project/denied.txt']

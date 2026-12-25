@@ -1,10 +1,10 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import { existsSync, writeFileSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@hdemirbass/dsh-llm'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { ReasoningEffortId } from '@hdemirbass/dsh-llm/types'
+import { LlmAdapter } from '@hdemirbass/dsh-llm'
 
 /**
  * Scripted model for the CHILD runtime: validates either the routed success

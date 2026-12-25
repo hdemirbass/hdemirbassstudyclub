@@ -1,18 +1,18 @@
 /**
  * Model-facing persistent `bash` tool over the owner-scoped PTY seam.
- * @module @deepseek-ai/dsh-tool-bash-persistent
+ * @module @hdemirbass/dsh-tool-bash-persistent
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type {} from '@hdemirbass/dsh-working-directory'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { TerminalError } from '@deepseek-ai/dsh-terminal'
-import type { TerminalReadResult, TerminalSessionId } from '@deepseek-ai/dsh-terminal'
-import { deadline, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@hdemirbass/dsh-output-retention'
+import { TerminalError } from '@hdemirbass/dsh-terminal'
+import type { TerminalReadResult, TerminalSessionId } from '@hdemirbass/dsh-terminal'
+import { deadline, timeoutOf } from '@hdemirbass/dsh-timeout'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@hdemirbass/dsh-tools'
 
 // TODO: Replace the file-search advice; arbitrary command output need not come from a searchable file.
 const TRUNCATED_MESSAGE = '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'

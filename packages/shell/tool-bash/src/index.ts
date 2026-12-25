@@ -13,26 +13,26 @@
  *
  * TODO(permissions): deployment policy belongs in `tools/pre-execute` and
  * sandboxing executors; see docs/architecture.md § Where new behavior goes.
- * @module @deepseek-ai/dsh-tool-bash
+ * @module @hdemirbass/dsh-tool-bash
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type {} from '@hdemirbass/dsh-working-directory'
+import { FiberState } from '@hdemirbass/cordis'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
 import { isAbsolute, sep } from 'node:path'
-import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, TerminalCallView, ToolDefinition, ToolEnvironmentTarget, ToolExecution, ToolResult, ToolResultView } from '@deepseek-ai/dsh-tools'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { JobId, JobRegistry, JobSpec, JobView } from '@deepseek-ai/dsh-jobs'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-shell-env'
-import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_TARGETS, approveEscalation, sandboxPermissionsDescription, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
-import { subprocessSpawnFailure } from '@deepseek-ai/dsh-subprocess'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { DSH_ENV_PREFIX } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
+import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@hdemirbass/dsh-tools'
+import type { GenericCallView, TerminalCallView, ToolDefinition, ToolEnvironmentTarget, ToolExecution, ToolResult, ToolResultView } from '@hdemirbass/dsh-tools'
+import { HarnessError } from '@hdemirbass/dsh-llm'
+import type { JobId, JobRegistry, JobSpec, JobView } from '@hdemirbass/dsh-jobs'
+import type {} from '@hdemirbass/dsh-user-approval'
+import type {} from '@hdemirbass/dsh-shell-env'
+import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@hdemirbass/dsh-sandbox'
+import { ESCALATION_TARGETS, approveEscalation, sandboxPermissionsDescription, validateEscalationArgs } from '@hdemirbass/dsh-sandbox'
+import { subprocessSpawnFailure } from '@hdemirbass/dsh-subprocess'
+import type { SandboxPolicyService } from '@hdemirbass/dsh-sandbox-policy'
+import { DSH_ENV_PREFIX } from '@hdemirbass/dsh-shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@hdemirbass/dsh-shell'
 import { processJob, processOutcome, processSources, ringDelta } from './background.ts'
 import type { ProcessJobHooks } from './background.ts'
 import { parseExitStatus, renderJobRead, renderPromoted, renderResult } from './render.ts'
@@ -239,7 +239,7 @@ function launchFailure(error: unknown, signal: AbortSignal): unknown {
 }
 
 /** The failure of a background call in a composition without a job registry. */
-const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs'
+const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @hdemirbass/dsh-jobs and @hdemirbass/dsh-tool-jobs'
 
 /**
  * The registration fields of a call's job, local or in an environment: the command as its label, the call that created

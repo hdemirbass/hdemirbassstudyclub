@@ -10,10 +10,10 @@
  * Every call goes through {@link ./api/client.ts}, so authorization, the envelope check and {@link LarkApiError} are
  * the same as the hand-written routes.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/internal
+ * @module @hdemirbass/cordis-plugin-im-adapter-lark/internal
  */
 
-import { type Dict, makeArray } from '@deepseek-ai/cordis-plugin-im-core'
+import { type Dict, makeArray } from '@hdemirbass/cordis-plugin-im-core'
 import type { LarkBot } from './bot.ts'
 import type { LarkQuery, LarkRequestOptions } from './api/client.ts'
 

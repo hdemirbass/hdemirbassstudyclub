@@ -12,7 +12,7 @@ Status: implemented
 
 ## 决策
 
-过时列表更新提醒合入 `@deepseek-ai/dsh-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `dsh-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
+过时列表更新提醒合入 `@hdemirbass/dsh-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `dsh-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
 
 启用后，只要 agent 能在当前工具视图中看到 `todo_write`，插件就会向它提供建议。插件不会创建列表、改变 Todo 状态、阻止模型步骤、拒绝最终回答或推断任务完成情况。
 

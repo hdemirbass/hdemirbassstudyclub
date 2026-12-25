@@ -4,15 +4,15 @@
  * skill that indexes the guides embedded in that CLI. An installation whose `@larksuite/cli` install script did not run
  * has no lark-cli: the plugin then downloads it after loading. The CLI's default account is shared with the user's own
  * terminal.
- * @module @deepseek-ai/dsh-feishu
+ * @module @hdemirbass/dsh-feishu
  */
 
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-cli-account'
-import type {} from '@deepseek-ai/dsh-skill'
-import type {} from '@deepseek-ai/dsh-subprocess'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import type {} from '@hdemirbass/dsh-cli-account'
+import type {} from '@hdemirbass/dsh-skill'
+import type {} from '@hdemirbass/dsh-subprocess'
 import { perform } from './account.ts'
 import { LarkCli, PROGRAM } from './cli.ts'
 import { dictionaries, type FeishuTextKey } from './locales.ts'

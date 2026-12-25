@@ -3,11 +3,11 @@
  * consumes and produces, plus the fields in the `workflow/*` event payloads.
  * Types only (plus the id-brand factory), per the package convention.
  *
- * @module @deepseek-ai/dsh-workflow/types
+ * @module @hdemirbass/dsh-workflow/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Branded } from '@hdemirbass/dsh-brand'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import type { WorkflowErrorCode } from './index.ts'
 
 /** Identifies one workflow run. */

@@ -11,15 +11,15 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import { WorkingDirectoryError } from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@hdemirbass/cordis'
+import { LocalFileSystem } from '@hdemirbass/dsh-fs-local'
+import type { FsTarget } from '@hdemirbass/dsh-fs'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import { remoteErrorOf } from '@hdemirbass/dsh-typert-protocol'
+import { WorkingDirectoryError } from '@hdemirbass/dsh-working-directory'
+import type {} from '@hdemirbass/dsh-working-directory'
 import { WorkspaceFiles, type Config, type WorkspaceFileScope } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 /** Build the header-derived scope that direct service calls receive after Typert lookup. */
 function fileScope(workspaceRoot: string): WorkspaceFileScope {

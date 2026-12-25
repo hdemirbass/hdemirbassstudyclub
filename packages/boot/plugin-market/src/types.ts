@@ -1,11 +1,11 @@
 /** JSON-safe records and events of the plugin market Remote namespace. */
-import type { MarketIndexMetadata, MarketInstallTarget, MarketPlugin, MarketVersion } from '@deepseek-ai/dsh-plugin-market-index'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { DetailFailureReason } from '@deepseek-ai/dsh-plugin-detail/types'
+import type { MarketIndexMetadata, MarketInstallTarget, MarketPlugin, MarketVersion } from '@hdemirbass/dsh-plugin-market-index'
+import type { LocalizedText } from '@hdemirbass/dsh-package-manifest'
+import type { Branded } from '@hdemirbass/dsh-brand'
+import type {} from '@hdemirbass/dsh-typert-protocol'
+import type { DetailFailureReason } from '@hdemirbass/dsh-plugin-detail/types'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@hdemirbass/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** An index address is invalid for its HTTP(S) or Git source. */
     'plugin-market/invalid-index-url': { readonly url: string; readonly reason: string }
@@ -165,7 +165,7 @@ export type PluginDetail =
   }
   | { readonly status: 'none' }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Events {
     /**
      * The configured index sources changed.

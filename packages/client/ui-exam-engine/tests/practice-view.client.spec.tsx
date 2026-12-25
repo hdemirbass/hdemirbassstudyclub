@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ExamCategory, ExamPack, ExamQuestion, Flashcard, LibraryExamSummary, PdfExamProgress,
   PdfExamRecord, PdfExamResult, PracticeState, StudySheetRecord,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import type { StudySheetTarget } from '../src/client/StudySheetReader.tsx'
 import { ExamPracticeView } from '../src/client/PracticeView.tsx'
 import { indexedDbPdfKey } from '../src/client/pdf-model.ts'

@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import { STRUCTURED_OUTPUT_TOOL } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@hdemirbass/cordis'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import { mountAgentLoopTestDependencies } from '@hdemirbass/dsh-agent-loop-testkit'
+import SubagentRuntime from '@hdemirbass/dsh-subagent'
+import * as spawn from '@hdemirbass/dsh-subagent-spawn-in-process'
+import { STRUCTURED_OUTPUT_TOOL } from '@hdemirbass/dsh-subagent'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import PtcWorkflowEngine from '../src/index.ts'
 import { mountPtcRuntime } from './setup.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 type Script = ConstructorParameters<typeof MockAdapter>[0]
 

@@ -1,6 +1,6 @@
 /** Session model validation against the currently advertised provider catalog. */
-import type { Context } from '@deepseek-ai/cordis'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@hdemirbass/cordis'
+import { RemoteError } from '@hdemirbass/dsh-typert-protocol'
 import type { ModelSelection } from './types.ts'
 
 /**

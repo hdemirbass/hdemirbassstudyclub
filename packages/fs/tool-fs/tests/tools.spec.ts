@@ -1,22 +1,22 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import AgentRegistry from '@hdemirbass/dsh-agent'
 /**
  * Consumer API tests over a fake provider and the real policy collaborator: schemas,
  * validation, formatting, typed errors, intent dispatch, and observation-driven authorization.
  */
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@hdemirbass/dsh-tools/pipeline'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import * as PtcToolRegistry from '@hdemirbass/dsh-tool-registry-ptc'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@hdemirbass/dsh-agent-loop-testkit'
 import { afterAll, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolResult } from '@deepseek-ai/dsh-tools'
-import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@deepseek-ai/dsh-fs'
+import { Context } from '@hdemirbass/cordis'
+import { PtcRuntime } from '@hdemirbass/dsh-ptc-runtime'
+import { createScope, type Scope } from '@hdemirbass/dsh-scope'
+import type { ToolCallId } from '@hdemirbass/dsh-llm'
+import SystemPrompt, { renderPrompt } from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime, { type ToolResult } from '@hdemirbass/dsh-tools'
+import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@hdemirbass/dsh-fs'
 import type {
   FsDirEntry,
   FsEditOutcome,
@@ -26,21 +26,21 @@ import type {
   FsTarget,
   FsWriteIntent,
   FsWriteOutcome,
-} from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+} from '@hdemirbass/dsh-fs'
+import * as FsPolicy from '@hdemirbass/dsh-fs-observation-policy'
+import * as ToolFs from '@hdemirbass/dsh-tool-fs'
 import { STREAM_MIN_SIZE } from '../src/read.ts'
 import { formatReadOutput } from '../src/read-render.ts'
 import type { FileReadOutcome } from '../src/read-render.ts'
 import { sessionResolveOptions } from '../src/session-cwd.ts'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import ApprovalService from '@hdemirbass/dsh-user-approval'
+import type { SandboxExecutionPolicy, SandboxMode } from '@hdemirbass/dsh-sandbox'
+import SandboxPolicyService from '@hdemirbass/dsh-sandbox-policy'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -1224,7 +1224,7 @@ function withPersona(...sections: string[]): string {
 
 /** Schema assembly only: these cases never execute user code. */
 class GuidancePtcRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@hdemirbass/dsh-ptc-runtime').PtcRunRequest): import('@hdemirbass/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language = 'typescript'
   readonly isolation = 'fake'

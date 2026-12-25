@@ -1,10 +1,10 @@
 /** Default Socratic tutoring system section for the study stage. */
 import { Buffer } from 'node:buffer'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-host-webserver'
+import type { Context } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-host-webserver'
 import { buildStudyStageSystemPrompt, parseActiveTutorProfile, type ActiveTutorProfile } from './persona.ts'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
+import type {} from '@hdemirbass/dsh-system-prompt'
+import type {} from '@hdemirbass/dsh-tools'
 import { registerStudyStageTools } from './tools.ts'
 
 const SOCRATIC_SECTION = `## Study stage / Çalışma sahnesi

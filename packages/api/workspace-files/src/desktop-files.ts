@@ -1,16 +1,16 @@
 /** Native desktop file operations after verification through the Host filesystem. */
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-fs'
-import { canOpenNativePath, nativeFileManager, nativeFileApplications, openNativeFileApplication, openNativeAssociatedPath, revealNativePath } from '@deepseek-ai/dsh-native-command'
-import type { NativeFileApplication } from '@deepseek-ai/dsh-native-command/types'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-fs'
+import { canOpenNativePath, nativeFileManager, nativeFileApplications, openNativeFileApplication, openNativeAssociatedPath, revealNativePath } from '@hdemirbass/dsh-native-command'
+import type { NativeFileApplication } from '@hdemirbass/dsh-native-command/types'
+import { Remote, RemoteError, TypertRemoteService } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-working-directory'
 import { assertSelectedRoot } from './root-guard.ts'
 import type { DesktopFileOpenRequest, DesktopFileOpenValue } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     /** Verified file-opening actions on the serving desktop. */
     desktopFiles: DesktopFiles

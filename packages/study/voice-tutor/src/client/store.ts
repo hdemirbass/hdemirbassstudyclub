@@ -1,6 +1,6 @@
 /** Small session-scoped bridge between the Conversation trigger and the shell-level voice overlay. */
-import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { InputActions } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 
 export interface VoiceReplyEvent {
   readonly type?: string

@@ -1,7 +1,7 @@
 /** Focus continuity after page operations replace docked or floating pane elements. */
 import { flushSync } from 'react-dom'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { PaneId } from '@hdemirbass/dsh-client-ui-dockkit/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import { visibleSidebarPane } from '../focus.ts'
 
 /**

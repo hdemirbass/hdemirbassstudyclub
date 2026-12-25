@@ -6,23 +6,23 @@
  * the cause each cancelled turn records.
  * @module dsh-agent-loop/tests/cancel
  */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage, expandAssistantStream } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { type ToolCallId, createUserMessage, expandAssistantStream } from '@hdemirbass/dsh-llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentRegistry, { type Agent, type AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@hdemirbass/cordis'
+import LlmRuntime from '@hdemirbass/dsh-llm'
+import { type SessionId, SessionLogOffset, TurnEndReason } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@hdemirbass/dsh-tools'
+import { defineContentToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import { MemorySessionDataService, replaySessionFixture } from '@hdemirbass/dsh-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentCancelCause } from '@hdemirbass/dsh-agent'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
 /** An isolated child of `ctx` whose Memory-backed `sessionData` serves unpublished fixtures; `ctx`'s own provider is untouched. */

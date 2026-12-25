@@ -1,20 +1,20 @@
 /** Register the voice-call activity and its frame-wide Study Stage overlay. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-action-cards/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context } from '@hdemirbass/cordis'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type {} from '@hdemirbass/dsh-client-locale/client'
+import type {} from '@hdemirbass/dsh-client-ui-action-cards/client'
+import type {} from '@hdemirbass/dsh-client-ui-conversation/client'
+import type {} from '@hdemirbass/dsh-client-ui-primitives/client'
+import type {} from '@hdemirbass/dsh-client-ui-renderer/client'
+import type {} from '@hdemirbass/dsh-client-ui-layout/client'
+import type {} from '@hdemirbass/dsh-client-ui-session/client'
+import type {} from '@hdemirbass/dsh-client-ui-slots/client'
 import { en, NS, tr, zh, type VoiceTutorKey } from './locales.ts'
 import { VoiceCallActionCard, VoiceCallOverlay, VoiceCallTrigger, type VoiceCallTriggerInjected } from './VoiceCall.tsx'
 
 export const inject = ['slots', 'locale', 'sessions', 'actionCards']
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@hdemirbass/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap { voiceTutor: VoiceTutorKey }
 }
 

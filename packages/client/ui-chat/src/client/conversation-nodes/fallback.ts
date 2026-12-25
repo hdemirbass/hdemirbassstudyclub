@@ -1,8 +1,8 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import type {
   ConversationNodeDefinition, UnknownSurfaceNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/types'
+} from '@hdemirbass/dsh-client-ui-conversation/client'
+import { isAppendSurfaceEvent } from '@hdemirbass/dsh-session/types'
 import { chatNode } from './common.ts'
 
 declare module '../contract/chat-nodes.ts' {

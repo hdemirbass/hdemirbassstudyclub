@@ -1,5 +1,5 @@
 /** Session-specific replay of structured Study Stage tool results from the conversation event window. */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 
 export type StudyGraphFunction = 'sin' | 'cos' | 'square' | 'linear'
 export type StudyBoardCommand =

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-study-stage",
+  "name": "@hdemirbass/dsh-study-stage",
   "description": "Socratic tutoring prompt and localized study skills for the hdemirbassstudyclub character stage",
   "version": "0.2.3-alpha.4",
   "publishConfig": { "access": "public" },
@@ -20,13 +20,13 @@
   "files": ["skills", "lib/index.js", "lib/types/**/*.d.ts", "lib/types/**/*.d.ts.map", "lib/**/*.js.map", "src"],
   "scripts": { "bundle": "tsdown", "watch": "tsdown --watch" },
   "license": "MIT",
-  "peerDependencies": { "@deepseek-ai/cordis": "workspace:~" },
+  "peerDependencies": { "@hdemirbass/cordis": "workspace:~" },
   "dependencies": {
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*"
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-host-webserver": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-system-prompt": "workspace:*"
   }
 }

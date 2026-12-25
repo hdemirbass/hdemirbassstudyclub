@@ -11,8 +11,8 @@ Fetch-based HTTP client for [Cordis](https://cordis.io).
 ## Usage
 
 ```ts
-import { Context } from '@deepseek-ai/cordis'
-import HTTP from '@deepseek-ai/cordis-plugin-http'
+import { Context } from '@hdemirbass/cordis'
+import HTTP from '@hdemirbass/cordis-plugin-http'
 
 const ctx = new Context()
 ctx.plugin(HTTP)

@@ -1,10 +1,10 @@
 /** Output renderer registry: begin/update/end lifecycle, eligibility, io attribution and button routing. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createTextMode, mountFakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { Context } from '@hdemirbass/cordis'
+import { createTextMode, mountFakeAdapter } from '@hdemirbass/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@hdemirbass/dsh-session'
+import Storage from '@hdemirbass/dsh-storage'
+import { DomainFacility } from '@hdemirbass/dsh-storage-domain'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey,

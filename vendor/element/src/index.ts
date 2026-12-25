@@ -1,4 +1,4 @@
-import { type Awaitable, camelize, defineProperty, type Dict, hyphenate, isNullable, makeArray } from '@deepseek-ai/cosmokit'
+import { type Awaitable, camelize, defineProperty, type Dict, hyphenate, isNullable, makeArray } from '@hdemirbass/cosmokit'
 
 const kElement = Symbol.for('cordis.element')
 

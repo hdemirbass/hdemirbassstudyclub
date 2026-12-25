@@ -8,7 +8,7 @@ description: "模型工具 `working_directory`、它的包以及子代理工具�
 
 ## 变更
 
-模型工具 `working_directory` 及其包 `@deepseek-ai/dsh-tool-working-directory` 不再存在；`dsh-base` 与 `dsh-sdk-minimal` 组合包不再挂载 `tool-working-directory` 条目。`@deepseek-ai/dsh-tool-subagent` 注册的委派工具以及 `subagent_oar` 不再接受 `cwd`：子代理从调用方的工作区目录启动。
+模型工具 `working_directory` 及其包 `@deepseek-ai/dsh-tool-working-directory` 不再存在；`dsh-base` 与 `dsh-sdk-minimal` 组合包不再挂载 `tool-working-directory` 条目。`@hdemirbass/dsh-tool-subagent` 注册的委派工具以及 `subagent_oar` 不再接受 `cwd`：子代理从调用方的工作区目录启动。
 
 Session 的目录现在只通过 Host 操作改变：`enter_worktree`、新增的 `exit_worktree`、forge 面板、SDK 的 `setWorkingDirectory`（Python 中为 `set_working_directory`），以及目录消失时的恢复。每次变更都记录为 `workspace-root/change`；[持久化记录](../../../persistence-changes/2026-11-13-workspace-root-change.zh.md)说明已存储日志的读法和早期版本读者的行为。已存储的 Session 在原始项目中恢复：早期版本记录的目录变更被忽略。其中记录的 `working_directory` 调用仍是历史，新的调用返回 `unknown tool "working_directory"`。
 

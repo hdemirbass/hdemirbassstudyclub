@@ -1,4 +1,4 @@
-import type { ExamPack, ExamQuestion } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ExamPack, ExamQuestion } from '@hdemirbass/dsh-exam-engine/types'
 import { describe, expect, it } from 'vitest'
 import {
   choiceLetters, choiceRangeLabel, clampDurationMinutes, clampQuestionCount, countAnswered,

@@ -4,11 +4,11 @@
  * IM plugin calls through `ctx.im`.
  */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { PlatformError, Satori, h } from '@deepseek-ai/cordis-plugin-im-core'
-import type { InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@hdemirbass/cordis'
+import { PlatformError, Satori, h } from '@hdemirbass/cordis-plugin-im-core'
+import type { InboundMessage } from '@hdemirbass/cordis-plugin-im-core'
+import { createTextMode, FakeAdapter } from '@hdemirbass/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@hdemirbass/dsh-session'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImMessageEvent,
   type ImOutcome, type ImSourceInput,

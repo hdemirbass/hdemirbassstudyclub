@@ -1,8 +1,8 @@
 /** General Settings control for the opt-in AI local shell preference (default OFF). */
 import { useCallback, useState } from 'react'
-import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Switch } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { ObservableSnapshot } from '@hdemirbass/dsh-client-store'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
 import css from './AiLocalShellRow.module.css'
 
 /** Accepted setting and ordered mutation supplied by the settings owner. */

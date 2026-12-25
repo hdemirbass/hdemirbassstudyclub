@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PlatformError } from '@deepseek-ai/cordis-plugin-im-core'
-import { classify, decodeCallback, encodeCallback, isAuthRejected, isNotModified } from '@deepseek-ai/cordis-plugin-im-adapter-telegram'
+import { PlatformError } from '@hdemirbass/cordis-plugin-im-core'
+import { classify, decodeCallback, encodeCallback, isAuthRejected, isNotModified } from '@hdemirbass/cordis-plugin-im-adapter-telegram'
 import { MtTimeoutError, tl } from '@mtcute/core'
 
 describe('callback data', () => {

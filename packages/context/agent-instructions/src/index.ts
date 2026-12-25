@@ -8,18 +8,18 @@
  * the project chain comes from that environment's checkout through the optional
  * `ctx.environments` service; user-global files stay on `ctx.fs`.
  *
- * @module @deepseek-ai/dsh-agent-instructions
+ * @module @hdemirbass/dsh-agent-instructions
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@hdemirbass/dsh-working-directory'
+import type { Context } from '@hdemirbass/cordis'
 import { isDeepStrictEqual } from 'node:util'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { EnvironmentRegistry } from '@deepseek-ai/dsh-environment'
-import { EnvironmentFiles } from '@deepseek-ai/dsh-fs-env'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ToolEnvironmentTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import type { Agent, PreStepDecision } from '@hdemirbass/dsh-agent'
+import type { EnvironmentRegistry } from '@hdemirbass/dsh-environment'
+import { EnvironmentFiles } from '@hdemirbass/dsh-fs-env'
+import { createUserMessage } from '@hdemirbass/dsh-llm'
+import type { Session, UserMessage } from '@hdemirbass/dsh-session'
+import type { ToolEnvironmentTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@hdemirbass/dsh-tools'
 import { Config, resolveConfig, workspaceBaselineIdentity, type ResolvedConfig } from './config.ts'
 import { findProjectRoot, loadBaselineInstructionSet, type InstructionFileSystem } from './files.ts'
 import { trimmedInstructionDigest } from './digest.ts'

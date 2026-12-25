@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-user-questions",
+  "name": "@hdemirbass/dsh-client-ui-user-questions",
   "description": "Web ask_user_question composer takeover and plan-review presentation UI",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -29,13 +29,13 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-chat"
+        "@hdemirbass/dsh-api-remotes",
+        "@hdemirbass/dsh-api-session-controller",
+        "@hdemirbass/dsh-client-locale",
+        "@hdemirbass/dsh-client-ui-conversation",
+        "@hdemirbass/dsh-client-ui-renderer",
+        "@hdemirbass/dsh-client-ui-session",
+        "@hdemirbass/dsh-client-ui-chat"
       ],
       "platform": "web"
     }
@@ -46,36 +46,36 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-api-remotes": "workspace:*",
+    "@hdemirbass/dsh-api-session-controller": "workspace:*",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/dsh-client-locale": "workspace:*",
+    "@hdemirbass/dsh-client-store": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-tool-registry-native": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-user-questions": "workspace:*",
+    "@hdemirbass/dsh-client-ui-primitives": "workspace:*",
+    "@hdemirbass/dsh-client-ui-slots": "workspace:*",
+    "@hdemirbass/dsh-client-ui-renderer": "workspace:*",
+    "@hdemirbass/dsh-client-ui-session": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
     "react": "^19.3.1",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-client-ui-conversation": "workspace:*",
+    "@hdemirbass/dsh-client-connection": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
     "clsx": "^2.0.0",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-chat": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-tool": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-client-ui-chat": "workspace:*",
+    "@hdemirbass/dsh-client-ui-tool": "workspace:*",
+    "@hdemirbass/dsh-tool-registry-ptc": "workspace:*",
+    "@hdemirbass/dsh-session-projection": "workspace:*",
+    "@hdemirbass/dsh-agent-loop-testkit": "workspace:*"
   },
   "files": [
     "locale/*.json",

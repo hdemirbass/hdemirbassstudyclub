@@ -11,16 +11,16 @@ import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 import { crc32, deflateSync } from 'node:zlib'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { LocalAttachmentStore } from '@deepseek-ai/dsh-attachment-local'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { type SessionId, type Session } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
+import { Context } from '@hdemirbass/cordis'
+import { createLiveSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import { LocalAttachmentStore } from '@hdemirbass/dsh-attachment-local'
+import type { ImageAttachmentRef } from '@hdemirbass/dsh-attachment'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { MessageId, ToolCallId } from '@hdemirbass/dsh-llm'
+import { AssistantStreamAccumulator } from '@hdemirbass/dsh-llm/assistant-stream'
+import { type SessionId, type Session } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import SessionQueryEngine from '@hdemirbass/dsh-session-query'
 import { ApiSessionAgentController } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
 import type { SessionAttachmentValue } from '../src/types.ts'
@@ -303,7 +303,7 @@ async function measure(workload: keyof typeof WORKLOADS) {
 }
 
 for (const specifier of [
-  '@deepseek-ai/cordis', '@deepseek-ai/dsh-attachment-local', '@deepseek-ai/dsh-session-store', '@deepseek-ai/dsh-session-query',
+  '@hdemirbass/cordis', '@hdemirbass/dsh-attachment-local', '@hdemirbass/dsh-session-store', '@hdemirbass/dsh-session-query',
 ]) {
   assert.match(import.meta.resolve(specifier), /\/lib\/.*\.js$/, `${specifier} must resolve to built JavaScript`)
 }

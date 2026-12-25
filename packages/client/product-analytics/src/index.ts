@@ -1,13 +1,13 @@
 /** Desktop-only analytics RPC and live compaction collection. */
-import { type Context, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-host-product-telemetry-otel'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-compaction/types'
+import { type Context, type Volatile } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import { Remote, TypertRemoteService } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-host-product-telemetry-otel'
+import type {} from '@hdemirbass/dsh-deepseek-account'
+import type {} from '@hdemirbass/dsh-settings'
+import type {} from '@hdemirbass/cordis-plugin-loader'
+import type {} from '@hdemirbass/dsh-session'
+import type {} from '@hdemirbass/dsh-compaction/types'
 import type { ProductEvent } from './events.ts'
 import { collectEnvironment, type EnvironmentAttributes } from './environment.ts'
 
@@ -23,7 +23,7 @@ export interface Config {
   environmentQueryMaxOutputBytes: number
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     productAnalytics: ProductAnalytics
   }

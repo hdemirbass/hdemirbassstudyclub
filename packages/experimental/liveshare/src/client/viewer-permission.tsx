@@ -7,14 +7,14 @@
  * shipped permission control is shadowed here, because the owner's own preset for the Session is
  * not this reader's permission and offering it would offer a change nothing may make.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-permission
+ * @module @hdemirbass/dsh-experimental-liveshare/src/client/viewer-permission
  */
 
 import { useSyncExternalStore, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context as ClientContext } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-client-ui-renderer/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type { PropsLocale } from '@hdemirbass/dsh-client-ui-slots/client'
 import { type LiveshareKey, NS, type ViewerTranslate } from './locales.ts'
 import { viewerCapabilities, type ViewerCapabilities } from './viewer-capabilities.ts'
 import { ViewerSeat, VIEWER_SEAT_PRIORITY } from './viewer-seat.tsx'

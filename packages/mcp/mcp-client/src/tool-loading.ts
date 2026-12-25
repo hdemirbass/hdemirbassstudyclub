@@ -6,11 +6,11 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@hdemirbass/cordis'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@hdemirbass/dsh-output-retention'
+import { createScope, type Scope } from '@hdemirbass/dsh-scope'
+import { defineTool, type ToolDefinition } from '@hdemirbass/dsh-tools'
 import type { McpToolRegistrar } from './status.ts'
 import { publicToolName } from './tools.ts'
 

@@ -4,8 +4,8 @@
 import type { ReactNode, Ref } from 'react'
 import {
   IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+} from '@hdemirbass/dsh-client-ui-primitives/client'
+import { workspaceTitleOf } from '@hdemirbass/dsh-util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
 import css from './HeroShell.module.css'
 

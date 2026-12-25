@@ -3,9 +3,9 @@ import {
   createProcessInspector,
   linuxProcessGroupLiveMember,
   parseProcStat,
-} from '@deepseek-ai/dsh-subprocess-local/src/process-inspector.ts'
-import type { ProcessInspectorInternals } from '@deepseek-ai/dsh-subprocess-local/src/process-inspector.ts'
-import { WindowsProcessInspector } from '@deepseek-ai/dsh-subprocess-local/src/windows-inspector.ts'
+} from '@hdemirbass/dsh-subprocess-local/src/process-inspector.ts'
+import type { ProcessInspectorInternals } from '@hdemirbass/dsh-subprocess-local/src/process-inspector.ts'
+import { WindowsProcessInspector } from '@hdemirbass/dsh-subprocess-local/src/windows-inspector.ts'
 
 function stat(
   pid: number,

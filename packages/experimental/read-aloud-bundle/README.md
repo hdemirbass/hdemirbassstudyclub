@@ -3,7 +3,7 @@ description: "Enable experimental read-aloud of assistant replies with DeepSeek 
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-read-aloud-bundle
+# @hdemirbass/dsh-read-aloud-bundle
 
 English | [中文](README.zh.md)
 

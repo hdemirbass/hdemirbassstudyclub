@@ -3,7 +3,7 @@ description: "使用 DeepSeek 语音合成接口合成语音，以 DeepSeek 账�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-text-to-speech-deepseek
+# @hdemirbass/dsh-text-to-speech-deepseek
 
 [English](README.md) | 中文
 

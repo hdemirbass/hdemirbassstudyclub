@@ -1,9 +1,9 @@
 /** Staged editor for the Host-owned subagent default route and model allowlist. */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SettingsFormScope, SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { Context as ClientContext } from '@hdemirbass/cordis'
+import type { ModelProviderGroup } from '@hdemirbass/dsh-api-settings-controller/types'
+import { createSnapshotStore, type SnapshotStore } from '@hdemirbass/dsh-client-store'
+import type { SettingsFormScope, SettingsFormShell } from '@hdemirbass/dsh-client-ui-primitives/client'
 
 /** Namespace of the Host-owned subagent model-selection preference. */
 export const SUBAGENT_MODEL_SELECTION_NS = 'subagent-model-selection-settings'

@@ -2,15 +2,15 @@
 import { join } from 'node:path'
 import { Buffer } from 'node:buffer'
 import { tmpdir } from 'node:os'
-import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ComputerUseProviderName } from '@deepseek-ai/dsh-computer-use/types'
-import { admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentRef, ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { withFileLock } from '@hdemirbass/dsh-atomic-write'
+import type { Context, Volatile } from '@hdemirbass/cordis'
+import Schema from '@hdemirbass/schemastery'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type { ComputerUseProviderName } from '@hdemirbass/dsh-computer-use/types'
+import { admitEncodedImages } from '@hdemirbass/dsh-attachment'
+import type { ImageAttachmentRef, ImageRequestTarget } from '@hdemirbass/dsh-attachment'
+import type { ContentBlock } from '@hdemirbass/dsh-llm'
+import type { JsonValue } from '@hdemirbass/dsh-util-values'
 import { z } from 'zod'
 import { NativeClient, NativeError, type NativeClientConfig, type NativeChannelFactory } from './native-client.ts'
 import { SystemInputControl } from './system-input.ts'
@@ -25,12 +25,12 @@ import { CuaConfigFields, type CuaScreenshotTargetConfig, type CuaStandaloneRunC
 import { fixedScreenshotTarget, installCuaTools } from './tool-registration.ts'
 import { CuaCoordinates } from './coordinates.ts'
 import { observeNativeWindows } from './native-observation.ts'
-import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type {} from '@deepseek-ai/dsh-computer-use'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@hdemirbass/dsh-tools'
+import type {} from '@hdemirbass/dsh-subprocess'
+import type {} from '@hdemirbass/dsh-computer-use'
+import type {} from '@hdemirbass/dsh-ptc-runtime'
+import type {} from '@hdemirbass/cordis-plugin-loader'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 export { CuaAccess } from './access.ts'
 export type { CuaStartupCapabilities } from './types.ts'
@@ -496,7 +496,7 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
   }, 'dsh-cua.runtime')
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     /** Applied ui-cua preference for the active native provider. */
     cuaInputPreference: {

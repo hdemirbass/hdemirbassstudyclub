@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-im-connector",
+  "name": "@hdemirbass/dsh-im-connector",
   "description": "IM bots created at run time: platform registration, bot records and secrets, adapter lifecycle and admission rules",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -32,24 +32,24 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/dsh-authorization": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-im": "workspace:*",
+    "@hdemirbass/dsh-storage-domain": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/dsh-authorization": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-im": "workspace:*",
+    "@hdemirbass/dsh-storage-domain": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

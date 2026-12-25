@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-deepseek-account",
+  "name": "@hdemirbass/dsh-deepseek-account",
   "description": "Sign in to DeepSeek and manage account credentials and notifications",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -54,26 +54,26 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/dsh-util-values": "workspace:*",
+    "@hdemirbass/dsh-authorization": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-host-webserver": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-client-connection": "workspace:*",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/dsh-util-values": "workspace:*",
+    "@hdemirbass/dsh-authorization": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-host-webserver": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

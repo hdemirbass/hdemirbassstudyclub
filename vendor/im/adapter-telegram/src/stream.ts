@@ -17,13 +17,13 @@
  * (`stream.draftIntervalMs`, `stream.editIntervalMs`): a tick that comes earlier waits, and the scheduler coalesces
  * the states that arrive meanwhile.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-telegram/stream
+ * @module @hdemirbass/cordis-plugin-im-adapter-telegram/stream
  */
 
 import {
   type MessageHandle, PlatformError, type SendContext, type SentPart, type StreamDriver, StreamLimitError,
   type StreamTickContext,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@hdemirbass/cordis-plugin-im-core'
 import { Long } from '@mtcute/core'
 import type { TelegramBot } from './bot.ts'
 import type { TgPayload } from './modes/shared.ts'

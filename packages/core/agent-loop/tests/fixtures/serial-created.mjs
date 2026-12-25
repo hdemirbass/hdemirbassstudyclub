@@ -1,9 +1,9 @@
 /** Awaited creation context shared by TypeScript and Python SDK snapshots. */
 import { randomUUID } from 'node:crypto'
 import { setImmediate } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import { buildSessionHeader } from '@deepseek-ai/dsh-session'
-import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted'
+import { Context } from '@hdemirbass/cordis'
+import { buildSessionHeader } from '@hdemirbass/dsh-session'
+import { PersistedSessionDataService } from '@hdemirbass/dsh-session-data-persisted'
 
 export const name = 'serial-created-fixture'
 export const inject = ['agents', 'sessions']

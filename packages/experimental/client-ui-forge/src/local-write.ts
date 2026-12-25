@@ -5,9 +5,9 @@
  * restoring run the clean and smudge filters the repository configures.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@hdemirbass/cordis'
+import type { Session } from '@hdemirbass/dsh-session'
+import { assertNever } from '@hdemirbass/dsh-util-values'
 import { gitUnconfined } from './git.ts'
 import type { Git } from './git.ts'
 import type { FileLayers } from './layers.ts'

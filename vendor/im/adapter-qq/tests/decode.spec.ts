@@ -6,18 +6,18 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori, type Session } from '@deepseek-ai/cordis-plugin-im-core'
-import { toText, type Element, type Tag } from '@deepseek-ai/satori-element'
-import QQBot, { Config, type GatewayDispatch, type QQConfig } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
+import { Context } from '@hdemirbass/cordis'
+import Http from '@hdemirbass/cordis-plugin-http'
+import { Satori, type Session } from '@hdemirbass/cordis-plugin-im-core'
+import { toText, type Element, type Tag } from '@hdemirbass/satori-element'
+import QQBot, { Config, type GatewayDispatch, type QQConfig } from '@hdemirbass/cordis-plugin-im-adapter-qq'
 import {
   decodeTimestamp,
   parseSceneExt,
   passiveKey,
   readQQReferrer,
   type QQReferrer,
-} from '@deepseek-ai/cordis-plugin-im-adapter-qq/src/decode.ts'
+} from '@hdemirbass/cordis-plugin-im-adapter-qq/src/decode.ts'
 
 /** The bot's own openid; the gateway's `READY` frame normally sets it. */
 const SELF_ID = '3404886050704567073'

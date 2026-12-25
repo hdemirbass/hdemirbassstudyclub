@@ -3,7 +3,7 @@
  * PDF bytes are NEVER placed in localStorage or sessionStorage.
  * Every operation degrades cleanly when IndexedDB is unavailable or blocked (plain/private contexts).
  */
-import type { ExamCategory, PdfExamRecord, StudySheetRecord } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ExamCategory, PdfExamRecord, StudySheetRecord } from '@hdemirbass/dsh-exam-engine/types'
 
 const DB_NAME = 'dsh-study-practice-pdfs'
 const DB_VERSION = 2

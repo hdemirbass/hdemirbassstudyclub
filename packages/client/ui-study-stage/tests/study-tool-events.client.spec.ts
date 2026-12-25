@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import { studyBoardCommands } from '../src/client/study-tool-events.ts'
 
 const sessionId = 'session-study' as SessionId

@@ -4,7 +4,7 @@
  */
 import type {
   ExamCategory, ExamOrigin, ExamPack, Flashcard, LibraryExamSummary, PdfExamConfig, PdfExamRecord, PdfExamResult, PracticeState,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import { countAnswered, DEFAULT_QUESTION_COUNT, normalizeChoiceCount } from './optical.ts'
 
 /** Row status filter values corresponding to All | Not started | In progress | Completed. */

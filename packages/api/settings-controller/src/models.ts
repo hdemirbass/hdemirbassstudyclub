@@ -1,12 +1,12 @@
 /** Shared projection of the live LLM registry into the browser model catalog. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-settings'
-import type { Context } from '@deepseek-ai/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { ReasoningEffortId } from '@hdemirbass/dsh-llm'
+import type {} from '@hdemirbass/dsh-agent-default-model'
+import { Remote, RemoteError, TypertRemoteService } from '@hdemirbass/dsh-typert-protocol'
+import { credentialRef } from '@hdemirbass/dsh-credentials'
+import type {} from '@hdemirbass/dsh-settings'
+import type { Context } from '@hdemirbass/cordis'
 import type {
   ModelCatalog,
   ModelReasoning,
@@ -97,7 +97,7 @@ async function hasProviderApiKey(ctx: Context): Promise<boolean> {
   return false
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     /** Host model catalog and default-selection commands. */
     modelController: ModelController

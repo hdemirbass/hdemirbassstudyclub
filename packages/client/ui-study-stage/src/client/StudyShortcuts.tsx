@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import {
   Button, IconDataOutlineRegular, IconEditOutlineRegular, IconListPenOutlineRegular,
   IconThinkOutlineRegular, IconUserOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
 import { CharacterStudio } from './CharacterStudio.tsx'
 import { readCharacterLibrary, subscribeCharacterLibrary } from './character-store.ts'
 import css from './StudyStage.module.css'

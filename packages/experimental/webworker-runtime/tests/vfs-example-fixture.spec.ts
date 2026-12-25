@@ -1,17 +1,17 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@hdemirbass/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { scheduleDomain } from '@deepseek-ai/dsh-schedule'
-import { createSessionFormatCatalogWithChildren } from '@deepseek-ai/dsh-session-format-catalog'
+import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@hdemirbass/dsh-session'
+import { MemorySessionDataService, replaySessionFixture } from '@hdemirbass/dsh-agent-loop-testkit'
+import { scheduleDomain } from '@hdemirbass/dsh-schedule'
+import { createSessionFormatCatalogWithChildren } from '@hdemirbass/dsh-session-format-catalog'
 import {
   generationLogFilename,
   scanLog,
-} from '@deepseek-ai/dsh-session-persistence-jsonl/src/format.ts'
-import { foldSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
-import { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
+} from '@hdemirbass/dsh-session-persistence-jsonl/src/format.ts'
+import { foldSubagentDescriptor } from '@hdemirbass/dsh-subagent'
+import { projectionCacheDomainSpec } from '@hdemirbass/dsh-session-projection-cache'
 import {
   buildVfsExampleFiles,
   VFS_EXAMPLE_OLDEST_MESSAGE,
@@ -28,7 +28,7 @@ import {
   VFS_EXAMPLE_TAIL_MESSAGE,
   VFS_EXAMPLE_TITLE,
 } from './vfs-example-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 function filesUnder(root: string): string[] {
   const files: string[] = []

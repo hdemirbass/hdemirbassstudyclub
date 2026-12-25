@@ -38,12 +38,12 @@
  * unchanged: the core pipeline classifies `sendPayload`/`editPayload`/`deletePart` but not `upload`, so whoever
  * reports the failure into the taxonomy calls `bot.classify` on it.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/prepare
+ * @module @hdemirbass/cordis-plugin-im-adapter-lark/prepare
  */
 
 import {
   PlatformError, type PrepareContext, type ResolvedResource, type ResourceKind, type ResourceRef,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@hdemirbass/cordis-plugin-im-core'
 import type { LarkFileType } from './api/client.ts'
 import type { LarkBot } from './bot.ts'
 

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import * as satoriElement from '@deepseek-ai/satori-element'
+import * as satoriElement from '@hdemirbass/satori-element'
 
 describe('satori-element smoke', () => {
   it('loads the package through the workspace source alias', () => {

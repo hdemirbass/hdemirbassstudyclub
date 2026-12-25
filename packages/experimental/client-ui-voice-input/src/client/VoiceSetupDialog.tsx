@@ -1,7 +1,7 @@
 /** Shared modal for voice activation and unavailable recognition. */
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
+import { Button, Modal } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
+import type {} from '@hdemirbass/dsh-client-ui-plugin-manager/client'
 import type { VoiceGuidance } from './guidance.ts'
 import type { NS } from './locales.ts'
 

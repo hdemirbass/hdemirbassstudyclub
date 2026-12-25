@@ -4,17 +4,17 @@
  * cancellation, and the pages a platform may hand the browser.
  */
 import { afterAll, afterEach, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { Satori, Status } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { ImService } from '@deepseek-ai/dsh-im'
-import { Config as ImConfig } from '@deepseek-ai/dsh-im/src/config.ts'
+import type { Context } from '@hdemirbass/cordis'
+import { Satori, Status } from '@hdemirbass/cordis-plugin-im-core'
+import { createTextMode, FakeAdapter } from '@hdemirbass/cordis-plugin-im-core/src/testing.ts'
+import { ImService } from '@hdemirbass/dsh-im'
+import { Config as ImConfig } from '@hdemirbass/dsh-im/src/config.ts'
 import {
   ImConnector, type ImConnectorPlatform, type ImProvisioned, type ImProvisionSession,
-} from '@deepseek-ai/dsh-im-connector'
-import { botCredentialKey } from '@deepseek-ai/dsh-im-connector/src/keys.ts'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+} from '@hdemirbass/dsh-im-connector'
+import { botCredentialKey } from '@hdemirbass/dsh-im-connector/src/keys.ts'
+import { remoteErrorOf } from '@hdemirbass/dsh-typert-protocol'
+import z from '@hdemirbass/schemastery'
 import { MemoryCredentials } from '../../../credentials/credentials/tests/memory.ts'
 import { boot, cleanRoots, COMPOSITION } from '../../im/tests/support/sessions-harness.ts'
 import ImConnectorController from '../src/index.ts'

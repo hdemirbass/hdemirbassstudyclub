@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { GlobalStandardProps } from '@hdemirbass/dsh-client-ui-slots/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CharacterSelector } from '../src/client/CharacterSelector.tsx'
 import { CharacterStudioPage } from '../src/client/StudyShortcuts.tsx'
@@ -11,7 +11,7 @@ import { TutorHeroAvatar } from '../src/client/TutorHeroAvatar.tsx'
 import { readCharacterLibrary, saveCharacterLibrary } from '../src/client/character-store.ts'
 import type {} from '../src/client/locales.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', async () => {
+vi.mock('@hdemirbass/dsh-client-ui-primitives/client', async () => {
   const React = await import('react')
   const Button = ({ children, onClick }: { children?: ReactNode; onClick?: () => void }): ReactNode =>
     React.createElement('button', { type: 'button', onClick }, children)

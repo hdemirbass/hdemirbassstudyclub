@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-include",
+  "name": "@hdemirbass/cordis-plugin-include",
   "description": "Include files in cordis configurations",
   "version": "1.2.0-alpha.3",
   "publishConfig": {
@@ -30,11 +30,11 @@
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis-plugin-loader": "workspace:~",
+    "@hdemirbass/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@hdemirbass/cosmokit": "workspace:~",
     "yaml": "^2.9.0"
   }
 }

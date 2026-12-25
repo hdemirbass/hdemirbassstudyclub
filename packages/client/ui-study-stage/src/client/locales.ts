@@ -483,7 +483,7 @@ export const tr: Record<StudyStageKey, string> = {
   'shortcut.description': 'Etkin konuşmada rehberini, beyaz tahtayı, grafik araçlarını ve Okuma Masasını aç.'
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@hdemirbass/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Split-screen character stage and tutor-mode copy. */
     studyStage: StudyStageKey

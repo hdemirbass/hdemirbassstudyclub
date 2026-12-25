@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import { apply as clientApply, inject as clientInject } from '../src/client/index.ts'
 import { FlashcardActionBody } from '../src/client/FlashcardActionBody.tsx'
 import { PracticePanelIcon, PracticeShortcut } from '../src/client/PracticeShortcut.tsx'
@@ -13,7 +13,7 @@ vi.mock('../src/client/PracticeView.tsx', () => ({
   ExamPracticeView: vi.fn(() => null),
 }))
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@hdemirbass/dsh-client-ui-primitives/client', () => ({
   Button: ({ children, onClick, disabled }: { children?: ReactNode; onClick?: () => void; disabled?: boolean }) => (
     <button type="button" onClick={onClick} disabled={disabled}>{children}</button>
   ),

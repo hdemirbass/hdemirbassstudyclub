@@ -2,18 +2,18 @@
  * Real profile composition: the `servers` dictionary through Settings, and server rows through the Loader, the
  * profile patch watcher, and ConfigEditor.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import type { Transport } from '@modelcontextprotocol/client'
 import { readFile, writeFile } from 'node:fs/promises'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { auditStartupEntries } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import { Context } from '@hdemirbass/cordis'
+import Timer from '@hdemirbass/cordis-plugin-timer'
+import { auditStartupEntries } from '@hdemirbass/dsh-app-boot'
+import Hmr from '@hdemirbass/dsh-hmr'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import { NativeToolRegistry } from '@hdemirbass/dsh-tools/pipeline'
 import { managerProfile, profileRow, serverRow } from './profile-fixture.ts'
 
 const { MockClient, MockTransport, clients, stdioConfigs } = vi.hoisted(() => {

@@ -6,22 +6,22 @@
  * installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@hdemirbass/dsh-plugin-manager', '@hdemirbass/cordis-plugin-loader',
+  '@hdemirbass/cordis-plugin-include', '@hdemirbass/dsh-api-gateway',
+  '@hdemirbass/dsh-host-webserver', '@hdemirbass/dsh-client-modules',
+  '@hdemirbass/dsh-client-ui-plugin-manager',
+  '@hdemirbass/dsh-host-plugin-inventory', '@hdemirbass/dsh-typert-registry',
+  '@hdemirbass/dsh-api-remotes', '@hdemirbass/dsh-api-remote-access',
+  '@hdemirbass/cordis-plugin-timer', '@hdemirbass/dsh-client-connection',
+  '@hdemirbass/dsh-host-frontend-static', '@hdemirbass/dsh-tools',
+  '@hdemirbass/dsh-hmr',
   // Desktop-owned study features are shipped inside dsh-web-app, not installed
   // as optional bundles. Keep their rows read-only in the Plugins store; the
   // Desktop's final profile overlay enforces their enabled state at boot.
-  '@deepseek-ai/dsh-study-stage', '@deepseek-ai/dsh-client-ui-study-stage',
-  '@deepseek-ai/dsh-voice-tutor', '@deepseek-ai/dsh-exam-engine',
-  '@deepseek-ai/dsh-client-ui-exam-engine',
-  '@deepseek-ai/dsh-action-cards', '@deepseek-ai/dsh-client-ui-action-cards',
+  '@hdemirbass/dsh-study-stage', '@hdemirbass/dsh-client-ui-study-stage',
+  '@hdemirbass/dsh-voice-tutor', '@hdemirbass/dsh-exam-engine',
+  '@hdemirbass/dsh-client-ui-exam-engine',
+  '@hdemirbass/dsh-action-cards', '@hdemirbass/dsh-client-ui-action-cards',
 ])
 
 /**
@@ -31,27 +31,27 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * configuration still enables them.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-desktop-host',
-  '@deepseek-ai/dsh-headless',
-  '@deepseek-ai/dsh-sdk-app',
-  '@deepseek-ai/dsh-acp-app',
-  '@deepseek-ai/dsh-sdk-minimal',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-client-ui-environment',
+  '@hdemirbass/dsh-base',
+  '@hdemirbass/dsh-web-app',
+  '@hdemirbass/dsh-desktop-host',
+  '@hdemirbass/dsh-headless',
+  '@hdemirbass/dsh-sdk-app',
+  '@hdemirbass/dsh-acp-app',
+  '@hdemirbass/dsh-sdk-minimal',
+  '@hdemirbass/dsh-experimental-tool-worktree',
+  '@hdemirbass/dsh-cua-mcp',
+  '@hdemirbass/dsh-client-ui-environment',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
 export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@hdemirbass/dsh-office-frame-forwarding-bundle',
 ])
 
 /** Cloud-account voice experiments stay available on Web but are hidden from the standalone study Desktop. */
 export const DESKTOP_HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
+  '@hdemirbass/dsh-experimental-voice-input-bundle',
+  '@hdemirbass/dsh-read-aloud-bundle',
 ])
 
 /**
@@ -59,10 +59,10 @@ export const DESKTOP_HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
+  '@hdemirbass/dsh-experimental-voice-input-bundle',
+  '@hdemirbass/dsh-read-aloud-bundle',
+  '@hdemirbass/dsh-experimental-plugin-market-bundle',
+  '@hdemirbass/dsh-experimental-auto-review',
 ]
 
 /**
@@ -70,44 +70,44 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
+  '@hdemirbass/dsh-experimental-inspector-profile',
+  '@hdemirbass/dsh-cua-bundle',
+  '@hdemirbass/dsh-timeline',
+  '@hdemirbass/dsh-experimental-terminal-bundle',
+  '@hdemirbass/dsh-experimental-cot-translation-bundle',
+  '@hdemirbass/dsh-experimental-session-search',
+  '@hdemirbass/dsh-experimental-session-titles-bundle',
+  '@hdemirbass/dsh-experimental-badge-skill-bundle',
+  '@hdemirbass/dsh-experimental-ralph-bundle',
+  '@hdemirbass/dsh-deepseek-chat-import',
+  '@hdemirbass/dsh-office-frame-forwarding-bundle',
+  '@hdemirbass/dsh-session-auto-resume',
+  '@hdemirbass/dsh-subagent-codex',
+  '@hdemirbass/dsh-subagent-claude-code',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-environment',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@hdemirbass/dsh-cua-bundle',
+  '@hdemirbass/dsh-cua-mcp',
+  '@hdemirbass/dsh-timeline',
+  '@hdemirbass/dsh-experimental-terminal-bundle',
+  '@hdemirbass/dsh-experimental-voice-input-bundle',
+  '@hdemirbass/dsh-read-aloud-bundle',
+  '@hdemirbass/dsh-experimental-auto-review',
+  '@hdemirbass/dsh-experimental-inspector-profile',
+  '@hdemirbass/dsh-experimental-forge-bundle',
+  '@hdemirbass/dsh-experimental-tool-worktree',
+  '@hdemirbass/dsh-experimental-cot-translation-bundle',
+  '@hdemirbass/dsh-experimental-session-search',
+  '@hdemirbass/dsh-experimental-session-titles-bundle',
+  '@hdemirbass/dsh-experimental-badge-skill-bundle',
+  '@hdemirbass/dsh-experimental-ralph-bundle',
+  '@hdemirbass/dsh-experimental-plugin-market-bundle',
+  '@hdemirbass/dsh-experimental-liveshare',
+  '@hdemirbass/dsh-deepseek-chat-import',
+  '@hdemirbass/dsh-session-auto-resume',
+  '@hdemirbass/dsh-client-ui-connectors',
+  '@hdemirbass/dsh-client-ui-environment',
+  '@hdemirbass/dsh-office-frame-forwarding-bundle',
 ])

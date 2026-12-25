@@ -1,10 +1,10 @@
 /** Drop target that opens a Session dragged from the Session list in the right Sidebar. */
 import { useCallback, useState, type DragEvent } from 'react'
-import { IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionDragType } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import { IconPanelLeftOutlineRegular } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type { SessionDragType } from '@hdemirbass/dsh-client-ui-workspace/client'
+import type { PaneId } from '@hdemirbass/dsh-client-ui-sidebar-right/client'
 import type { NS } from '../locales.ts'
 import css from './SessionDropZone.module.css'
 

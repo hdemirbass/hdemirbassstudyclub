@@ -7,26 +7,26 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionFollowFrame } from '@deepseek-ai/dsh-api-session-controller/types'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@hdemirbass/cordis'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import { agentPresetProjectionDefinition } from '@hdemirbass/dsh-agent-preset-registry'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import { brandString } from '@hdemirbass/dsh-brand'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import type { SessionFollowFrame } from '@hdemirbass/dsh-api-session-controller/types'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import {
   apply as sessionStatsApply, inject as sessionStatsInject, name as sessionStatsName,
-} from '@deepseek-ai/dsh-session-stats'
+} from '@hdemirbass/dsh-session-stats'
 import {
   apply as turnOutlineApply, inject as turnOutlineInject, name as turnOutlineName,
-} from '@deepseek-ai/dsh-session-turn-outline'
+} from '@hdemirbass/dsh-session-turn-outline'
 import {
   apply as toolTodoApply, Config as toolTodoConfig, inject as toolTodoInject, name as toolTodoName,
-} from '@deepseek-ai/dsh-tool-todo'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
+} from '@hdemirbass/dsh-tool-todo'
+import TokenMeter from '@hdemirbass/dsh-token-meter'
 import { createSessionTestRemote } from './test-remote.ts'
 
 const SUMMARY_EXCLUDED_KEYS = ['turnOutline', 'sessionStats', 'todos', 'imageLimits', 'contextPressure', 'contextBreakdown'] as const

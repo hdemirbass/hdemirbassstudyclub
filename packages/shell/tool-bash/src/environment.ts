@@ -7,21 +7,21 @@
  * The sandbox policy resolved for the call travels with the run: the target
  * machine enforces it and reports the command's sandbox facts, or refuses the
  * command before it spawns when it has no runner to confine it.
- * @module @deepseek-ai/dsh-tool-bash/environment
+ * @module @hdemirbass/dsh-tool-bash/environment
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import type {
   EnvironmentContext, EnvironmentHandle, EnvironmentRegistry, EnvironmentRunner, EnvironmentSandboxEnforcement,
-} from '@deepseek-ai/dsh-environment'
-import type { JobHandle, JobHooks, JobOutcome } from '@deepseek-ai/dsh-jobs'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+} from '@hdemirbass/dsh-environment'
+import type { JobHandle, JobHooks, JobOutcome } from '@hdemirbass/dsh-jobs'
+import { HarnessError } from '@hdemirbass/dsh-llm'
 import { posix } from 'node:path'
-import { EnvironmentUnavailableError, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import type { ToolEnvironmentTarget } from '@deepseek-ai/dsh-tools'
-import { remoteSandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { ShellSandboxInfo } from '@deepseek-ai/dsh-shell'
+import { EnvironmentUnavailableError, ToolArgsError } from '@hdemirbass/dsh-tools'
+import type { ToolEnvironmentTarget } from '@hdemirbass/dsh-tools'
+import { remoteSandboxPolicy } from '@hdemirbass/dsh-sandbox'
+import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@hdemirbass/dsh-sandbox'
+import type { ShellSandboxInfo } from '@hdemirbass/dsh-shell'
 import { z } from 'zod'
 import { processOutcome } from './background.ts'
 

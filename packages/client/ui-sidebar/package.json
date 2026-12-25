@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-sidebar",
+  "name": "@hdemirbass/dsh-client-ui-sidebar",
   "description": "Sidebar plugin: session multi-level tree, search, grouping, state dots",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -29,13 +29,13 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-workspace-controller",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-shortcuts"
+        "@hdemirbass/dsh-api-workspace-controller",
+        "@hdemirbass/dsh-client-ui-renderer",
+        "@hdemirbass/dsh-client-ui-layout",
+        "@hdemirbass/dsh-client-ui-session",
+        "@hdemirbass/dsh-client-ui-workspace",
+        "@hdemirbass/dsh-client-locale",
+        "@hdemirbass/dsh-client-shortcuts"
       ],
       "platform": "web"
     }
@@ -46,24 +46,24 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-workspace": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@hdemirbass/dsh-api-workspace-controller": "workspace:*",
+    "@hdemirbass/dsh-client-locale": "workspace:*",
+    "@hdemirbass/dsh-client-store": "workspace:*",
+    "@hdemirbass/dsh-client-test-runtime": "workspace:*",
+    "@hdemirbass/dsh-client-ui-layout": "workspace:*",
+    "@hdemirbass/dsh-client-ui-primitives": "workspace:*",
+    "@hdemirbass/dsh-client-ui-renderer": "workspace:*",
+    "@hdemirbass/dsh-client-ui-slots": "workspace:*",
+    "@hdemirbass/dsh-client-ui-session": "workspace:*",
+    "@hdemirbass/dsh-client-ui-workspace": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
     "react": "^19.3.1",
     "clsx": "^2.0.0",
-    "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*"
+    "@hdemirbass/dsh-client-shortcuts": "workspace:*",
+    "@hdemirbass/dsh-client-product-analytics": "workspace:*"
   },
   "files": [
     "locale/*.json",

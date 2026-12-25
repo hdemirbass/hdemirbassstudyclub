@@ -1,13 +1,13 @@
-import type { DesktopFileActions } from '@deepseek-ai/dsh-client-ui-file-actions/types'
+import type { DesktopFileActions } from '@hdemirbass/dsh-client-ui-file-actions/types'
 /** Typed preload operations exposed only by the Electron shell. */
 
-export type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
-import type { DesktopAiShellBridge, DesktopChannelBridge, DesktopChannelState } from '@deepseek-ai/dsh-client-ui-settings-general/types'
-import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+export type { DesktopChannelState, DesktopChannelChangeResult } from '@hdemirbass/dsh-client-ui-settings-general/types'
+import type { DesktopAiShellBridge, DesktopChannelBridge, DesktopChannelState } from '@hdemirbass/dsh-client-ui-settings-general/types'
+import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@hdemirbass/dsh-client-shortcuts/protocol'
 import type { IpcMainInvokeEvent } from 'electron'
-import type { DesktopBrowserBridge } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
-import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
-import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/types'
+import type { DesktopBrowserBridge } from '@hdemirbass/dsh-client-ui-sidebar-browser/types'
+import type { DesktopFileDrag } from '@hdemirbass/dsh-util-file-drag'
+import type { SharedTextureClientExport } from '@hdemirbass/dsh-shared-texture/types'
 
 /** IPC channel names kept private to the desktop application bundle. */
 export const DESKTOP_IPC = {

@@ -1,10 +1,10 @@
 /** JSON-safe inputs and results of the experimental read-aloud Remote namespace. */
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SynthesisFailureCode } from '@deepseek-ai/dsh-text-to-speech/types'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
+import type { MessageId } from '@hdemirbass/dsh-llm/types'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type { SynthesisFailureCode } from '@hdemirbass/dsh-text-to-speech/types'
+import type {} from '@hdemirbass/dsh-typert-protocol'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@hdemirbass/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The Session holds no assistant message with the requested identity. */
     'readAloud/message-not-found': { readonly reason: string }

@@ -2,14 +2,14 @@
  * Concrete agent-loop plugin: creates scoped ReactLoopAgents, publishes them
  * through the agent/session registries, and owns their ordered teardown.
  *
- * @module @deepseek-ai/dsh-agent-loop
+ * @module @hdemirbass/dsh-agent-loop
  */
-import type { Volatile } from '@deepseek-ai/cosmokit'
+import type { Volatile } from '@hdemirbass/cosmokit'
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
+import { Context, FiberState, Service } from '@hdemirbass/cordis'
 import { randomUUID } from 'node:crypto'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import z from '@hdemirbass/schemastery'
+import { brandString } from '@hdemirbass/dsh-brand'
 import type {
   Agent,
   AgentFactory,
@@ -22,16 +22,16 @@ import type {
   SessionStartSource,
   ModelSelection,
   ModelSelectionProjectionState,
-} from '@deepseek-ai/dsh-agent'
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { errorChain, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionHeader, SessionHeaderMeta, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData, SessionDataCreateOptions } from '@deepseek-ai/dsh-session-data'
-import { SessionPreparation } from '@deepseek-ai/dsh-session-store'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+} from '@hdemirbass/dsh-agent'
+import { modelSelectionProjectionDefinition } from '@hdemirbass/dsh-agent'
+import { errorChain, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
+import type { Session, SessionHeader, SessionHeaderMeta, SessionId } from '@hdemirbass/dsh-session'
+import type { SessionData, SessionDataCreateOptions } from '@hdemirbass/dsh-session-data'
+import { SessionPreparation } from '@hdemirbass/dsh-session-store'
+import type {} from '@hdemirbass/dsh-system-prompt'
+import type {} from '@hdemirbass/dsh-tools'
+import type { ProjectionHandle } from '@hdemirbass/dsh-session-projection'
+import { SessionPersistenceNotFoundError } from '@hdemirbass/dsh-session-persistence'
 import { ReactLoopAgent } from './agent.ts'
 import { inboxProjectionDefinition, type InboxProjectionState } from './inbox.ts'
 import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from './constants.ts'
@@ -166,7 +166,7 @@ interface AgentInitializationOptions {
   readonly signal?: AbortSignal | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     agentLoop: AgentLoop
     /**
@@ -830,7 +830,7 @@ export class AgentLoop extends Service implements AgentFactory {
           )
           // Reading the stored log, closing an interrupted final turn, and
           // storing the closers happen in SessionDataService.open (persisted
-          // implementation: @deepseek-ai/dsh-session-data-persisted).
+          // implementation: @hdemirbass/dsh-session-data-persisted).
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(data, { mode: 'restore' }))
           await this.appendUnstoredSuffix(data)
         } finally {

@@ -15,7 +15,7 @@ Archived: 2026-09-04
 
 不变式支持仍可供聚焦测试、示例组合包、生成的 SDK 组合，以及显式选择诊断的自定义部署使用。会话验证、快照、冻结和来源事件引用验证始终启用，且不依赖可选服务，具体由[源端拥有的不可变性决策](../architecture/2026-06-11-dev-invariants-over-deep-readonly.zh.md)规定。
 
-构建后 CLI 的配置转储测试会检查两个交付的 surface，并拒绝服务条目或任何 `@deepseek-ai/dsh-*/invariant` 条目。
+构建后 CLI 的配置转储测试会检查两个交付的 surface，并拒绝服务条目或任何 `@hdemirbass/dsh-*/invariant` 条目。
 
 ## 已考虑的替代方案
 

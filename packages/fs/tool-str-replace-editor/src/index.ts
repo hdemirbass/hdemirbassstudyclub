@@ -1,20 +1,20 @@
 /**
  * Model-facing `str_replace_editor` over the Harness filesystem seam.
- * @module @deepseek-ai/dsh-tool-str-replace-editor
+ * @module @hdemirbass/dsh-tool-str-replace-editor
  */
 
 import { isAbsolute } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { FsInfo, FsTarget, FsWriteIntent } from '@deepseek-ai/dsh-fs'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { sandboxDenialMarker } from '@deepseek-ai/dsh-sandbox'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
-import type { ToolCallView, ToolRunContext } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import { FsError } from '@hdemirbass/dsh-fs'
+import type { FsInfo, FsTarget, FsWriteIntent } from '@hdemirbass/dsh-fs'
+import { truncateWithoutSplittingSurrogatePair } from '@hdemirbass/dsh-output-retention'
+import { sandboxDenialMarker } from '@hdemirbass/dsh-sandbox'
+import type { SandboxExecutionPolicy } from '@hdemirbass/dsh-sandbox'
+import type { SandboxPolicyService } from '@hdemirbass/dsh-sandbox-policy'
+import { ToolArgsError, defineTool } from '@hdemirbass/dsh-tools'
+import type { ToolCallView, ToolRunContext } from '@hdemirbass/dsh-tools'
+import type {} from '@hdemirbass/dsh-working-directory'
 
 const TRUNCATED_MESSAGE = '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'
 

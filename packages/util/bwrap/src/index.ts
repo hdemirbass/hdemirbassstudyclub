@@ -2,14 +2,14 @@
  * Bubblewrap (`bwrap`) argument builders and stderr diagnostics for running a
  * command under one file-effect {@link SandboxPolicy}.
  *
- * @module @deepseek-ai/dsh-util-bwrap
+ * @module @hdemirbass/dsh-util-bwrap
  */
 
 import { existsSync, realpathSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { workspaceWritableRoots, canonicalPath, SandboxInvalidRootError } from '@deepseek-ai/dsh-sandbox'
-import type { RunnerFailureRule, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import { workspaceWritableRoots, canonicalPath, SandboxInvalidRootError } from '@hdemirbass/dsh-sandbox'
+import type { RunnerFailureRule, SandboxPolicy } from '@hdemirbass/dsh-sandbox'
 
 /** The Bubblewrap executable, resolved through `PATH`. */
 const BWRAP_PROGRAM = 'bwrap'

@@ -60,10 +60,10 @@ blocklist 匹配优先于 allowlist 匹配。每个条目都是区分大小写�
 
 | 伴随入口 | 注册名 | 所属检查 |
 |---|---|---|
-| `@deepseek-ai/dsh-session/invariant` | `@deepseek-ai/dsh-session` | 会话序列、轮次/步骤包围关系和同一步骤的调用/结果轨迹 |
-| `@deepseek-ai/dsh-agent/invariant` | `@deepseek-ai/dsh-agent` | agent 状态转换 |
-| `@deepseek-ai/dsh-scope/invariant` | `@deepseek-ai/dsh-scope` | 作用域事件载体的存在性与主体一致性 |
-| `@deepseek-ai/dsh-agent-loop/invariant` | `@deepseek-ai/dsh-agent-loop` | 模型请求重建 |
+| `@hdemirbass/dsh-session/invariant` | `@hdemirbass/dsh-session` | 会话序列、轮次/步骤包围关系和同一步骤的调用/结果轨迹 |
+| `@hdemirbass/dsh-agent/invariant` | `@hdemirbass/dsh-agent` | agent 状态转换 |
+| `@hdemirbass/dsh-scope/invariant` | `@hdemirbass/dsh-scope` | 作用域事件载体的存在性与主体一致性 |
+| `@hdemirbass/dsh-agent-loop/invariant` | `@hdemirbass/dsh-agent-loop` | 模型请求重建 |
 
 这四个所有者提供了首批有状态检查。后续所有者会为真实事件或可变数据关系增加 companion，没有该关系的包则省略 companion 并记录原因。每个已发布伴随入口都是单独打包的 `./invariant` export，具有独立声明和对 Loader 安全的命名空间插件形态。
 

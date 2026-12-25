@@ -6,8 +6,8 @@
  * richer previews for the turns it holds.
  */
 
-import type {} from '@deepseek-ai/dsh-session-turn-outline/client'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
+import type {} from '@hdemirbass/dsh-session-turn-outline/client'
+import { SessionSeq } from '@hdemirbass/dsh-session/types'
 import type { TurnNavigationItem } from '../contract/snapshot.ts'
 import { visibleAssistantText } from './visible-assistant-text.ts'
 

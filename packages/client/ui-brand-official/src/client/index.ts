@@ -1,8 +1,8 @@
 /** Product browser-brand plugin: neutral sidebar identity, with no upstream vendor artwork. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { Context as ClientContext } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-client-ui-renderer/client'
+import type {} from '@hdemirbass/dsh-client-ui-sidebar/client'
+import type {} from '@hdemirbass/dsh-client-ui-conversation/client'
 import { OfficialBrandMark, OfficialBrandName } from './Brand.tsx'
 
 /** Required services, retained for the upstream plugin graph and test assembly. */

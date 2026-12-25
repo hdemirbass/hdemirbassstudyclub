@@ -1,13 +1,13 @@
 /**
  * Browser-facing subagent request validation and stable control failures.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @hdemirbass/dsh-subagent
  */
 
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import { LlmError } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { AttachmentError } from '@hdemirbass/dsh-attachment'
+import { LlmError } from '@hdemirbass/dsh-llm'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import { RemoteError } from '@hdemirbass/dsh-typert-protocol'
 import { z } from 'zod'
 import { SubagentError } from './error.ts'
 

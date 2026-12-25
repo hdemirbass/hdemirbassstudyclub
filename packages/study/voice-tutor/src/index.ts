@@ -1,7 +1,7 @@
 /** Register the optional voice-call action card and its model-facing instruction. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-action-cards'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-action-cards'
+import type {} from '@hdemirbass/dsh-system-prompt'
 import { z } from 'zod'
 
 export const name = 'voice-tutor'

@@ -1,11 +1,11 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import type {
   CommandNode, CompactionSummaryNode, ConversationMatch, ConversationNodeContext, ConversationNodeDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { CompactionCheckpointSource } from '@deepseek-ai/dsh-compaction/checkpoint'
-import type {} from '@deepseek-ai/dsh-compaction/types'
-import type {} from '@deepseek-ai/dsh-commands/types'
-import { isReplacementSurfaceEvent } from '@deepseek-ai/dsh-session/types'
+} from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { CompactionCheckpointSource } from '@hdemirbass/dsh-compaction/checkpoint'
+import type {} from '@hdemirbass/dsh-compaction/types'
+import type {} from '@hdemirbass/dsh-commands/types'
+import { isReplacementSurfaceEvent } from '@hdemirbass/dsh-session/types'
 import type { ManualCompactionChatData } from '../contract/chat-nodes.ts'
 import { chatNode } from './common.ts'
 
