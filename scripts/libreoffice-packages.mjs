@@ -14,7 +14,7 @@ import { isAbsolute, join, relative, sep } from 'node:path'
  */
 export function selectOfficeEngine(manifest, target) {
   const native = target.platform === 'linux' ? `linux-${target.arch}-glibc` : `${target.platform}-${target.arch}`
-  const name = `@hdemirbass/libreoffice-kit-${native}`
+  const name = `@deepseek-ai/libreoffice-kit-${native}`
   if (!Object.hasOwn(manifest.optionalDependencies ?? {}, name)) {
     throw new Error(`Office engine ${name} is not declared for ${target.platform}/${target.arch}.`)
   }
@@ -30,7 +30,7 @@ export function selectOfficeEngine(manifest, target) {
 export async function officePackageDirectories(staging, target) {
   const entry = join(staging, 'node_modules', '@deepseek-ai', 'libreoffice-kit')
   const manifest = JSON.parse(await readFile(join(entry, 'package.json'), 'utf8'))
-  const engineName = `@hdemirbass/libreoffice-kit-${selectOfficeEngine(manifest, target)}`
+  const engineName = `@deepseek-ai/libreoffice-kit-${selectOfficeEngine(manifest, target)}`
   const packages = new Set()
 
   /** @param {string} packageDirectory - Installed package directory. */
@@ -50,7 +50,7 @@ export async function officePackageDirectories(staging, target) {
       ...Object.keys(manifest.peerDependencies ?? {}),
     ])
     for (const name of dependencies) {
-      if (name.startsWith('@hdemirbass/libreoffice-kit-')) continue
+      if (name.startsWith('@deepseek-ai/libreoffice-kit-')) continue
       const optional = manifest.optionalDependencies?.[name] !== undefined
         || manifest.peerDependenciesMeta?.[name]?.optional === true
       const dependencyDirectory = (require.resolve.paths(name) ?? [])

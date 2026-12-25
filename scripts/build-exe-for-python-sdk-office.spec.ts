@@ -106,10 +106,10 @@ it.each([
 ])('locates only the %s/%s engine even when other engines are staged', async (platform, arch, selected) => {
   const { staging, packageAt } = await fixture()
   const targets = ['darwin-arm64', 'darwin-x64', 'win32-arm64', 'win32-x64', 'linux-x64-glibc', 'linux-arm64-glibc', 'wasm']
-  const names = targets.map(target => `@hdemirbass/libreoffice-kit-${target}`)
+  const names = targets.map(target => `@deepseek-ai/libreoffice-kit-${target}`)
   await packageAt('@deepseek-ai/libreoffice-kit', { optionalDependencies: Object.fromEntries(names.map(name => [name, '0.0.1'])) })
   for (const name of names) await packageAt(name)
-  const expected = `@hdemirbass/libreoffice-kit-${selected}`
+  const expected = `@deepseek-ai/libreoffice-kit-${selected}`
   const packages = await officePackageDirectories(staging, { platform, arch })
   expect(packages.map(path => path.slice(staging.length + 1).replaceAll('\\', '/'))).toEqual([
     'node_modules/@deepseek-ai/libreoffice-kit', `node_modules/${expected}`,
@@ -121,11 +121,11 @@ it.each([
 ])('%s requires its native package even when WASM is staged', async (platform, engine) => {
   const { staging, packageAt } = await fixture()
   await packageAt('@deepseek-ai/libreoffice-kit', { optionalDependencies: {
-    '@deepseek-ai/libreoffice-kit-wasm': '0.0.1', [`@hdemirbass/libreoffice-kit-${engine}`]: '0.0.1',
+    '@deepseek-ai/libreoffice-kit-wasm': '0.0.1', [`@deepseek-ai/libreoffice-kit-${engine}`]: '0.0.1',
   } })
   await packageAt('@deepseek-ai/libreoffice-kit-wasm')
   await expect(officePackageDirectories(staging, { platform, arch: 'arm64' }))
-    .rejects.toThrow(`Office engine @hdemirbass/libreoffice-kit-${engine} required for ${platform}/arm64 is missing.`)
+    .rejects.toThrow(`Office engine @deepseek-ai/libreoffice-kit-${engine} required for ${platform}/arm64 is missing.`)
 })
 
 it('downloads pinned npm packages into the sidecar without resolving or executing package scripts', async () => {

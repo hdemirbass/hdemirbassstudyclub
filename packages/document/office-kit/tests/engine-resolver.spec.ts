@@ -16,7 +16,7 @@ it('matches the consumer Kit installation for native and WASM engine manifests',
       throw error
     }
   }
-  for (const name of ['@deepseek-ai/libreoffice-kit-wasm', `@hdemirbass/libreoffice-kit-${process.platform}-${process.arch}`]) {
+  for (const name of ['@deepseek-ai/libreoffice-kit-wasm', `@deepseek-ai/libreoffice-kit-${process.platform}-${process.arch}`]) {
     const expected = outcome(name => fromKit.resolve(`${name}/package.json`), name)
     expect(outcome(resolveEnginePackage, name)).toBe(expected)
   }

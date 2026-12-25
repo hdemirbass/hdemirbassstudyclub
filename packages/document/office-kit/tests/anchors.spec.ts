@@ -10,7 +10,7 @@ import { createEnginePackageResolver } from '../src/locate.ts'
 it.each(['URL object', 'file URL string'])('resolves engines independently from two Kit installation anchors with %s', (input) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-engine-anchors-')))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 10 }) })
-  const name = `@hdemirbass/libreoffice-kit-${basename(root)}`
+  const name = `@deepseek-ai/libreoffice-kit-${basename(root)}`
   const installs = ['first', 'second'].map((installation) => {
     const consumer = join(root, installation, 'consumer.js')
     const kitDirectory = join(dirname(consumer), 'node_modules', '@deepseek-ai', 'libreoffice-kit')

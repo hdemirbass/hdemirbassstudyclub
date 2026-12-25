@@ -1132,7 +1132,7 @@ def smoke_sdk_office(executable: Path) -> None:
         if native.startswith("linux-"):
             native = f"{native}-glibc"
         declared = json.loads(adapter.read_text(encoding="utf-8")).get("optionalDependencies", {})
-        expected_package = f"@hdemirbass/libreoffice-kit-{native}"
+        expected_package = f"@deepseek-ai/libreoffice-kit-{native}"
         if expected_package not in declared:
             raise AssertionError(f"Kit manifest must declare native engine {expected_package}: {sorted(declared)}")
         expected_backend = "native"

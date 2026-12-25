@@ -8,7 +8,7 @@ it.each([
 ])('selects the declared native engine for %s/%s', (platform, arch, expected) => {
   const optionalDependencies = Object.fromEntries(
     ['darwin-arm64', 'darwin-x64', 'win32-arm64', 'win32-x64', 'linux-x64-glibc', 'linux-arm64-glibc']
-      .map(engine => [`@hdemirbass/libreoffice-kit-${engine}`, '0.0.1']),
+      .map(engine => [`@deepseek-ai/libreoffice-kit-${engine}`, '0.0.1']),
   )
   expect(selectOfficeEngine({ optionalDependencies }, { platform, arch })).toBe(expected)
 })
