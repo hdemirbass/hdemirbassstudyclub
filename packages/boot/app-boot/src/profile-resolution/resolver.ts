@@ -1061,7 +1061,7 @@ export function installRuntimeInterception(
     if (route.kind === 'native-after-interception') return resolveFrom(pathToFileURL(route.parent).href)
     return resolveFrom(pathToFileURL(route.entry.declarer).href)
   }
-  const resolveFilenameRouted = (request: string, parent: CommonJsParent, main: boolean, options?: CommonJsOptions): string => {
+  const resolveFilenameRouted = (request: string, parent: CommonJsParent | null | undefined, main: boolean, options?: CommonJsOptions): string => {
     if (delegatedCjs || !parent?.filename || options?.paths !== undefined) {
       return originalFilename.call(cjs, request, parent, main, options)
     }
