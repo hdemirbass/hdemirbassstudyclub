@@ -137,7 +137,7 @@ export function testProfileResolution(mode: ExampleMode): void {
         })
       }
       const staleTools = join(root, 'stale-tools')
-      const staleToolsLink = join(sharedModules, '@deepseek-ai', 'dsh-tools')
+      const staleToolsLink = join(sharedModules, '@hdemirbass', 'dsh-tools')
       await writePackage(staleTools, { name: '@hdemirbass/dsh-tools', version: '0.0.0', exports }, {
         'index.mjs': "export default class Tools {}\nthrow new Error('STALE_DSH_TOOLS')",
         'index.cjs': "throw new Error('STALE_DSH_TOOLS')",
@@ -162,11 +162,11 @@ export function testProfileResolution(mode: ExampleMode): void {
       for (const [target, link] of [
         [staleTools, staleToolsLink],
         [sourceDir, join(profileDir, 'node_modules', sourceProbeName)],
-        [staleTools, join(sourcePackageDir, 'node_modules', '@deepseek-ai', 'dsh-tools')],
+        [staleTools, join(sourcePackageDir, 'node_modules', '@hdemirbass', 'dsh-tools')],
         ...layout === 'npm-link' ? [
           [externalDir, sharedExternal],
           [pluginDir, installedPlugin],
-          [staleTools, join(pluginDir, 'node_modules', '@deepseek-ai', 'dsh-tools')],
+          [staleTools, join(pluginDir, 'node_modules', '@hdemirbass', 'dsh-tools')],
           [externalDir, join(pluginDir, 'node_modules', externalName)],
         ] as const : [],
       ] as const) {

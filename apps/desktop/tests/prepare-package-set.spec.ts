@@ -31,7 +31,7 @@ describe('desktop package-set selection', () => {
     const available = new Map<string, PackedDesktopPackage>([
       ['@hdemirbass/dsh', packed('@hdemirbass/dsh', {
         dependencies: { '@hdemirbass/dsh-base': '^1.0.0', external: '^2.0.0' },
-        optionalDependencies: { '@deepseek-ai/platform-package': '1.0.0', '@deepseek-ai/missing-platform': '1.0.0' },
+        optionalDependencies: { '@hdemirbass/platform-package': '1.0.0', '@hdemirbass/missing-platform': '1.0.0' },
       })],
       ['@hdemirbass/dsh-desktop-host', packed('@hdemirbass/dsh-desktop-host', {
         dependencies: { '@hdemirbass/dsh': '^1.0.0' },
@@ -40,15 +40,15 @@ describe('desktop package-set selection', () => {
         peerDependencies: { '@hdemirbass/cordis': '^1.0.0' },
       })],
       ['@hdemirbass/cordis', packed('@hdemirbass/cordis')],
-      ['@deepseek-ai/platform-package', packed('@deepseek-ai/platform-package')],
-      ['@deepseek-ai/unused', packed('@deepseek-ai/unused')],
+      ['@hdemirbass/platform-package', packed('@hdemirbass/platform-package')],
+      ['@hdemirbass/unused', packed('@hdemirbass/unused')],
     ])
     expect(selectDesktopPackageClosure(available, { platform: 'win32', arch: 'x64' }).map(entry => entry.manifest.name)).toEqual([
       '@hdemirbass/cordis',
       '@hdemirbass/dsh',
       '@hdemirbass/dsh-base',
       '@hdemirbass/dsh-desktop-host',
-      '@deepseek-ai/platform-package',
+      '@hdemirbass/platform-package',
     ])
   })
 
@@ -66,7 +66,7 @@ describe('desktop package-set selection', () => {
     expect(() => selectDesktopPackageClosure(available, { platform: 'win32', arch: 'x64' })).toThrow(/unpacked package/u)
     expect(() => selectDesktopPackageClosure(new Map([
       ['@hdemirbass/dsh', packed('@hdemirbass/dsh')],
-    ]), { platform: 'win32', arch: 'x64' })).toThrow(/omit @deepseek-ai\/dsh-desktop-host/u)
+    ]), { platform: 'win32', arch: 'x64' })).toThrow(/omit @hdemirbass\/dsh-desktop-host/u)
   })
 
   it('leaves independently published Office packages to npm resolution', () => {
@@ -147,7 +147,7 @@ it('copies no macOS tarball into the Windows package set', () => {
   const inputs = join(root, 'inputs')
   mkdirSync(inputs)
   for (const [name, entry] of targetManifests()) {
-    const stem = name.replace('@deepseek-ai/', '')
+    const stem = name.replace('@hdemirbass/', '')
     const folder = join(root, stem, 'package')
     mkdirSync(folder, { recursive: true })
     writeFileSync(join(folder, 'package.json'), JSON.stringify(entry.manifest))

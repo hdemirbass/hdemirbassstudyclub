@@ -62,17 +62,17 @@ describe('client bundle build faces', () => {
   it('names both configs and the loader registration after the package directory manifest', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-client-manifest-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
-    writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-client-fixture' }))
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@hdemirbass/dsh-client-fixture' }))
     const configs = clientBundle(root, ['lib/types/index.js'])({ env: { DSH_BUILD_FACE: 'client' } })
     expect(configs.map(config => config.name)).toEqual([
-      '@deepseek-ai/dsh-client-fixture', '@deepseek-ai/dsh-client-fixture/client',
+      '@hdemirbass/dsh-client-fixture', '@hdemirbass/dsh-client-fixture/client',
     ])
     const outputOptions = configs[1]?.outputOptions
     if (typeof outputOptions !== 'object' || typeof outputOptions.banner !== 'function') {
       throw new Error('client banner missing')
     }
     expect(outputOptions.banner({ isEntry: true, fileName: 'client.js', imports: [] as string[] } as Rolldown.RenderedChunk))
-      .toBe('window.__ModuleLoader__.load({ id: "@deepseek-ai/dsh-client-fixture", factory: (require) => {')
+      .toBe('window.__ModuleLoader__.load({ id: "@hdemirbass/dsh-client-fixture", factory: (require) => {')
   })
 
   it('rejects a package directory without a named manifest', () => {
@@ -457,8 +457,8 @@ describe('client bundle purity gate', () => {
   })
 
   it('rejects the retired web-react platform package', () => {
-    expect(() => resolveId('@deepseek-ai/dsh-client-web-react')).toThrow(/purity/)
-    expect(() => resolveId('@deepseek-ai/dsh-client-web-react/store')).toThrow(/purity/)
+    expect(() => resolveId('@hdemirbass/dsh-client-web-react')).toThrow(/purity/)
+    expect(() => resolveId('@hdemirbass/dsh-client-web-react/store')).toThrow(/purity/)
   })
 
   it('lets inline-safe libraries inline', () => {
@@ -544,7 +544,7 @@ describe('client bundle purity gate', () => {
     expect(() => resolveId('@hdemirbass/dsh-goal/remote/nested')).toThrow(/purity/)
   })
 
-  it('throws on any other @deepseek-ai leak', () => {
+  it('throws on any other @hdemirbass leak', () => {
     expect(() => resolveId('@hdemirbass/dsh-agent')).toThrow(/purity/)
     expect(() => resolveId('@hdemirbass/dsh-client-web')).toThrow(/purity/)
   })
@@ -580,7 +580,7 @@ describe('client bundle purity gate', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-client-subpath-request-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     writeFileSync(join(root, 'package.json'), JSON.stringify({
-      name: '@deepseek-ai/dsh-client-fixture',
+      name: '@hdemirbass/dsh-client-fixture',
       dsh: { client: { platform: 'web', external: ['@hdemirbass/dsh-api-gateway'] } },
     }))
     const deps = clientConfigs(root)[0]?.deps as { neverBundle: (specifier: string) => boolean }
@@ -818,7 +818,7 @@ describe('client bundle experimental input isolation', () => {
 
 describe('client bundle module requests', () => {
   it('requests what the declaration lists', () => {
-    const requests = requestedExternals('@deepseek-ai/dsh-client-fixture', {
+    const requests = requestedExternals('@hdemirbass/dsh-client-fixture', {
       external: ['react', 'react/jsx-runtime', '@hdemirbass/dsh-client-ui-slots'],
     })
 
@@ -828,11 +828,11 @@ describe('client bundle module requests', () => {
   })
 
   it('requests nothing when the declaration is absent', () => {
-    expect(requestedExternals('@deepseek-ai/dsh-client-fixture', {}).size).toBe(0)
+    expect(requestedExternals('@hdemirbass/dsh-client-fixture', {}).size).toBe(0)
   })
 
   it('rejects a malformed declaration instead of reading past it', () => {
-    expect(() => requestedExternals('@deepseek-ai/dsh-client-fixture', { external: 'react' }))
+    expect(() => requestedExternals('@hdemirbass/dsh-client-fixture', { external: 'react' }))
       .toThrow(/dsh\.client\.external must be a string array/)
   })
 })

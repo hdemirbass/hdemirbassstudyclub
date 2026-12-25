@@ -1344,7 +1344,7 @@ describe('web e2e: plugin manager', () => {
     onTestFinished(closeSettings)
     const panel = await openPluginsPanel()
     expect(await panel.getByRole('switch', { name: '启用 智能体团队', exact: true }).count()).toBe(0)
-    expect(await panel.locator('[data-plugin-package="@deepseek-ai/dsh-experimental-agent-team-profile"]').count()).toBe(0)
+    expect(await panel.locator('[data-plugin-package="@hdemirbass/dsh-experimental-agent-team-profile"]').count()).toBe(0)
     expect([...scaffold.ctx.loader.entries()].filter(entry =>
       ['agent-team', 'tool-agent-team', 'ui-agent-team'].includes(entry.options.id)
         && entry.fiber?.state === FiberState.ACTIVE)).toHaveLength(3)

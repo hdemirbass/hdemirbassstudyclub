@@ -33,7 +33,7 @@ describe('plugin names', () => {
     expect(pluginDisplayName(group, 'fr')).toBe('Change request panel')
     expect(pluginDisplayName({
       plugin: 'officeToPdf',
-      package: '@deepseek-ai/dsh-office-to-pdf',
+      package: '@hdemirbass/dsh-office-to-pdf',
       titles: { en: 'office-to-pdf' },
       endpoints: ['officeToPdf/render'],
     }, 'zh')).toBe('Office to pdf')

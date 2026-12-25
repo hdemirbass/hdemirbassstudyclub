@@ -60,7 +60,7 @@ it('fetches the platform-declared CUA provider tarballs with an empty cache for 
   const packages = new Map<string, { manifest: Record<string, unknown>; bytes: Buffer }>()
   for (const manifest of manifests) {
     const name = String(manifest.name)
-    const directory = join(root, name.replace('@deepseek-ai/', ''))
+    const directory = join(root, name.replace('@hdemirbass/', ''))
     await mkdir(directory)
     await writeFile(join(directory, 'package.json'), JSON.stringify(manifest))
     if (name === providerName) {
@@ -124,7 +124,7 @@ it('fetches the platform-declared CUA provider tarballs with an empty cache for 
       `--config.cache-dir=${join(project, 'cache')}`, `--config.state-dir=${join(project, 'state')}`,
     ], project)
     expect(requests).toContain(`/${bundleName}.tgz`)
-    expect(requests).toContain('/@deepseek-ai/dsh-cua.tgz')
+    expect(requests).toContain('/@hdemirbass/dsh-cua.tgz')
     expect(requests.includes(`/${providerName}.tgz`), `${target}: ${JSON.stringify(requests)}\n${output}`)
       .toBe(target === 'darwin' || unrestricted)
     expect(requests.includes(`/${windowsProvider}.tgz`), `${target}: ${JSON.stringify(requests)}\n${output}`)

@@ -78,7 +78,7 @@ describe('tierExternalDeps', () => {
   it('keeps unrelated OAR development declarations out of runtime disclosure', () => {
     const { manifests, names } = workspace({
       'packages/experimental/unrelated/package.json': {
-        name: '@deepseek-ai/dsh-experimental-unrelated',
+        name: '@hdemirbass/dsh-experimental-unrelated',
         devDependencies: { '@botiverse/oar': '0.67.0' },
       },
     })
@@ -158,7 +158,7 @@ describe('tierExternalDeps', () => {
       'website/package.json': { devDependencies: { 'site-tool': '^1' } },
       // A plugin package's runtime dependency ships even when no app mounts it by default.
       'packages/mcp/mcp-client/package.json': { name: '@hdemirbass/dsh-mcp-client', dependencies: { 'protocol-sdk': '^1' }, devDependencies: { 'protocol-fixture-server': '^1' } },
-      'apps/cli/package.json': { name: '@deepseek-ai/dsh-cli', dependencies: { 'cli-lib': '^1', '@hdemirbass/dsh-mcp-client': 'workspace:^' } },
+      'apps/cli/package.json': { name: '@hdemirbass/dsh-cli', dependencies: { 'cli-lib': '^1', '@hdemirbass/dsh-mcp-client': 'workspace:^' } },
     })
 
     expect(tierExternalDeps(manifests, names)).toEqual(new Map([
@@ -177,12 +177,12 @@ describe('tierExternalDeps', () => {
   it('keeps a package runtime when any shipping area declares it, and excludes workspace links', () => {
     const { manifests, names } = workspace({
       'package.json': { devDependencies: { shared: '^1' } },
-      'packages/interaction/tui/package.json': { name: '@deepseek-ai/dsh-tui', dependencies: { shared: '^1', '@deepseek-ai/dsh-cli': 'workspace:^' } },
-      'apps/cli/package.json': { name: '@deepseek-ai/dsh-cli' },
+      'packages/interaction/tui/package.json': { name: '@hdemirbass/dsh-tui', dependencies: { shared: '^1', '@hdemirbass/dsh-cli': 'workspace:^' } },
+      'apps/cli/package.json': { name: '@hdemirbass/dsh-cli' },
     })
 
     expect(tierExternalDeps(manifests, names).get('shared')).toBe(true)
-    expect(tierExternalDeps(manifests, names).has('@deepseek-ai/dsh-cli')).toBe(false)
+    expect(tierExternalDeps(manifests, names).has('@hdemirbass/dsh-cli')).toBe(false)
   })
 
   it('excludes a repository directory that a manifest links as a dependency', () => {
@@ -289,8 +289,8 @@ describe('parseVendoredRows', () => {
   })
 
   it('reads a row for a package authored in this repository', () => {
-    expect(parseVendoredRows('| `x/` | `@deepseek-ai/x` | — | 1.0.0 | none: written here | — |\n')).toEqual([
-      { npmName: '@deepseek-ai/x' },
+    expect(parseVendoredRows('| `x/` | `@hdemirbass/x` | — | 1.0.0 | none: written here | — |\n')).toEqual([
+      { npmName: '@hdemirbass/x' },
     ])
   })
 

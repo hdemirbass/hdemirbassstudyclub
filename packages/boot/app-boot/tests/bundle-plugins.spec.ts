@@ -72,7 +72,7 @@ function world() {
   roots.push(root)
   const installDir = join(root, 'install')
   const installAnchor = pkg(installDir, '@hdemirbass/dsh', 0, { dependencies: { '@hdemirbass/dsh-base': '*' } })
-  const baseDir = join(installDir, 'node_modules', '@deepseek-ai', 'dsh-base')
+  const baseDir = join(installDir, 'node_modules', '@hdemirbass', 'dsh-base')
   pkg(baseDir, '@hdemirbass/dsh-base', 1, { dependencies: { storage: '*' } })
   const installedStorage = join(installDir, 'node_modules', 'storage')
   pkg(installedStorage, 'storage', 1)

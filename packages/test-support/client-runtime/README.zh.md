@@ -109,7 +109,7 @@ test('registers into the sidebar', async ({ remote, start }) => {
 <a id="mounting-the-test-react-provider"></a>
 ### 挂载测试版 React 提供者
 
-需要测试进程自己那份 React 的测试页面，会在产品 `ui-react` row 的位置挂载测试提供者 row `@deepseek-ai/dsh-client-ui-react-test`。该 row 的登记用本进程自己的 import 提供 `react`、`react/jsx-runtime`、`react-dom`、`react-dom/client` 与 `@tanstack/react-virtual`，因此 `@testing-library/react` 与被它驱动的应用共用同一个开发版 React，其 `act` 会冲刷应用的更新。产品组合保留 `ui-react` row 及其生产版 React。
+需要测试进程自己那份 React 的测试页面，会在产品 `ui-react` row 的位置挂载测试提供者 row `@hdemirbass/dsh-client-ui-react-test`。该 row 的登记用本进程自己的 import 提供 `react`、`react/jsx-runtime`、`react-dom`、`react-dom/client` 与 `@tanstack/react-virtual`，因此 `@testing-library/react` 与被它驱动的应用共用同一个开发版 React，其 `act` 会冲刷应用的更新。产品组合保留 `ui-react` row 及其生产版 React。
 
 `mountReactTestProvider(graph, target)` 接收页面的启动图与外壳调用 `create()` 之前的 `window.__ModuleLoader__` facade：它把提供者 row 放在产品 row 的位置、在每个 batch 里替换该行（每行仍归属某个 batch，这是 boot manifest 的要求，且不会取用产品 row 的任何 bundle），并把登记排进队列，由外壳创建模块系统时排空。它返回要启动的图。一个页面只挂载一个提供者：这些 id 的第二次登记，或页面自己预置了同样的 id，都会被模块系统拒绝。
 

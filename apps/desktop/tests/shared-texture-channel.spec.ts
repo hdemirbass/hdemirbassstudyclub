@@ -25,7 +25,7 @@ function hostWith(
 ) {
   const runtime = mkdtempSync(join(tmpdir(), 'dsh-shared-texture-channel-'))
   roots.push(runtime)
-  const packageRoot = join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host')
+  const packageRoot = join(runtime, 'node_modules', '@hdemirbass', 'dsh-desktop-host')
   mkdirSync(join(packageRoot, 'lib'), { recursive: true })
   writeFileSync(join(packageRoot, 'package.json'), '{"name":"@hdemirbass/dsh-desktop-host","type":"module"}\n')
   writeFileSync(join(packageRoot, 'lib', 'index.js'), source)

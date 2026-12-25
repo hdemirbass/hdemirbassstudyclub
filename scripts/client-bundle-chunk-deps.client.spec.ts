@@ -16,7 +16,7 @@ import {
   type ClientBundleRegistration, type ClientModuleLoader, type ClientModuleLoaderTarget,
 } from '../packages/client/modules/src/client/index.ts'
 
-const PACKAGE = '@deepseek-ai/dsh-client-chunk-fixture'
+const PACKAGE = '@hdemirbass/dsh-client-chunk-fixture'
 const BATCH_URL = `plugins/??${PACKAGE}/client.js&rev=app`
 const entryUrl = (rev = '0'): string => `plugins/??${PACKAGE}/client.js&rev=${rev}`
 const chunkUrl = (fileName: string, rev = '0'): string => `plugins/${PACKAGE}/${fileName}?rev=${rev}`
@@ -315,8 +315,8 @@ describe('package-local chunk dependency runtime', () => {
   })
 })
 
-const PROVIDER = '@deepseek-ai/dsh-client-provider-fixture'
-const CONSUMER = '@deepseek-ai/dsh-client-consumer-fixture'
+const PROVIDER = '@hdemirbass/dsh-client-provider-fixture'
+const CONSUMER = '@hdemirbass/dsh-client-consumer-fixture'
 /** Provided module ids of the provider fixture with the source file that re-exports each, as the option maps them. */
 const PROVIDED = {
   'cjs-lib': 'src/client/cjs-lib.ts',

@@ -19,7 +19,7 @@ it.each([
   { event: 'shutdown', phase: 'startup', fail: true },
 ] as const)('settles $event while waiting for $phase (failure: $fail)', async ({ event, phase, fail }) => {
   const root = mkdtempSync(join(tmpdir(), 'desktop-disconnect-'))
-  const modules = join(root, 'node_modules', '@deepseek-ai')
+  const modules = join(root, 'node_modules', '@hdemirbass')
   const hostDirectory = fileURLToPath(new URL('../../desktop-host/', import.meta.url))
   const manifest = JSON.parse(readFileSync(join(hostDirectory, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
   const stubbed = new Set(['@hdemirbass/dsh-app-boot', '@hdemirbass/dsh'])

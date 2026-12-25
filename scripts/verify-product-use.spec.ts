@@ -10,8 +10,8 @@ import { writeFixtureFile as write } from './fixture-file.ts'
 
 const roots: string[] = []
 const base = '@hdemirbass/dsh-base'
-const core = '@deepseek-ai/dsh-core'
-const candidate = '@deepseek-ai/dsh-candidate'
+const core = '@hdemirbass/dsh-core'
+const candidate = '@hdemirbass/dsh-candidate'
 const candidateDir = 'packages/core/candidate'
 const profile = 'packages/util/official-bundles/src/bundles.ts'
 const patch = 'packages/bundle/base/cordis.patch.yml'
@@ -196,11 +196,11 @@ describe('product package use', () => {
 
   it.each(['shipped', 'on-demand'])('keeps %s optional selection and its runtime closure separate from default use', (delivery) => {
     const root = fixture()
-    const bundle = '@deepseek-ai/dsh-experimental-feature'
+    const bundle = '@hdemirbass/dsh-experimental-feature'
     pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './cordis.patch.yml' } } })
     pkg(root, candidateDir, candidate)
-    pkg(root, 'packages/core/indirect', '@deepseek-ai/dsh-indirect')
-    write(root, `${candidateDir}/src/index.ts`, "import '@deepseek-ai/dsh-indirect'")
+    pkg(root, 'packages/core/indirect', '@hdemirbass/dsh-indirect')
+    write(root, `${candidateDir}/src/index.ts`, "import '@hdemirbass/dsh-indirect'")
     write(root, 'packages/experimental/feature/cordis.patch.yml', [{ insert: [{ name: candidate }] }])
     profiles(root, delivery === 'shipped' ? [bundle] : [], delivery === 'on-demand' ? [bundle] : [])
     const result = verifyProductUse(root, declarations())
@@ -211,7 +211,7 @@ describe('product package use', () => {
 
   it.each(['shipped', 'on-demand'])('does not count a %s optional patch whose target is absent', (delivery) => {
     const root = fixture()
-    const bundle = '@deepseek-ai/dsh-experimental-feature'
+    const bundle = '@hdemirbass/dsh-experimental-feature'
     pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './cordis.patch.yml' } } })
     pkg(root, candidateDir, candidate)
     write(root, 'packages/experimental/feature/cordis.patch.yml', [{ id: 'absent', insert: [{ name: candidate }] }])
@@ -224,14 +224,14 @@ describe('product package use', () => {
     pkg(root, candidateDir, candidate, { exports: { './remote': {
       types: './lib/typert.remote-client.d.ts', default: './lib/typert.remote-client.js',
     } } })
-    pkg(root, 'packages/core/host-only', '@deepseek-ai/dsh-host-only')
-    write(root, `${candidateDir}/src/index.ts`, "import '@deepseek-ai/dsh-host-only'")
+    pkg(root, 'packages/core/host-only', '@hdemirbass/dsh-host-only')
+    write(root, `${candidateDir}/src/index.ts`, "import '@hdemirbass/dsh-host-only'")
     write(root, 'apps/web/src/main.ts', `import '${candidate}/remote'`)
     const result = verifyProductUse(root, {})
     expect(result.defaultPackages).toContain(candidateDir)
     expect(result.defaultPackages).not.toContain('packages/core/host-only')
     expect(result.failures).toEqual([
-      'packages/core/host-only (@deepseek-ai/dsh-host-only): no product runtime use; mount it, declare its maintained role, or move it to experimental',
+      'packages/core/host-only (@hdemirbass/dsh-host-only): no product runtime use; mount it, declare its maintained role, or move it to experimental',
     ])
   })
 
@@ -262,8 +262,8 @@ describe('product package use', () => {
     const picker = '@hdemirbass/dsh-host-directory-picker-auto'
     pkg(root, 'packages/host/directory-picker-auto', picker)
     pkg(root, candidateDir, candidate, { dsh: { client: { platform: 'web' } } })
-    pkg(root, 'packages/client/indirect', '@deepseek-ai/dsh-client-indirect')
-    write(root, `${candidateDir}/src/client.ts`, "import '@deepseek-ai/dsh-client-indirect'")
+    pkg(root, 'packages/client/indirect', '@hdemirbass/dsh-client-indirect')
+    write(root, `${candidateDir}/src/client.ts`, "import '@hdemirbass/dsh-client-indirect'")
     write(root, 'packages/host/directory-picker-auto/src/index.ts',
       `export const BACKEND_PACKAGES = { native: '${candidate}' }\n`)
     write(root, patch, [{ insert: [{ name: core }, { name: picker }] }])

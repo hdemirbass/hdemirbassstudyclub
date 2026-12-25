@@ -28,7 +28,7 @@ function write(path: string, content: string): void {
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'dsh-release-pack-'))
   roots.push(root)
-  write(join(root, 'package.json'), JSON.stringify({ name: '@deepseek-ai/pack-root', private: true, version: '1.2.3' }))
+  write(join(root, 'package.json'), JSON.stringify({ name: '@hdemirbass/pack-root', private: true, version: '1.2.3' }))
   write(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - vendor/*\n  - native/*\n  - packages/*/*\n  - apps/*\n')
   return root
 }
@@ -151,11 +151,11 @@ describe('release pack CLI', () => {
   it.each([undefined, '1', '2', '8'])('packs only public family members and records their publish order (concurrency=%s)', async (concurrency) => {
     const root = fixture()
     // Publication places zebra before alpha; pnpm's workspace dev edge points in the opposite direction.
-    packageFixture(root, 'vendor/alpha', '@deepseek-ai/alpha', { peerDependencies: { '@deepseek-ai/zebra': '*' } })
-    packageFixture(root, 'vendor/zebra', '@deepseek-ai/zebra', { devDependencies: { '@deepseek-ai/alpha': 'workspace:*' } })
-    write(join(root, 'vendor/zebra/node_modules/@deepseek-ai/alpha/package.json'), JSON.stringify({ name: '@deepseek-ai/alpha', version: '1.2.3' }))
-    packageFixture(root, 'vendor/private', '@deepseek-ai/private', { private: true })
-    packageFixture(root, 'native/unselected', '@deepseek-ai/unselected')
+    packageFixture(root, 'vendor/alpha', '@hdemirbass/alpha', { peerDependencies: { '@hdemirbass/zebra': '*' } })
+    packageFixture(root, 'vendor/zebra', '@hdemirbass/zebra', { devDependencies: { '@hdemirbass/alpha': 'workspace:*' } })
+    write(join(root, 'vendor/zebra/node_modules/@hdemirbass/alpha/package.json'), JSON.stringify({ name: '@hdemirbass/alpha', version: '1.2.3' }))
+    packageFixture(root, 'vendor/private', '@hdemirbass/private', { private: true })
+    packageFixture(root, 'native/unselected', '@hdemirbass/unselected')
     const family = releaseFamily('vendor')
     const members = family.publishOrder(family.members(root)).order
     const expectedOrder = members.map(tarballName)
@@ -177,10 +177,10 @@ describe('release pack CLI', () => {
 
   it('packs exactly the selected directories and runs no hook of another workspace package', async () => {
     const root = fixture()
-    packageFixture(root, 'vendor/alpha', '@deepseek-ai/alpha')
-    packageFixture(root, 'vendor/zebra', '@deepseek-ai/zebra')
+    packageFixture(root, 'vendor/alpha', '@hdemirbass/alpha')
+    packageFixture(root, 'vendor/zebra', '@hdemirbass/zebra')
     // A second workspace group with its own release lane: pnpm resolves it, the vendor family never selects it.
-    packageFixture(root, 'native/platform', '@deepseek-ai/node-addon-probe', { os: ['none'] })
+    packageFixture(root, 'native/platform', '@hdemirbass/node-addon-probe', { os: ['none'] })
     write(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - vendor/*\n  - native/*\n')
 
     const result = await runPack(root, ['--concurrency', '4'])
@@ -189,7 +189,7 @@ describe('release pack CLI', () => {
     expect(readPublishOrder(join(root, 'packed'))).toEqual(['deepseek-ai-alpha-1.2.3.tgz', 'deepseek-ai-zebra-1.2.3.tgz'])
     expect(readdirSync(join(root, 'packed')).sort()).toEqual(['deepseek-ai-alpha-1.2.3.tgz', 'deepseek-ai-zebra-1.2.3.tgz', PUBLISH_ORDER_FILE].sort())
     expect(readFileSync(join(root, 'hooks.log'), 'utf8').trim().split('\n').sort())
-      .toEqual(['@deepseek-ai/alpha:postpack', '@deepseek-ai/alpha:prepare', '@deepseek-ai/alpha:prepack', '@deepseek-ai/zebra:postpack', '@deepseek-ai/zebra:prepare', '@deepseek-ai/zebra:prepack'].sort())
+      .toEqual(['@hdemirbass/alpha:postpack', '@hdemirbass/alpha:prepare', '@hdemirbass/alpha:prepack', '@hdemirbass/zebra:postpack', '@hdemirbass/zebra:prepare', '@hdemirbass/zebra:prepack'].sort())
   }, 120_000)
 
 
@@ -198,11 +198,11 @@ describe('release pack CLI', () => {
     ['a member tarball missing from the output', "fs.rmSync(path.join(root, 'packed', 'deepseek-ai-alpha-1.2.3.tgz'))", /release pack: missing from the pack output: deepseek-ai-alpha-1\.2\.3\.tgz/],
   ])('rejects a pack output whose tarball set differs from the family: %s', async (_name, sabotage, expected) => {
     const root = fixture()
-    packageFixture(root, 'vendor/alpha', '@deepseek-ai/alpha')
-    packageFixture(root, 'vendor/zebra', '@deepseek-ai/zebra')
+    packageFixture(root, 'vendor/alpha', '@hdemirbass/alpha')
+    packageFixture(root, 'vendor/zebra', '@hdemirbass/zebra')
     // zeta's prepack watches for alpha's tarball and edits the output on an interval; the release
     // command reads the directory only after pnpm exits, so the edit must outlive the process.
-    packageFixture(root, 'vendor/zeta', '@deepseek-ai/zeta', { scripts: { prepack: 'node sabotage.cjs' } })
+    packageFixture(root, 'vendor/zeta', '@hdemirbass/zeta', { scripts: { prepack: 'node sabotage.cjs' } })
     write(join(root, 'vendor/zeta/sabotage.cjs'), [
       "const fs = require('node:fs');",
       "const path = require('node:path');",
@@ -226,7 +226,7 @@ describe('release pack CLI', () => {
 
   it('refuses the dsh family until a complete build staged the documentation', async () => {
     const root = fixture()
-    packageFixture(root, 'packages/util/alpha', '@deepseek-ai/alpha')
+    packageFixture(root, 'packages/util/alpha', '@hdemirbass/alpha')
     packageFixture(root, 'apps/cli', '@hdemirbass/dsh', { files: ['lib/index.js', 'src/bin.ts'] })
     for (const name of ['subagent-claude-code', 'subagent-codex']) packageFixture(root, `packages/subagent/${name}`, `@hdemirbass/dsh-${name}`)
     write(join(root, 'apps/cli/src/bin.ts'), 'export const bin = 1\n')
@@ -243,9 +243,9 @@ describe('release pack CLI', () => {
 
   it('overlaps two independent packs and keeps later packages within the concurrency limit', async () => {
     const root = fixture()
-    const names = ['alpha', 'bravo', 'charlie'].map(name => `@deepseek-ai/${name}`)
+    const names = ['alpha', 'bravo', 'charlie'].map(name => `@hdemirbass/${name}`)
     for (const name of names) {
-      const directory = `vendor/${name.slice('@deepseek-ai/'.length)}`
+      const directory = `vendor/${name.slice('@hdemirbass/'.length)}`
       packageFixture(root, directory, name, {
         scripts: { prepack: 'node hook.cjs start', postpack: 'node hook.cjs finish' },
       })
@@ -362,8 +362,8 @@ describe('release pack CLI', () => {
 
   it('does not broaden an empty parallel family to the whole workspace', async () => {
     const root = fixture()
-    packageFixture(root, 'vendor/private', '@deepseek-ai/private', { private: true })
-    packageFixture(root, 'native/unselected', '@deepseek-ai/unselected')
+    packageFixture(root, 'vendor/private', '@hdemirbass/private', { private: true })
+    packageFixture(root, 'native/unselected', '@hdemirbass/unselected')
 
     const result = await runPack(root, ['--concurrency', '8'])
 
@@ -375,7 +375,7 @@ describe('release pack CLI', () => {
 
   it('leaves no publish order after a pack hook fails', async () => {
     const root = fixture()
-    packageFixture(root, 'vendor/failing', '@deepseek-ai/failing', { scripts: { prepack: 'node failing.cjs' } })
+    packageFixture(root, 'vendor/failing', '@hdemirbass/failing', { scripts: { prepack: 'node failing.cjs' } })
     write(join(root, 'vendor/failing/failing.cjs'), "throw new Error('pack fixture failure')\n")
 
     const result = await runPack(root, ['--concurrency', '8'])
@@ -387,11 +387,11 @@ describe('release pack CLI', () => {
 
   it('rejects a successful command that did not produce the expected member tarball', async () => {
     const root = fixture()
-    packageFixture(root, 'vendor/expected', '@deepseek-ai/expected', { scripts: { prepack: 'node rename.cjs' } })
+    packageFixture(root, 'vendor/expected', '@hdemirbass/expected', { scripts: { prepack: 'node rename.cjs' } })
     write(join(root, 'vendor/expected/rename.cjs'), [
       "const fs = require('node:fs');",
       "const manifest = require('./package.json');",
-      "manifest.name = '@deepseek-ai/renamed';",
+      "manifest.name = '@hdemirbass/renamed';",
       "fs.writeFileSync('package.json', JSON.stringify(manifest));",
       '',
     ].join('\n'))
@@ -406,7 +406,7 @@ describe('release pack CLI', () => {
 
   it('validates every parallel tarball before recording the publish order', async () => {
     const root = fixture()
-    packageFixture(root, 'packages/util/alpha', '@deepseek-ai/alpha')
+    packageFixture(root, 'packages/util/alpha', '@hdemirbass/alpha')
     packageFixture(root, 'apps/cli', '@hdemirbass/dsh', { files: ['lib/index.js', 'src/bin.ts', 'docs'] })
     stagedDocumentation(root)
     // pnpmfile.test-fixture installs a docs tree without the generated index while the fixture packs.
@@ -428,20 +428,20 @@ describe('release pack CLI', () => {
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
     'rejects nonexact DSH %s in the produced tarball before recording publication', async (section) => {
       const root = fixture()
-      packageFixture(root, 'packages/util/probe', '@deepseek-ai/dsh-probe', { [section]: { '@deepseek-ai/dsh-library': '^1.2.3' } })
+      packageFixture(root, 'packages/util/probe', '@hdemirbass/dsh-probe', { [section]: { '@hdemirbass/dsh-library': '^1.2.3' } })
       write(join(root, 'apps/web/dist/index.html'), '<main></main>')
       writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DSH_CLIENT_COMMIT_HASH: commit }))
       stagedDocumentation(root)
       const result = await runPack(root, ['--family', 'dsh'])
       expect(result.status).not.toBe(0)
-      expect(result.stderr).toContain(`packed ${section}.@deepseek-ai/dsh-library must equal 1.2.3`)
+      expect(result.stderr).toContain(`packed ${section}.@hdemirbass/dsh-library must equal 1.2.3`)
       expect(existsSync(join(root, 'packed', PUBLISH_ORDER_FILE))).toBe(false)
     },
   )
 
   it('stops the ready pack hook and its stalled descendant before fixture cleanup', async () => {
     const root = fixture()
-    packageFixture(root, 'vendor/stalled', '@deepseek-ai/stalled', { scripts: { prepack: 'node stalled.cjs' } })
+    packageFixture(root, 'vendor/stalled', '@hdemirbass/stalled', { scripts: { prepack: 'node stalled.cjs' } })
     write(join(root, 'vendor/stalled/stalled.cjs'), [
       "const { spawn } = require('node:child_process');",
       "spawn(process.execPath, ['descendant.cjs'], { stdio: 'inherit' });",

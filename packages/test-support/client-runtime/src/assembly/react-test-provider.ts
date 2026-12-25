@@ -14,7 +14,7 @@ import type {
 } from '@hdemirbass/dsh-client-modules/client'
 
 /** Row id of the test provider; it names no published package. */
-export const REACT_TEST_PROVIDER_ID = '@deepseek-ai/dsh-client-ui-react-test'
+export const REACT_TEST_PROVIDER_ID = '@hdemirbass/dsh-client-ui-react-test'
 
 /** The product row this provider stands in for; only this module names it. */
 const PRODUCT_REACT_ROW_ID = '@hdemirbass/dsh-client-ui-react'

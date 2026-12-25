@@ -356,7 +356,7 @@ const RAW_SHELL_PLUGINS = new Set([
   '@hdemirbass/dsh-tool-bash-persistent',
   '@hdemirbass/dsh-tool-pwsh-persistent',
   '@hdemirbass/dsh-terminal-bash',
-  '@deepseek-ai/dsh-terminal-pwsh',
+  '@hdemirbass/dsh-terminal-pwsh',
 ])
 
 interface PluginRow {

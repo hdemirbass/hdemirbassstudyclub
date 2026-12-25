@@ -123,7 +123,7 @@ it('reads an application that an Electron archive installation keeps beside app.
 
 it('names the expected directory when an installed package carries no helper application', async () => {
   const f = await fixture()
-  const installed = join(f.root, 'node_modules/@deepseek-ai/dsh-cua-macos.asar/package')
+  const installed = join(f.root, 'node_modules/@hdemirbass/dsh-cua-macos.asar/package')
   const directory = join(installed, 'native/bin/darwin-arm64')
   await expect(prepareNativeExecutable({ ...f.spec, packageRoot: installed })).rejects.toThrow(
     `Computer use helper application is missing from ${directory}; this installation does not include the signed helper`)

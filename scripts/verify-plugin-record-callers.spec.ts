@@ -48,7 +48,7 @@ function declaredRepository(source: string, extra: Record<string, string> = {}):
     }),
     'packages/core/session/package.json': JSON.stringify({ name: '@hdemirbass/dsh-session' }),
     'packages/core/session-store/package.json': JSON.stringify({ name: '@hdemirbass/dsh-session-store' }),
-    'packages/experimental/bridge/package.json': JSON.stringify({ name: '@deepseek-ai/dsh-experimental-bridge' }),
+    'packages/experimental/bridge/package.json': JSON.stringify({ name: '@hdemirbass/dsh-experimental-bridge' }),
     'packages/core/session/src/types.ts': 'export interface PluginRecordMap {}\n',
     [OWNER_FILE]: "import type { PluginRecordMap } from '@hdemirbass/dsh-session/types'\nexport function appendPluginRecord<K extends keyof PluginRecordMap>(session: object, type: K, data: NoInfer<PluginRecordMap[K]>): number { return 0 }\n",
     'packages/experimental/bridge/src/types.ts': [

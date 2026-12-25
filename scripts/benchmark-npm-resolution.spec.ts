@@ -71,11 +71,11 @@ describe('npm resolution benchmark', () => {
     writeJson(root, 'apps/cli/package.json', {
       name: '@hdemirbass/dsh',
       version: '0.1.0',
-      dependencies: { '@deepseek-ai/dsh-child': 'workspace:^', external: '^2.0.0' },
+      dependencies: { '@hdemirbass/dsh-child': 'workspace:^', external: '^2.0.0' },
       devDependencies: { ignored: 'workspace:^' },
     })
     writeJson(root, 'packages/core/child/package.json', {
-      name: '@deepseek-ai/dsh-child',
+      name: '@hdemirbass/dsh-child',
       version: '0.1.0',
     })
 
@@ -85,7 +85,7 @@ describe('npm resolution benchmark', () => {
     expect(index.get('@hdemirbass/dsh')?.get('0.1.0')).toEqual({
       name: '@hdemirbass/dsh',
       version: '0.1.0',
-      dependencies: { '@deepseek-ai/dsh-child': '^0.1.0', external: '^2.0.0' },
+      dependencies: { '@hdemirbass/dsh-child': '^0.1.0', external: '^2.0.0' },
     })
   })
 
@@ -128,7 +128,7 @@ describe('npm resolution benchmark', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-hostile-npm-config-'))
     roots.push(root)
     const userConfig = join(root, 'user.npmrc')
-    writeFileSync(userConfig, '@deepseek-ai:registry=http://127.0.0.1:1/\nlegacy-peer-deps=true\nomit=peer\n')
+    writeFileSync(userConfig, '@hdemirbass:registry=http://127.0.0.1:1/\nlegacy-peer-deps=true\nomit=peer\n')
     const previous = {
       userConfig: process.env.npm_config_userconfig,
       legacyPeerDeps: process.env.npm_config_legacy_peer_deps,
@@ -142,10 +142,10 @@ describe('npm resolution benchmark', () => {
         ['@hdemirbass/dsh', new Map([['0.1.0', {
           name: '@hdemirbass/dsh',
           version: '0.1.0',
-          peerDependencies: { '@deepseek-ai/dsh-peer': '1.0.0' },
+          peerDependencies: { '@hdemirbass/dsh-peer': '1.0.0' },
         }]])],
-        ['@deepseek-ai/dsh-peer', new Map([['1.0.0', {
-          name: '@deepseek-ai/dsh-peer',
+        ['@hdemirbass/dsh-peer', new Map([['1.0.0', {
+          name: '@hdemirbass/dsh-peer',
           version: '1.0.0',
         }]])],
       ])
@@ -153,7 +153,7 @@ describe('npm resolution benchmark', () => {
       const result = await resolveNpmPackageLock(index, { '@hdemirbass/dsh': '0.1.0' }, 10_000)
 
       expect(result.archiveRequests).toBe(0)
-      expect(result.packageLock.packages['node_modules/@deepseek-ai/dsh-peer']?.version).toBe('1.0.0')
+      expect(result.packageLock.packages['node_modules/@hdemirbass/dsh-peer']?.version).toBe('1.0.0')
     } finally {
       if (previous.userConfig === undefined) delete process.env.npm_config_userconfig
       else process.env.npm_config_userconfig = previous.userConfig

@@ -101,8 +101,8 @@ describe('Official bundle catalog generation', () => {
   it.each([false, true])('rejects an on-demand provider in the installed dependency closure (indirect=%s)', (indirect) => {
     const root = fixture()
     const name = ON_DEMAND_BUNDLES[0]!
-    write(root, 'apps/cli/package.json', { name: '@hdemirbass/dsh', dependencies: { [indirect ? '@deepseek-ai/dsh-layer' : name]: '*' } })
-    if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@deepseek-ai/dsh-layer', dependencies: { [name]: '*' } })
+    write(root, 'apps/cli/package.json', { name: '@hdemirbass/dsh', dependencies: { [indirect ? '@hdemirbass/dsh-layer' : name]: '*' } })
+    if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@hdemirbass/dsh-layer', dependencies: { [name]: '*' } })
     expect(() => generateOfficialBundleCatalog(root)).toThrow('must not be installed by the DSH distribution')
   })
 

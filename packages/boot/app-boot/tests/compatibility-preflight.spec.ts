@@ -35,7 +35,7 @@ function fixture() {
     mkdirSync(packageDir, { recursive: true })
     writeFileSync(join(packageDir, 'package.json'), JSON.stringify({
       name, version: options.version ?? '1.0.0', type: 'module', exports: './index.mjs',
-      ...options.peer === undefined ? {} : { peerDependencies: { '@deepseek-ai/dsh-test': options.peer } },
+      ...options.peer === undefined ? {} : { peerDependencies: { '@hdemirbass/dsh-test': options.peer } },
     }))
     writeFileSync(join(packageDir, 'index.mjs'), `import { appendFileSync } from 'node:fs'
 const record = (value) => appendFileSync(new URL('${pathToFileURL(effects).href}'), value + '\\n')
@@ -120,7 +120,7 @@ it('blocks a denied plugin reached through a package-imports alias', async () =>
   mkdirSync(aliased)
   writeFileSync(join(aliased, 'package.json'), JSON.stringify({
     name: 'denied-plugin', version: '1.0.0', type: 'module', exports: './index.mjs',
-    peerDependencies: { '@deepseek-ai/dsh-test': '^9.0.0' },
+    peerDependencies: { '@hdemirbass/dsh-test': '^9.0.0' },
   }))
   writeFileSync(join(aliased, 'index.mjs'), `import { appendFileSync } from 'node:fs'
 appendFileSync(new URL('${pathToFileURL(join(f.dir, 'effects')).href}'), 'import:denied-plugin\\n')
@@ -380,7 +380,7 @@ describe('bundle rows of a profile whose node_modules holds another copy of thei
     const plugin = (dir: string, name: string, label: string, options: { peer?: string; imports?: string } = {}): void => {
       write(join(dir, 'package.json'), JSON.stringify({
         name, version: '1.0.0', type: 'module', exports: './index.mjs',
-        ...options.peer === undefined ? {} : { peerDependencies: { '@deepseek-ai/dsh-test': options.peer } },
+        ...options.peer === undefined ? {} : { peerDependencies: { '@hdemirbass/dsh-test': options.peer } },
       }))
       // Each started plugin records its own copy, and the copy of the package it imports.
       write(join(dir, 'index.mjs'), `import { appendFileSync } from 'node:fs'
@@ -403,7 +403,7 @@ export function apply() {
     write(join(install, 'package.json'), JSON.stringify({
       name: '@hdemirbass/dsh', version: '1.0.0', dependencies: { '@hdemirbass/dsh-base': '*', tool: '*' },
     }))
-    bundle(join(install, 'node_modules', '@deepseek-ai', 'dsh-base'), '@hdemirbass/dsh-base', ['storage-domain'], { 'storage-domain': '*' })
+    bundle(join(install, 'node_modules', '@hdemirbass', 'dsh-base'), '@hdemirbass/dsh-base', ['storage-domain'], { 'storage-domain': '*' })
     plugin(join(install, 'node_modules', 'storage-domain'), 'storage-domain', 'installed')
     plugin(join(install, 'node_modules', 'tool'), 'tool', 'installed')
     write(join(profileDir, 'cordis.yml'), '[]\n')
@@ -637,7 +637,7 @@ export function apply() {
       'the base row inside a group that is named without the group marker, beside an incompatible hoisted copy',
       (f) => {
         f.plugin(hoisted(f, 'storage-domain'), 'storage-domain', 'pinned', { peer: '^9.0.0' })
-        writeFileSync(join(f.install, 'node_modules', '@deepseek-ai', 'dsh-base', 'cordis.patch.yml'), JSON.stringify([
+        writeFileSync(join(f.install, 'node_modules', '@hdemirbass', 'dsh-base', 'cordis.patch.yml'), JSON.stringify([
           { insert: [{ id: 'grouped', name: 'cordis:group', config: [{ id: 'inner-row', name: 'storage-domain' }] }] },
         ]))
       },

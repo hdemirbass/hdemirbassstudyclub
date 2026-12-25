@@ -25,7 +25,7 @@ import { readDesktopRuntime } from './runtime-tree.ts'
 import { initProfile, readProfileManifest, writeProfileBundles, removeLinkProjections, sanitizeProfile } from '@hdemirbass/dsh-app-boot'
 import { PROFILE_TEMPLATES, type ProfileTemplate } from '@hdemirbass/dsh-official-bundles'
 
-const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
+const PROJECT_NAME = '@hdemirbass/dsh-desktop-runtime'
 const DSH_PACKAGE = '@hdemirbass/dsh'
 const CORE_BUILD_PACKAGE = '@hdemirbass/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate

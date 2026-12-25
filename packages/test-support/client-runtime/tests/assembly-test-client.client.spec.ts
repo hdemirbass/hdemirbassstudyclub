@@ -15,7 +15,7 @@ import { ClientRoster, TestClient, remoteDefaultResponses, webApp } from '../src
 const API_ROSTER = webApp.closure(['@hdemirbass/dsh-api-gateway'])
 const MODULES = '@hdemirbass/dsh-client-modules'
 const SIDEBAR = '@hdemirbass/dsh-client-ui-sidebar'
-const PARALLEL_PROBE = '@deepseek-ai/dsh-client-test-parallel-probe'
+const PARALLEL_PROBE = '@hdemirbass/dsh-client-test-parallel-probe'
 /** Declared by ui-sidebar, whose SlotMap merge is outside this package's compilation face. */
 const SIDEBAR_SETTINGS = 'sidebar.settings' as never
 const BRAND = '@hdemirbass/dsh-client-ui-brand-official'
@@ -191,10 +191,10 @@ describe('TestClient (jsdom)', () => {
   })
 
   it('creates no mount element when the roster cannot be loaded', async () => {
-    const roster = ClientRoster.of([{ name: '@deepseek-ai/dsh-client-test-runtime-missing', inject: [], immediately: true }])
+    const roster = ClientRoster.of([{ name: '@hdemirbass/dsh-client-test-runtime-missing', inject: [], immediately: true }])
     const before = document.body.childElementCount
     await expect(TestClient.start({ roster }, RemoteMock.create(), { mount: true }))
-      .rejects.toThrow('client-test-runtime: cannot import @deepseek-ai/dsh-client-test-runtime-missing/client')
+      .rejects.toThrow('client-test-runtime: cannot import @hdemirbass/dsh-client-test-runtime-missing/client')
     expect(document.body.childElementCount).toBe(before)
   })
 

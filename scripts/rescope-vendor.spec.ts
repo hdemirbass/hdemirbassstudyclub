@@ -232,14 +232,14 @@ describe('product identifiers', () => {
   it.each([
     'apps/web/tests/client-config-sync.e2e.ts',
     'apps/web/tests/input-plugin-extensions.e2e.ts',
-  ])('preserves the `node_modules/@deepseek-ai` directory name in %s', (file) => {
+  ])('preserves the `node_modules/@hdemirbass` directory name in %s', (file) => {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
     expect(text).toMatch(/(['"`])schemastery\1/)
     expect(isRescopeExcluded(file)).toBe(false)
     expect(rescopeText(text, file)).toEqual({ text, lines: 0 })
   })
 
-  it('keeps the `node_modules/@deepseek-ai` directory name while rewriting a same-file import', () => {
+  it('keeps the `node_modules/@hdemirbass` directory name while rewriting a same-file import', () => {
     const file = 'apps/web/tests/input-plugin-extensions.e2e.ts'
     const text = "await symlink(source, join(scopeDir, 'schemastery'), 'junction')\nimport Schema from 'schemastery'\n"
     const scoped = "await symlink(source, join(scopeDir, 'schemastery'), 'junction')\nimport Schema from '@hdemirbass/schemastery'\n"

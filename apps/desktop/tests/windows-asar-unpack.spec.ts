@@ -298,7 +298,7 @@ it.each([false, true])('keeps the complete Office engine outside ASAR with exter
 
 it.each([false, true])('keeps the complete Windows Computer Use helper outside ASAR with external source=%s', async (external) => {
   const input = await fixture(external)
-  const provider = join('node_modules', '@deepseek-ai', 'dsh-cua-windows')
+  const provider = join('node_modules', '@hdemirbass', 'dsh-cua-windows')
   // A publish directory pairs its executable with configuration that the general executable rule does not match.
   const helper = ['dsh-cua-windows.exe', 'dsh-cua-windows.exe.config', 'CuaProtocol.dll', 'zh-Hans/System.CommandLine.resources.dll']
     .map(file => join('native', 'bin', 'win-x64', file))

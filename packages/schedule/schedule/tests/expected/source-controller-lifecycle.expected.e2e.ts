@@ -146,7 +146,7 @@ it.each(['src', 'lib'] as const)('selects %s launch and package resolution for t
     expect(entries.map(entry => entry.name)).toContain('@hdemirbass/dsh-api-session-controller')
     expect(entries.map(entry => entry.name)).toContain(scheduleProvider)
     for (const { name } of entries) {
-      if (name !== scheduleProvider) expect(name).toMatch(/^@deepseek-ai\/dsh-[a-z0-9-]+$/u)
+      if (name !== scheduleProvider) expect(name).toMatch(/^@hdemirbass\/dsh-[a-z0-9-]+$/u)
     }
   } finally {
     await rm(cwd, { recursive: true, force: true })

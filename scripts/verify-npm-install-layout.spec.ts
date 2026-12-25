@@ -18,25 +18,25 @@ function validLayout(): NpmPackageLock {
       'node_modules/@hdemirbass/cordis': { version: '4.0.1' },
       'node_modules/@hdemirbass/dsh': {
         version: '0.2.0',
-        dependencies: { '@deepseek-ai/dsh-child': '^0.2.0' },
+        dependencies: { '@hdemirbass/dsh-child': '^0.2.0' },
         peerDependencies: { '@hdemirbass/cordis': '^4.0.1' },
       },
-      'node_modules/@deepseek-ai/dsh-child': {
+      'node_modules/@hdemirbass/dsh-child': {
         version: '0.2.0',
-        dependencies: { '@deepseek-ai/dsh-leaf': '^0.2.0' },
+        dependencies: { '@hdemirbass/dsh-leaf': '^0.2.0' },
       },
-      'node_modules/@deepseek-ai/dsh-leaf': { version: '0.2.0' },
+      'node_modules/@hdemirbass/dsh-leaf': { version: '0.2.0' },
       'node_modules/dsh-previous': {
         name: '@hdemirbass/dsh',
         version: '0.1.0',
-        dependencies: { '@deepseek-ai/dsh-child': '^0.1.0' },
+        dependencies: { '@hdemirbass/dsh-child': '^0.1.0' },
         peerDependencies: { '@hdemirbass/cordis': '^4.0.1' },
       },
-      'node_modules/dsh-previous/node_modules/@deepseek-ai/dsh-child': {
+      'node_modules/dsh-previous/node_modules/@hdemirbass/dsh-child': {
         version: '0.1.0',
-        dependencies: { '@deepseek-ai/dsh-leaf': '^0.1.0' },
+        dependencies: { '@hdemirbass/dsh-leaf': '^0.1.0' },
       },
-      'node_modules/dsh-previous/node_modules/@deepseek-ai/dsh-leaf': { version: '0.1.0' },
+      'node_modules/dsh-previous/node_modules/@hdemirbass/dsh-leaf': { version: '0.1.0' },
     },
   }
 }
@@ -47,11 +47,11 @@ describe('npm install layout verifier', () => {
       ['@hdemirbass/dsh', new Map([['0.1.1-rc.2', {
         name: '@hdemirbass/dsh',
         version: '0.1.1-rc.2',
-        dependencies: { '@deepseek-ai/dsh-child': '^0.1.1-rc.2' },
+        dependencies: { '@hdemirbass/dsh-child': '^0.1.1-rc.2' },
         peerDependencies: { '@hdemirbass/cordis': '^4.0.1' },
       }]])],
-      ['@deepseek-ai/dsh-child', new Map([['0.1.1-rc.2', {
-        name: '@deepseek-ai/dsh-child',
+      ['@hdemirbass/dsh-child', new Map([['0.1.1-rc.2', {
+        name: '@hdemirbass/dsh-child',
         version: '0.1.1-rc.2',
       }]])],
       ['@hdemirbass/cordis', new Map([['4.0.1', {
@@ -65,12 +65,12 @@ describe('npm install layout verifier', () => {
     expect([...dual.get('@hdemirbass/dsh')?.keys() ?? []]).toEqual(['0.1.0', '0.2.0'])
     expect(dual.get('@hdemirbass/dsh')?.get('0.1.0')).toMatchObject({
       version: '0.1.0',
-      dependencies: { '@deepseek-ai/dsh-child': '^0.1.0' },
+      dependencies: { '@hdemirbass/dsh-child': '^0.1.0' },
       peerDependencies: { '@hdemirbass/cordis': '^4.0.1' },
     })
     expect(dual.get('@hdemirbass/dsh')?.get('0.2.0')).toMatchObject({
       version: '0.2.0',
-      dependencies: { '@deepseek-ai/dsh-child': '^0.2.0' },
+      dependencies: { '@hdemirbass/dsh-child': '^0.2.0' },
     })
     expect(dual.get('@hdemirbass/cordis')).toBe(index.get('@hdemirbass/cordis'))
   })
@@ -98,11 +98,11 @@ describe('npm install layout verifier', () => {
   it('rejects an internal edge that crosses release versions', () => {
     const layout = validLayout()
     const packages = { ...layout.packages }
-    Reflect.deleteProperty(packages, 'node_modules/dsh-previous/node_modules/@deepseek-ai/dsh-leaf')
+    Reflect.deleteProperty(packages, 'node_modules/dsh-previous/node_modules/@hdemirbass/dsh-leaf')
 
     expect(() => assertDualDshInstallLayout({ ...layout, packages })).toThrow(
-      'node_modules/dsh-previous/node_modules/@deepseek-ai/dsh-child: dependencies '
-      + '@deepseek-ai/dsh-leaf resolves to node_modules/@deepseek-ai/dsh-leaf@0.2.0, expected 0.1.0',
+      'node_modules/dsh-previous/node_modules/@hdemirbass/dsh-child: dependencies '
+      + '@hdemirbass/dsh-leaf resolves to node_modules/@hdemirbass/dsh-leaf@0.2.0, expected 0.1.0',
     )
   })
 
@@ -128,12 +128,12 @@ function sharedZodRegistry(firstDeclaresZod: boolean): RegistryIndex {
     [name, new Map([['1.0.0', { name, version: '1.0.0', ...fields }]])] as const
   return new Map([
     manifest('@hdemirbass/dsh', {
-      dependencies: { '@deepseek-ai/dsh-first': '1.0.0', '@deepseek-ai/dsh-second': '1.0.0' },
+      dependencies: { '@hdemirbass/dsh-first': '1.0.0', '@hdemirbass/dsh-second': '1.0.0' },
     }),
-    manifest('@deepseek-ai/dsh-first', {
+    manifest('@hdemirbass/dsh-first', {
       dependencies: { 'zod-peer-host': '1.0.0', ...(firstDeclaresZod ? { zod: '4.6.6' } : {}) },
     }),
-    manifest('@deepseek-ai/dsh-second', { dependencies: { zod: '4.6.6' } }),
+    manifest('@hdemirbass/dsh-second', { dependencies: { zod: '4.6.6' } }),
     manifest('zod-peer-host', { peerDependencies: { zod: '^4.0.0' } }),
     ['zod', new Map([['4.6.6', { name: 'zod', version: '4.6.6' }]])],
   ])
@@ -164,7 +164,7 @@ describe('shared external package installation', () => {
   it('rejects a DSH package that leaves a required peer of its dependency undeclared', () => {
     expect(() => { assertRequiredPeerDeclared(sharedZodRegistry(false), 'zod') }).toThrow(
       'DSH package(s) depend on a package that requires zod as a peer without declaring zod:\n'
-      + '  - @deepseek-ai/dsh-first: zod-peer-host@1.0.0 requires zod@^4.0.0\n',
+      + '  - @hdemirbass/dsh-first: zod-peer-host@1.0.0 requires zod@^4.0.0\n',
     )
   })
 
@@ -206,15 +206,15 @@ describe('shared external package installation', () => {
       assertSingleExternalInstallation({
         lockfileVersion: 3,
         packages: {
-          'node_modules/@deepseek-ai/dsh-a': { version: '1.0.0' },
-          'node_modules/@deepseek-ai/dsh-a/node_modules/zod': { version: '4.6.6' },
-          'node_modules/@deepseek-ai/dsh-b/node_modules/zod': { version: '4.6.6' },
+          'node_modules/@hdemirbass/dsh-a': { version: '1.0.0' },
+          'node_modules/@hdemirbass/dsh-a/node_modules/zod': { version: '4.6.6' },
+          'node_modules/@hdemirbass/dsh-b/node_modules/zod': { version: '4.6.6' },
           'node_modules/zod': { version: '4.7.0' },
         },
       }, 'zod')
     }).toThrow(
       'expected one zod installation at node_modules/zod, got 3: node_modules/zod@4.7.0 and 2 other(s) such as '
-      + 'node_modules/@deepseek-ai/dsh-a/node_modules/zod, node_modules/@deepseek-ai/dsh-b/node_modules/zod',
+      + 'node_modules/@hdemirbass/dsh-a/node_modules/zod, node_modules/@hdemirbass/dsh-b/node_modules/zod',
     )
   })
 
@@ -222,7 +222,7 @@ describe('shared external package installation', () => {
     expect(() => {
       assertSingleExternalInstallation({
         lockfileVersion: 3,
-        packages: { 'node_modules/@deepseek-ai/dsh-a/node_modules/zod': { version: '4.6.6' } },
+        packages: { 'node_modules/@hdemirbass/dsh-a/node_modules/zod': { version: '4.6.6' } },
       }, 'zod')
     }).toThrow('got 1: no node_modules/zod and 1 other(s)')
   })
@@ -236,7 +236,7 @@ describe('shared external package installation', () => {
 
     expect(result.packageLock.packages['node_modules/zod']?.version).toBe('4.7.0')
     expect(() => { assertSingleExternalInstallation(result.packageLock, 'zod') }).toThrow(
-      'node_modules/zod@4.7.0 and 1 other(s) such as node_modules/@deepseek-ai/dsh-second/node_modules/zod',
+      'node_modules/zod@4.7.0 and 1 other(s) such as node_modules/@hdemirbass/dsh-second/node_modules/zod',
     )
   })
 

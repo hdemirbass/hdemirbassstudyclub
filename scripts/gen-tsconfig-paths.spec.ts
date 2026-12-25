@@ -30,15 +30,15 @@ describe('generated tsconfig package aliases', () => {
 
   it('yields to a hand-written alias and closes without a trailing comma', () => {
     const aliases = [
-      { specifier: '@deepseek-ai/dsh-a', source: './packages/g/a/src' },
-      { specifier: '@deepseek-ai/dsh-b', source: './packages/g/b/src' },
-      { specifier: '@deepseek-ai/dsh-c', source: './packages/g/c/src' },
+      { specifier: '@hdemirbass/dsh-a', source: './packages/g/a/src' },
+      { specifier: '@hdemirbass/dsh-b', source: './packages/g/b/src' },
+      { specifier: '@hdemirbass/dsh-c', source: './packages/g/c/src' },
     ]
-    const body = renderAliases(aliases, new Set(['@deepseek-ai/dsh-a']))
+    const body = renderAliases(aliases, new Set(['@hdemirbass/dsh-a']))
 
     expect(body).toBe([
-      '      "@deepseek-ai/dsh-b": ["./packages/g/b/src"]',
-      '      "@deepseek-ai/dsh-c": ["./packages/g/c/src"]',
+      '      "@hdemirbass/dsh-b": ["./packages/g/b/src"]',
+      '      "@hdemirbass/dsh-c": ["./packages/g/c/src"]',
     ].join(',\n'))
     expect(body.endsWith(',')).toBe(false)
   })
@@ -70,11 +70,11 @@ describe('generated tsconfig package aliases', () => {
     // directory is skipped by the generator, so without this check it would
     // resolve through the workspace symlink to built lib/types instead.
     expect(uncoveredPackages(
-      ['@deepseek-ai/dsh-a', '@deepseek-ai/dsh-b'],
-      new Set(['@deepseek-ai/dsh-a']),
-    )).toEqual(['@deepseek-ai/dsh-b'])
+      ['@hdemirbass/dsh-a', '@hdemirbass/dsh-b'],
+      new Set(['@hdemirbass/dsh-a']),
+    )).toEqual(['@hdemirbass/dsh-b'])
 
-    expect(uncoveredPackages(['@deepseek-ai/dsh-a'], new Set(['@deepseek-ai/dsh-a']))).toEqual([])
+    expect(uncoveredPackages(['@hdemirbass/dsh-a'], new Set(['@hdemirbass/dsh-a']))).toEqual([])
   })
 
   it('covers every workspace package in the committed config', () => {

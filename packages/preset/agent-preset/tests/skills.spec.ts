@@ -217,13 +217,13 @@ describe('the shipped dsh-doc skill', () => {
   it.skipIf(process.platform === 'win32')('documents shell commands that locate a package and list upgrade index sections', (test) => {
     const install = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-doc-commands-')))
     test.onTestFinished(() => { rmSync(install, { recursive: true, force: true }) })
-    const pkg = join(install, 'node_modules', '@deepseek-ai', 'dsh-tool-bash')
+    const pkg = join(install, 'node_modules', '@hdemirbass', 'dsh-tool-bash')
     mkdirSync(pkg, { recursive: true })
     writeFileSync(join(pkg, 'package.json'), '{"name":"@hdemirbass/dsh-tool-bash"}\n')
     mkdirSync(join(install, 'docs', 'upgrade-guide'), { recursive: true })
     writeFileSync(join(install, 'docs', 'upgrade-guide', 'README.md'), '# Upgrade guides\r\n\r\n## v2.0.0\r\n\r\n| row |\n## v1.0.0\n')
     const cwd = join(install, 'unrelated-workspace')
-    const decoy = join(cwd, 'node_modules', '@deepseek-ai', 'dsh-tool-bash')
+    const decoy = join(cwd, 'node_modules', '@hdemirbass', 'dsh-tool-bash')
     mkdirSync(decoy, { recursive: true })
     writeFileSync(join(decoy, 'package.json'), '{"name":"@hdemirbass/dsh-tool-bash"}\n')
     mkdirSync(join(pkg, 'src'))
@@ -247,7 +247,7 @@ describe('the shipped dsh-doc skill', () => {
   it.skipIf(spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).status !== 0)('documents a PowerShell process form that waits for the runtime', (test) => {
     const install = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-doc-pwsh-')))
     test.onTestFinished(() => { rmSync(install, { recursive: true, force: true }) })
-    const pkg = join(install, 'node_modules', '@deepseek-ai', 'dsh-tool-bash')
+    const pkg = join(install, 'node_modules', '@hdemirbass', 'dsh-tool-bash')
     mkdirSync(pkg, { recursive: true })
     writeFileSync(join(pkg, 'package.json'), '{"name":"@hdemirbass/dsh-tool-bash"}\n')
     const command = /```powershell\n([\s\S]+?)\n```/u.exec(readFileSync(join(skill, 'references', 'locate-docs.md'), 'utf8'))?.[1]
@@ -259,10 +259,10 @@ describe('the shipped dsh-doc skill', () => {
     expect(found.status, found.stderr).toBe(0)
     expect(found.stdout.trim()).toBe(pkg)
     // A failing script keeps its exit code and writes its error to stderr only.
-    const missing = run((command ?? '').replace("'@hdemirbass/dsh-tool-bash'", "'@deepseek-ai/dsh-missing'"))
+    const missing = run((command ?? '').replace("'@hdemirbass/dsh-tool-bash'", "'@hdemirbass/dsh-missing'"))
     expect(missing.status).not.toBe(0)
     expect(missing.stdout).toBe('')
-    expect(missing.stderr).toContain('@deepseek-ai/dsh-missing')
+    expect(missing.stderr).toContain('@hdemirbass/dsh-missing')
   })
 
   it('never forbid reading DSH package sources and never route skill files through the shell', () => {

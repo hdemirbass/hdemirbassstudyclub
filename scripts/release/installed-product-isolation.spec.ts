@@ -8,7 +8,7 @@ import { EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS } from '../experimental-package-po
 import { verifyInstalledProductIsolation } from './installed-product-isolation.ts'
 
 const roots: string[] = []
-const experimental = '@deepseek-ai/dsh-experimental-example'
+const experimental = '@hdemirbass/dsh-experimental-example'
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'dsh-installed-isolation-'))
@@ -57,14 +57,14 @@ describe.each([experimental, ...Object.values(EXPERIMENTAL_PACKAGE_NAME_EXCEPTIO
     const root = fixture()
     const entry = writePackage(root, '@hdemirbass/dsh', { dependencies: { core: '1.0.0', [experimental]: '1.0.0' } })
     writePackage(root, 'core', {})
-    writePackage(root, experimental, { dependencies: { '@deepseek-ai/dsh-experimental-inner': '1.0.0' } })
+    writePackage(root, experimental, { dependencies: { '@hdemirbass/dsh-experimental-inner': '1.0.0' } })
     expect(verifyInstalledProductIsolation(entry, [experimental])).toBe(2)
 
     writePackage(root, 'core', { dependencies: { [experimental]: '1.0.0' } })
     expect(() => verifyInstalledProductIsolation(entry, [experimental])).toThrow(`core -> ${experimental}`)
 
-    const missing = writePackage(root, '@deepseek-ai/dsh-missing', { dependencies: { absent: '1.0.0' } })
-    expect(() => verifyInstalledProductIsolation(missing, ['absent'])).toThrow('optional bundle is missing: @deepseek-ai/dsh-missing -> absent')
+    const missing = writePackage(root, '@hdemirbass/dsh-missing', { dependencies: { absent: '1.0.0' } })
+    expect(() => verifyInstalledProductIsolation(missing, ['absent'])).toThrow('optional bundle is missing: @hdemirbass/dsh-missing -> absent')
   })
 
   it('rejects experimental identities hidden behind an installed alias', () => {
