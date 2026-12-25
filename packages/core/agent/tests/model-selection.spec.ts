@@ -1,19 +1,19 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@hdemirbass/cordis'
 import {
   agentEvents,
   installModelSelection,
   type Agent,
   type AgentOptions,
   type ModelSelection,
-} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq, type EpochHeader } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@hdemirbass/dsh-agent'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createUserMessage, type ReasoningEffortId, type UserMessage } from '@hdemirbass/dsh-llm'
+import { type SessionId, SessionLogOffset, SessionSeq, type EpochHeader } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
 import { AgentModel, modelSelectionProjectionDefinition } from '../src/model-selection.ts'
 
 const INITIAL = { provider: 'alpha', model: 'a0' }

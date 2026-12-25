@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ExamStorageKind, LibraryExamSummary, PdfExamConfig, PdfExamHistoryPoint, PdfExamProgress,
   PdfExamRecord, PdfExamResult, PracticeState,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import { PdfExamViewer, type PdfExamViewerProps } from '../src/client/PdfExamViewer.tsx'
 import type { PdfDocumentSession } from '../src/client/pdf-runtime.ts'
 import { choiceRangeLabel } from '../src/client/optical.ts'

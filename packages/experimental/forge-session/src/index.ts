@@ -1,13 +1,13 @@
 /** Binds change requests to the Session that created, pushed, or tracked them, and watches the bound ones. */
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
-import type { ChangeRequestKey, ChangeRequestRef, ChangeRequestWatchOptions, ForgeRepository } from '@deepseek-ai/dsh-experimental-forge'
-import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { deadline, MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Context, FiberState, Service } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import { changeRequestKey } from '@hdemirbass/dsh-experimental-forge'
+import type { ChangeRequestKey, ChangeRequestRef, ChangeRequestWatchOptions, ForgeRepository } from '@hdemirbass/dsh-experimental-forge'
+import { appendPluginRecord, pluginRecordOf } from '@hdemirbass/dsh-session-store'
+import type { Session, SessionEvent } from '@hdemirbass/dsh-session'
+import type { ProjectionHandle } from '@hdemirbass/dsh-session-projection'
+import { deadline, MAX_TIMER_DELAY_MS } from '@hdemirbass/dsh-timeout'
 import { compileRules, sameChangeRequestUrl, validateRule } from './commands.ts'
 import type { CommandRules } from './commands.ts'
 import { BINDING_RECORD, forgeChangeRequestsProjection } from './projection.ts'
@@ -23,7 +23,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     forgeSession: ForgeSessionService
   }

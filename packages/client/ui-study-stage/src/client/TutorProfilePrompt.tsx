@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
 import { readCharacterLibrary } from './character-store.ts'
 import css from './StudyStage.module.css'
 

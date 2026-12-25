@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-telemetry-otel",
+  "name": "@hdemirbass/dsh-session-telemetry-otel",
   "description": "Feedback-authorized Session logs over byte-bounded OpenTelemetry HTTP requests",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -33,40 +33,40 @@
   "license": "MIT",
   "dependencies": {
     "@opentelemetry/api-logs": "0.222.0",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@hdemirbass/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-telemetry": "workspace:*",
-    "@deepseek-ai/dsh-anonymous-user-id": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-otel": "workspace:*"
+    "@hdemirbass/dsh-command-feedback": "workspace:*",
+    "@hdemirbass/dsh-message-feedback": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-session-store": "workspace:*",
+    "@hdemirbass/dsh-session-telemetry": "workspace:*",
+    "@hdemirbass/dsh-anonymous-user-id": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-otel": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis-plugin-logger-console": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-telemetry": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-anonymous-user-id": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*",
-    "@deepseek-ai/dsh-otel": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/cordis-plugin-logger-console": "workspace:~",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~",
+    "@hdemirbass/dsh-app-boot": "workspace:*",
+    "@hdemirbass/dsh-bash-local": "workspace:*",
+    "@hdemirbass/dsh-command-feedback": "workspace:*",
+    "@hdemirbass/dsh-message-feedback": "workspace:*",
+    "@hdemirbass/dsh-session-projection": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-loader-smoke": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-session-store": "workspace:*",
+    "@hdemirbass/dsh-session-checkpoint-policy": "workspace:*",
+    "@hdemirbass/dsh-session-persistence-jsonl": "workspace:*",
+    "@hdemirbass/dsh-session-telemetry": "workspace:*",
+    "@hdemirbass/dsh-subprocess-local": "workspace:*",
+    "@hdemirbass/dsh-anonymous-user-id": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-http-proxy": "workspace:*",
+    "@hdemirbass/dsh-otel": "workspace:*",
+    "@hdemirbass/dsh-agent-loop-testkit": "workspace:*"
   }
 }

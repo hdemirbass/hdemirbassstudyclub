@@ -1,13 +1,13 @@
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { Context } from '@hdemirbass/cordis'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
+import { createMessage } from '@hdemirbass/dsh-llm'
+import { type SessionId, SessionSeq } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HistoryController } from '../src/history/controller.ts'
 import { WebController } from '../src/web/controller.ts'
 import { installSessionReadTestServices } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const roots: Context[] = []
 const aborters: AbortController[] = []

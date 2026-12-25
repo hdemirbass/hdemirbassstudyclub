@@ -8,16 +8,16 @@
  * declaration) reads that advertisement and fills the workspace directory
  * flows with the matching surface Factory; both picking surfaces are always
  * registered in the browser independently of this plugin.
- * @module @deepseek-ai/dsh-host-directory-picker-auto
+ * @module @hdemirbass/dsh-host-directory-picker-auto
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 // Empty type imports carry the `connection`, `loader`, and `webServer` Context
 // merges for the reads below.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import { launchedThroughSsh, launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
+import type {} from '@hdemirbass/cordis-plugin-loader'
+import type {} from '@hdemirbass/dsh-client-connection'
+import type {} from '@hdemirbass/dsh-host-webserver'
+import { launchedThroughSsh, launchEnvironmentOf } from '@hdemirbass/dsh-launch-environment'
 import { DIRECTORY_PICKER_BACKEND_KEY, type DirectoryPickerAdvertisement } from './advertisement.ts'
 import { canExecute, hasLinuxChooserBinary } from './probe.ts'
 import type { DirectoryPickerBackendKind } from './resolve.ts'
@@ -43,8 +43,8 @@ export const inject = ['webServer', 'connection', 'loader']
  * app composing this chooser to declare both values as dependencies.
  */
 export const BACKEND_PACKAGES: Record<DirectoryPickerBackendKind, string> = {
-  native: '@deepseek-ai/dsh-host-directory-picker-native',
-  browse: '@deepseek-ai/dsh-host-directory-picker-browse',
+  native: '@hdemirbass/dsh-host-directory-picker-native',
+  browse: '@hdemirbass/dsh-host-directory-picker-browse',
 }
 
 /**

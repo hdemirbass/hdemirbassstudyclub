@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { HeroBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { HeroBrandMarkOwnerProps } from '@hdemirbass/dsh-client-ui-conversation/client'
 import { useSyncExternalStore } from 'react'
 import { avatarFor, DEFAULT_CHARACTER, readCharacterLibrary, subscribeCharacterLibrary, useCharacterImage } from './character-store.ts'
 import css from './StudyStage.module.css'

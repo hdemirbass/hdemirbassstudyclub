@@ -1,11 +1,11 @@
 /** Injected faces and the Package-owned `tool.view.cordis` slot declaration. */
 
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SessionId } from '@hdemirbass/dsh-api-remotes/client'
+import type { HostObservable } from '@hdemirbass/dsh-client-ui-slots/client'
 import type {
   CordisRunActivity, CordisRunFailure, CordisUserRunRequest, DynamicCordisLivePackage,
   DynamicCordisRenderFailure,
-} from '@deepseek-ai/dsh-cordis-client-runner/client'
+} from '@hdemirbass/dsh-cordis-client-runner/client'
 import type { CordisActionResult } from './dynamic-port.ts'
 import type { CordisInventory } from './inventory.ts'
 import type { CordisRunCardPointer, CordisRunCardStore } from './run-card-index.ts'
@@ -20,7 +20,7 @@ export interface CordisToolViewOwnerProps {
   readonly pluginRunId: CordisDynamicPluginRunId
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@hdemirbass/dsh-client-ui-slots/client' {
   interface SlotMap {
     /**
      * Interactive Package-owned region rendered inside the latest eligible

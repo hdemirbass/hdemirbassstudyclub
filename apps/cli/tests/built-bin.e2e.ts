@@ -11,9 +11,9 @@ import {
   PROTOCOL_VERSION,
   type SessionNotification,
 } from '@agentclientprotocol/sdk'
-import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
-import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { withFileLock, writeFileAtomic } from '@hdemirbass/dsh-atomic-write'
+import { startMockLlmServer } from '@hdemirbass/dsh-llm-mock-server'
+import { parseEntryYaml } from '@hdemirbass/cordis-plugin-include'
 import { execa } from 'execa'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { testProfileResolution } from './profiles/headless/tests/profile-resolution.ts'
@@ -116,9 +116,9 @@ function createProfileLifecycleFixture(): ProfileLifecycleFixture {
   writeFileSync(join(bundleDir, 'cordis.patch.yml'), [
     '- insert:',
     '    - id: hmr-timer',
-    "      name: '@deepseek-ai/cordis-plugin-timer'",
+    "      name: '@hdemirbass/cordis-plugin-timer'",
     '    - id: hmr',
-    "      name: '@deepseek-ai/dsh-hmr'",
+    "      name: '@hdemirbass/dsh-hmr'",
     '      config:',
     '        root: []',
     '    - id: profile-lifecycle-fixture',
@@ -209,7 +209,7 @@ function createEnvironmentProbeProfile(home: string, project: string): void {
     name: 'dsh-profile-environment-probe',
     private: true,
     dependencies: {},
-    dsh: { profile: { bundles: ['@deepseek-ai/dsh-base'] } },
+    dsh: { profile: { bundles: ['@hdemirbass/dsh-base'] } },
   }, undefined, 2))
   writeFileSync(join(profileDir, 'cordis.patch.yml'), [
     '- insert:',
@@ -232,7 +232,7 @@ interface StartupFixture {
  * A custom profile whose ordinary provider plugin injects `cmdlineArgs`, plus
  * a row that reads its app-owned service through a `!!js` config expression.
  * Both plugin modules resolve
- * `@deepseek-ai/dsh-cmdline` and `commander` through the profile module
+ * `@hdemirbass/dsh-cmdline` and `commander` through the profile module
  * fallback, exactly as an installed out-of-tree bundle does.
  */
 function createStartupFixture(): StartupFixture {
@@ -245,7 +245,7 @@ function createStartupFixture(): StartupFixture {
   mkdirSync(bundleDir, { recursive: true })
   writeFileSync(join(bundleDir, 'startup.mjs'), [
     "import { Command } from 'commander'",
-    "import { parseCmdline } from '@deepseek-ai/dsh-cmdline'",
+    "import { parseCmdline } from '@hdemirbass/dsh-cmdline'",
     "export const name = 'fixture-startup'",
     "export const inject = ['cmdlineArgs']",
     'export function apply(ctx) {',
@@ -284,9 +284,9 @@ function createStartupFixture(): StartupFixture {
   writeFileSync(join(bundleDir, 'cordis.patch.yml'), [
     '- insert:',
     '    - id: hmr-timer',
-    "      name: '@deepseek-ai/cordis-plugin-timer'",
+    "      name: '@hdemirbass/cordis-plugin-timer'",
     '    - id: hmr',
-    "      name: '@deepseek-ai/dsh-hmr'",
+    "      name: '@hdemirbass/dsh-hmr'",
     '      config:',
     '        root: []',
     '    - id: startup-fixture',
@@ -726,7 +726,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       }
       expect(manifest.dependencies).toEqual({})
       expect((manifest.hsc ?? manifest.dsh)?.profile).toEqual({
-        bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+        bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-web-app'],
       })
       expect(readFileSync(join(dir, 'cordis.patch.yml'), 'utf8')).toContain('[]')
       expect(readFileSync(join(dir, 'pnpm-workspace.yaml'), 'utf8')).toContain('nodeLinker: hoisted')
@@ -1168,14 +1168,14 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(installed.dependencies).sort()).toEqual(['bundle-alias', 'ordinary-library'])
-      expect((installed.hsc ?? installed.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base', 'bundle-alias'])
-      ;(installed.hsc ?? installed.dsh)!.profile.bundles = ['@deepseek-ai/dsh-base']
+      expect((installed.hsc ?? installed.dsh)?.profile.bundles).toEqual(['@hdemirbass/dsh-base', 'bundle-alias'])
+      ;(installed.hsc ?? installed.dsh)!.profile.bundles = ['@hdemirbass/dsh-base']
       writeFileSync(manifestPath, JSON.stringify(installed))
       const refreshed = await runBuiltBin(['plugin', '--profile', 'alias', 'root'], { DSH_HOME: home }, home)
       expect(refreshed.code).toBe(0)
       expect(refreshed.stderr).not.toContain('declares no hsc.bundle')
       const active = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
-      expect((active.hsc ?? active.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect((active.hsc ?? active.dsh)?.profile.bundles).toEqual(['@hdemirbass/dsh-base'])
       const removed = await runBuiltBin(['plugin', '--profile', 'alias', 'remove', 'bundle-alias'], { DSH_HOME: home }, home)
       expect(removed.code).toBe(0)
       const remaining = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
@@ -1183,7 +1183,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } }
       }
       expect(Object.keys(remaining.dependencies)).toEqual(['ordinary-library'])
-      expect((remaining.hsc ?? remaining.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect((remaining.hsc ?? remaining.dsh)?.profile.bundles).toEqual(['@hdemirbass/dsh-base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -1199,7 +1199,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         name: 'dsh-profile-up',
         private: true,
         dependencies: { 'late-bundle': 'file:./late-bundle' },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base'] } },
+        dsh: { profile: { bundles: ['@hdemirbass/dsh-base'] } },
       }))
       writeFileSync(join(profileDir, 'cordis.patch.yml'), '[]\n')
       // v1: no dsh manifest — a plain dependency.
@@ -1207,7 +1207,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const first = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DSH_HOME: home })
       expect(first.code).toBe(0)
       let manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
-      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@hdemirbass/dsh-base'])
       // v2: the installed package now declares dsh.bundle (an update landed).
       writeFileSync(join(installed, 'package.json'), JSON.stringify({
         name: 'late-bundle', version: '2.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
@@ -1216,7 +1216,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const second = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DSH_HOME: home })
       expect(second.code).toBe(0)
       manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh?: { profile: { bundles: string[] } }, hsc?: { profile: { bundles: string[] } } }
-      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@deepseek-ai/dsh-base'])
+      expect((manifest.hsc ?? manifest.dsh)?.profile.bundles).toEqual(['@hdemirbass/dsh-base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -1231,10 +1231,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const { stdout, code, stderr } = await runBuiltBin(['web', '--dump-default-config'], { DSH_HOME: home })
       expect(code).toBe(0)
       expect(stderr).toBe('')
-      expect(stdout).toContain("name: '@deepseek-ai/dsh-agent-loop'")
+      expect(stdout).toContain("name: '@hdemirbass/dsh-agent-loop'")
       expect(stdout).toContain('agents: []')
-      expect(stdout).toContain('# == @deepseek-ai/dsh-base')
-      expect(stdout).toContain("name: '@deepseek-ai/dsh-host-webserver'")
+      expect(stdout).toContain('# == @hdemirbass/dsh-base')
+      expect(stdout).toContain("name: '@hdemirbass/dsh-host-webserver'")
       expect(existsSync(join(home, 'profiles', 'node_modules'))).toBe(false)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
@@ -1245,7 +1245,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       )
       expect(code).toBe(0)
       expect(stderr).toBe('')
-      expect(stdout).toContain('# == @deepseek-ai/dsh-web-app')
+      expect(stdout).toContain('# == @hdemirbass/dsh-web-app')
       expect(existsSync(join(home, 'profiles', 'rescue', 'package.json'))).toBe(true)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
@@ -1268,9 +1268,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       )
       expect(code).toBe(0)
       expect(stderr).toBe('')
-      expect(stdout).toContain("name: '@deepseek-ai/dsh-headless'")
+      expect(stdout).toContain("name: '@hdemirbass/dsh-headless'")
       expect(stdout).not.toMatch(/name: '@deepseek-ai\/dsh-host-/)
-      expect(stdout).not.toContain("name: '@deepseek-ai/dsh-web-app'")
+      expect(stdout).not.toContain("name: '@hdemirbass/dsh-web-app'")
       expect(stdout).not.toMatch(/name: '@deepseek-ai\/dsh-client-/)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
@@ -1283,48 +1283,48 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(stderr).toBe('')
       const rows = parseEntryYaml(stdout) as Array<{ id?: string; name?: string }>
       expect(rows.map(row => [row.id, row.name])).toEqual([
-        ['sdk-app-startup', '@deepseek-ai/dsh-sdk-app'],
-        ['sdk-jsonrpc-server', '@deepseek-ai/dsh-sdk-jsonrpc-server'],
-        ['deepseek-llm-api-extensions', '@deepseek-ai/dsh-deepseek-llm-api-extensions'],
-        ['session-log-deepseek', '@deepseek-ai/dsh-session-log-deepseek'],
-        ['plugin-package-inventory-deepseek', '@deepseek-ai/dsh-plugin-package-inventory-deepseek'],
-        ['deepseek-auth', '@deepseek-ai/dsh-deepseek-auth'],
-        ['llm-deepseek', '@deepseek-ai/dsh-llm-deepseek-api-key'],
-        ['sandbox', '@deepseek-ai/dsh-sandbox-local'],
-        ['filesystem', '@deepseek-ai/dsh-fs-local'],
-        ['attachment-local', '@deepseek-ai/dsh-attachment-local'],
-        ['tool-fs', '@deepseek-ai/dsh-tool-fs'],
-        ['working-directory', '@deepseek-ai/dsh-working-directory'],
-        ['session-projection', '@deepseek-ai/dsh-session-projection'],
-        ['token-meter', '@deepseek-ai/dsh-token-meter'],
-        ['compaction-basic', '@deepseek-ai/dsh-compaction-basic'],
-        ['image-offload', '@deepseek-ai/dsh-compaction-image-offload'],
-        ['sandbox-policy', '@deepseek-ai/dsh-sandbox-policy'],
-        ['subprocess', '@deepseek-ai/dsh-subprocess-local'],
-        ['pty', '@deepseek-ai/dsh-terminal'],
-        ['terminal-bash', '@deepseek-ai/dsh-terminal-bash'],
-        ['terminal-pwsh', '@deepseek-ai/dsh-terminal-bash'],
-        ['timer', '@deepseek-ai/cordis-plugin-timer'],
-        ['llm', '@deepseek-ai/dsh-llm'],
-        ['session', '@deepseek-ai/dsh-session-store'],
-        ['session-title', '@deepseek-ai/dsh-session-title'],
-        ['system-prompt', '@deepseek-ai/dsh-system-prompt'],
-        ['tools', '@deepseek-ai/dsh-tools'],
-        ['tool-registry-native', '@deepseek-ai/dsh-tool-registry-native'],
-        ['mcp-resources', '@deepseek-ai/dsh-mcp-resources'],
-        ['agent', '@deepseek-ai/dsh-agent'],
-        ['llm-retry', '@deepseek-ai/dsh-llm-retry'],
-        ['jobs', '@deepseek-ai/dsh-jobs-local'],
-        ['agent-loop', '@deepseek-ai/dsh-agent-loop'],
-        ['persistent-bash', '@deepseek-ai/dsh-tool-bash-persistent'],
-        ['persistent-pwsh', '@deepseek-ai/dsh-tool-pwsh-persistent'],
-        ['sessions', '@deepseek-ai/dsh-session-persistence-jsonl'],
-        ['session-data-persisted', '@deepseek-ai/dsh-session-data-persisted'],
-        ['session-checkpoint-policy', '@deepseek-ai/dsh-session-checkpoint-policy'],
+        ['sdk-app-startup', '@hdemirbass/dsh-sdk-app'],
+        ['sdk-jsonrpc-server', '@hdemirbass/dsh-sdk-jsonrpc-server'],
+        ['deepseek-llm-api-extensions', '@hdemirbass/dsh-deepseek-llm-api-extensions'],
+        ['session-log-deepseek', '@hdemirbass/dsh-session-log-deepseek'],
+        ['plugin-package-inventory-deepseek', '@hdemirbass/dsh-plugin-package-inventory-deepseek'],
+        ['deepseek-auth', '@hdemirbass/dsh-deepseek-auth'],
+        ['llm-deepseek', '@hdemirbass/dsh-llm-deepseek-api-key'],
+        ['sandbox', '@hdemirbass/dsh-sandbox-local'],
+        ['filesystem', '@hdemirbass/dsh-fs-local'],
+        ['attachment-local', '@hdemirbass/dsh-attachment-local'],
+        ['tool-fs', '@hdemirbass/dsh-tool-fs'],
+        ['working-directory', '@hdemirbass/dsh-working-directory'],
+        ['session-projection', '@hdemirbass/dsh-session-projection'],
+        ['token-meter', '@hdemirbass/dsh-token-meter'],
+        ['compaction-basic', '@hdemirbass/dsh-compaction-basic'],
+        ['image-offload', '@hdemirbass/dsh-compaction-image-offload'],
+        ['sandbox-policy', '@hdemirbass/dsh-sandbox-policy'],
+        ['subprocess', '@hdemirbass/dsh-subprocess-local'],
+        ['pty', '@hdemirbass/dsh-terminal'],
+        ['terminal-bash', '@hdemirbass/dsh-terminal-bash'],
+        ['terminal-pwsh', '@hdemirbass/dsh-terminal-bash'],
+        ['timer', '@hdemirbass/cordis-plugin-timer'],
+        ['llm', '@hdemirbass/dsh-llm'],
+        ['session', '@hdemirbass/dsh-session-store'],
+        ['session-title', '@hdemirbass/dsh-session-title'],
+        ['system-prompt', '@hdemirbass/dsh-system-prompt'],
+        ['tools', '@hdemirbass/dsh-tools'],
+        ['tool-registry-native', '@hdemirbass/dsh-tool-registry-native'],
+        ['mcp-resources', '@hdemirbass/dsh-mcp-resources'],
+        ['agent', '@hdemirbass/dsh-agent'],
+        ['llm-retry', '@hdemirbass/dsh-llm-retry'],
+        ['jobs', '@hdemirbass/dsh-jobs-local'],
+        ['agent-loop', '@hdemirbass/dsh-agent-loop'],
+        ['persistent-bash', '@hdemirbass/dsh-tool-bash-persistent'],
+        ['persistent-pwsh', '@hdemirbass/dsh-tool-pwsh-persistent'],
+        ['sessions', '@hdemirbass/dsh-session-persistence-jsonl'],
+        ['session-data-persisted', '@hdemirbass/dsh-session-data-persisted'],
+        ['session-checkpoint-policy', '@hdemirbass/dsh-session-checkpoint-policy'],
       ])
-      expect(stdout).toContain('# == @deepseek-ai/dsh-sdk-minimal')
-      expect(stdout).not.toContain('@deepseek-ai/dsh-base')
-      expect(stdout).not.toContain('@deepseek-ai/dsh-web-app')
+      expect(stdout).toContain('# == @hdemirbass/dsh-sdk-minimal')
+      expect(stdout).not.toContain('@hdemirbass/dsh-base')
+      expect(stdout).not.toContain('@hdemirbass/dsh-web-app')
     }, SPAWN_TIMEOUT_MS * 2 + 30_000)
 
     it('composes the profile user layer and a --patch overlay in order', async () => {

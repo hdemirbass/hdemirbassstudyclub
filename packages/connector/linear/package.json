@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-linear",
+  "name": "@hdemirbass/dsh-linear",
   "description": "Linear plugin: Linear's hosted MCP server, authorized through the shared MCP manager",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
@@ -46,22 +46,22 @@
     "watch": "tsdown --watch"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@hdemirbass/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-mcp-account": "workspace:*",
-    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
-    "@deepseek-ai/dsh-mcp-resources": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-client-ui-connector-account": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-mcp-account": "workspace:*",
+    "@hdemirbass/dsh-mcp-manager": "workspace:*",
+    "@hdemirbass/dsh-mcp-resources": "workspace:*",
+    "@hdemirbass/dsh-scope": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-tool-testkit": "workspace:*"
   }
 }

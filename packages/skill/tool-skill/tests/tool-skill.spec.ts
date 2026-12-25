@@ -1,29 +1,29 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@hdemirbass/dsh-agent-loop-testkit'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, type Message } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createUserMessage, type ToolCallId, type Message } from '@hdemirbass/dsh-llm'
+import type { ContextFormed, MessageSource } from '@hdemirbass/dsh-llm'
+import { createScope, type Scope } from '@hdemirbass/dsh-scope'
 import {
   SESSION_FORMAT_VERSION, type SessionId, type SessionEvent, type UserMessage,
-} from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import * as toolSkill from '@deepseek-ai/dsh-tool-skill'
+} from '@hdemirbass/dsh-session'
+import type { Session } from '@hdemirbass/dsh-session-store'
+import SystemPrompt, { renderPrompt } from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import { defineContentToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import AgentRegistry, { agentEvents, type Agent, type PreStepDecision } from '@hdemirbass/dsh-agent'
+import SkillRegistry from '@hdemirbass/dsh-skill'
+import * as SkillFileSystem from '@hdemirbass/dsh-skill-filesystem'
+import * as toolSkill from '@hdemirbass/dsh-tool-skill'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     'dsh-tool-skill': { kind: 'dsh-tool-skill' } & ContextFormed
     'later-contribution': { kind: 'later-contribution' } & ContextFormed

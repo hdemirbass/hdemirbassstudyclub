@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage, LlmAdapter, LlmError  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { SubagentRuntime } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@hdemirbass/cordis'
+import type { Agent, PreStepDecision } from '@hdemirbass/dsh-agent'
+import { agentEvents } from '@hdemirbass/dsh-agent'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@hdemirbass/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { GoalId } from '@hdemirbass/dsh-goal/types'
+import GoalService from '@hdemirbass/dsh-goal'
+import type { GoalView } from '@hdemirbass/dsh-goal'
+import { createUserMessage, LlmAdapter, LlmError  } from '@hdemirbass/dsh-llm'
+import type { GenerateOptions, StreamChunk } from '@hdemirbass/dsh-llm'
+import type { ContextFormed } from '@hdemirbass/dsh-llm'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import type { UserMessage } from '@hdemirbass/dsh-session'
+import type { SubagentRuntime } from '@hdemirbass/dsh-subagent'
 import * as goalSession from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

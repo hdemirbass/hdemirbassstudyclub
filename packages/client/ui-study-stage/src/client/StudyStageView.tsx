@@ -1,10 +1,10 @@
 /** Native split-screen character stage with Single and Dual-Tutor modes. */
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from 'react'
-import { SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { SegmentedTabs } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { SegmentedTab } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { ConvViewProps } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { InjectFace, PropsLocale } from '@hdemirbass/dsh-client-ui-slots/client'
 import {
   resolveCharacterSprite, TUTOR_MOODS,
   type CharacterPersona, type TutorMood,

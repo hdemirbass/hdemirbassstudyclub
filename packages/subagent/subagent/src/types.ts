@@ -4,14 +4,14 @@
  * payloads that plugins and hosts observe. Internal control interfaces, such
  * as the manager host, belong with their implementation.
  *
- * @module @deepseek-ai/dsh-subagent/types
+ * @module @hdemirbass/dsh-subagent/types
  */
 
-import type { Agent, AgentOptions } from '@deepseek-ai/dsh-agent'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { ContentBlock, MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+import type { Agent, AgentOptions } from '@hdemirbass/dsh-agent'
+import type { Branded } from '@hdemirbass/dsh-brand'
+import type { ContentBlock, MessageId } from '@hdemirbass/dsh-llm'
+import type { SessionEvent, SessionId } from '@hdemirbass/dsh-session'
+import type { ObjectJsonSchema } from '@hdemirbass/dsh-tools'
 
 /** Current concurrency capacity of one subagent tree; observing it reserves no slots. */
 export interface SubagentCapacity {

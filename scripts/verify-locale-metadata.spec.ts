@@ -123,7 +123,7 @@ it('excludes packages formally classified as test helpers', () => {
   const directory = join(root, 'packages/test-support/llm-replay')
   mkdirSync(join(directory, 'src'), { recursive: true })
   writeFileSync(join(directory, 'src/index.ts'), 'export function apply() {}')
-  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-llm-replay' }))
+  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: '@hdemirbass/dsh-llm-replay' }))
   expect(localeMetadataProblems(root)).toEqual([])
 })
 

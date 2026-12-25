@@ -1,5 +1,5 @@
-import { PRODUCT_BADGE, PRODUCT_WORDMARK } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
+import { PRODUCT_BADGE, PRODUCT_WORDMARK } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { SidebarBrandMarkOwnerProps } from '@hdemirbass/dsh-client-ui-sidebar/client'
 import css from './Brand.module.css'
 
 /**

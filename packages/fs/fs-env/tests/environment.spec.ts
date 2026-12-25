@@ -9,16 +9,16 @@ import * as path from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@hdemirbass/cordis'
 import EnvironmentRegistry, {
   EnvironmentError, type EnvironmentContext, type EnvironmentDefineOptions, type EnvironmentFunction, type EnvironmentHandlers,
   type EnvironmentHandle, type EnvironmentRunner, type EnvironmentSandbox, type EnvironmentValue,
-} from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@deepseek-ai/dsh-fs'
-import { parsePatch, type PatchHunk } from '@deepseek-ai/dsh-fs-patch'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+} from '@hdemirbass/dsh-environment'
+import { serveConnection } from '@hdemirbass/dsh-environment/src/daemon.ts'
+import { LocalFileSystem } from '@hdemirbass/dsh-fs-local'
+import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@hdemirbass/dsh-fs'
+import { parsePatch, type PatchHunk } from '@hdemirbass/dsh-fs-patch'
+import type { SandboxExecutionPolicy } from '@hdemirbass/dsh-sandbox'
 import { EnvironmentFiles, type EnvironmentFileOperations } from '../src/index.ts'
 
 /**

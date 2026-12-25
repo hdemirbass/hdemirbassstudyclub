@@ -1,9 +1,9 @@
 /** The frame-forwarding Host service exposes channels to Host plugins and drives them from the renderer through its Remote. */
 import { receiverAddon } from './desktop-receiver.ts'
 import { totalmem } from 'node:os'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { remoteMethods } from '@hdemirbass/dsh-typert-protocol'
 import { afterEach, expect, test, vi } from 'vitest'
 import { windowBudget } from '../src/config.ts'
 import FrameForwarding, {

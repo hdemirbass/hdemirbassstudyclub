@@ -9,19 +9,19 @@ export interface ProfileTemplate {
 /** The shipped profile templates auto-initialized on first use, by name. */
 export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
   acp: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'],
+    bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-acp-app'],
   },
   web: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+    bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-web-app'],
   },
   headless: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'],
+    bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-headless'],
   },
   sdk: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'],
+    bundles: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-sdk-app'],
   },
   'sdk-minimal': {
-    bundles: ['@deepseek-ai/dsh-sdk-minimal'],
+    bundles: ['@hdemirbass/dsh-sdk-minimal'],
   },
 }
 
@@ -30,7 +30,7 @@ export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
  * match with the {@link PROFILE_TEMPLATES} entry of the same name and leaves every other list untouched.
  */
 export const INSTALLATION_OWNED_PROFILE_TUPLES: Readonly<Record<string, readonly string[]>> = {
-  headless: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-headless'],
+  headless: ['@hdemirbass/dsh-base', '@hdemirbass/dsh-web-app', '@hdemirbass/dsh-headless'],
 }
 
 /** Bundles an earlier release shipped and the installation no longer carries; app-boot removes them from profiles. */
@@ -45,7 +45,7 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
 ])
 
 /** The bundle list a `dsh plugin` init uses for a name with no shipped template. */
-export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-base']
+export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@hdemirbass/dsh-base']
 
 /**
  * The bundles the dsh installation ships for a person to switch on: each a
@@ -56,34 +56,34 @@ export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-bas
  * [admission](../../../../.agents/notes/implemented/architecture/2026-09-21-experimental-capabilities-as-optional-bundles.md)).
  */
 export const OPTIONAL_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-environment',
+  '@hdemirbass/dsh-cua-bundle',
+  '@hdemirbass/dsh-cua-mcp',
+  '@hdemirbass/dsh-timeline',
+  '@hdemirbass/dsh-office-frame-forwarding-bundle',
+  '@hdemirbass/dsh-experimental-session-search',
+  '@hdemirbass/dsh-experimental-ralph-bundle',
+  '@hdemirbass/dsh-experimental-terminal-bundle',
+  '@hdemirbass/dsh-experimental-badge-skill-bundle',
+  '@hdemirbass/dsh-experimental-session-titles-bundle',
+  '@hdemirbass/dsh-experimental-voice-input-bundle',
+  '@hdemirbass/dsh-read-aloud-bundle',
+  '@hdemirbass/dsh-experimental-cot-translation-bundle',
+  '@hdemirbass/dsh-experimental-auto-review',
+  '@hdemirbass/dsh-experimental-inspector-profile',
+  '@hdemirbass/dsh-experimental-liveshare',
+  '@hdemirbass/dsh-experimental-plugin-market-bundle',
+  '@hdemirbass/dsh-experimental-tool-worktree',
+  '@hdemirbass/dsh-experimental-forge-bundle',
+  '@hdemirbass/dsh-deepseek-chat-import',
+  '@hdemirbass/dsh-session-auto-resume',
+  '@hdemirbass/dsh-client-ui-connectors',
+  '@hdemirbass/dsh-client-ui-environment',
 ]
 
 /** Public DSH release members available through the ordinary on-demand bundle installer. */
 export const ON_DEMAND_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-subagent-claude-code',
-  '@deepseek-ai/dsh-subagent-codex',
+  '@hdemirbass/dsh-subagent-claude-code',
+  '@hdemirbass/dsh-subagent-codex',
 ]
 
 /**
@@ -92,11 +92,11 @@ export const ON_DEMAND_BUNDLES: readonly string[] = [
  * `OFFICIAL_CONNECTOR_CATALOG` embeds their metadata in this order.
  */
 export const CONNECTOR_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-feishu',
-  '@deepseek-ai/dsh-wecom',
-  '@deepseek-ai/dsh-dingtalk',
-  '@deepseek-ai/dsh-tencent-meeting',
-  '@deepseek-ai/dsh-notion',
-  '@deepseek-ai/dsh-tencent-docs',
-  '@deepseek-ai/dsh-linear',
+  '@hdemirbass/dsh-feishu',
+  '@hdemirbass/dsh-wecom',
+  '@hdemirbass/dsh-dingtalk',
+  '@hdemirbass/dsh-tencent-meeting',
+  '@hdemirbass/dsh-notion',
+  '@hdemirbass/dsh-tencent-docs',
+  '@hdemirbass/dsh-linear',
 ]

@@ -2,19 +2,19 @@
  * Persisted SessionData service (`ctx.sessionData`): Session events stay in
  * memory and are stored through the session persistence backend resolved in
  * the service's domain at each call.
- * @module @deepseek-ai/dsh-session-data-persisted
+ * @module @hdemirbass/dsh-session-data-persisted
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@deepseek-ai/dsh-session-data'
+import { HarnessError } from '@hdemirbass/dsh-error'
+import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@hdemirbass/dsh-session'
+import type { CheckSessionLogResult, SessionHeader, SessionId } from '@hdemirbass/dsh-session'
+import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@hdemirbass/dsh-session-data'
 import type {
   ReadonlySessionData, SessionData, SessionDataCreateOptions, SessionDataReadOptions, SessionDataWriteOptions,
-} from '@deepseek-ai/dsh-session-data'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@deepseek-ai/dsh-session-persistence'
-import { validateSessionLog } from '@deepseek-ai/dsh-session-store'
+} from '@hdemirbass/dsh-session-data'
+import { SessionPersistenceNotFoundError } from '@hdemirbass/dsh-session-persistence'
+import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@hdemirbass/dsh-session-persistence'
+import { validateSessionLog } from '@hdemirbass/dsh-session-store'
 import { ReadonlyPersistedSessionData, PersistedSessionData } from './data.ts'
 
 /** {@link SessionDataService} whose data stores events through `ctx.sessionPersistence` when it is mounted. */

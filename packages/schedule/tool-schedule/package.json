@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-schedule",
+  "name": "@hdemirbass/dsh-tool-schedule",
   "description": "Model-facing scheduled task tools (schedule_create, schedule_list, schedule_view, schedule_edit) over the Host ctx.schedule service",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -32,29 +32,29 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*"
+    "@hdemirbass/dsh-brand": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-schedule": "workspace:*",
+    "@hdemirbass/dsh-subagent": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-ptc-runtime": "workspace:*",
+    "@hdemirbass/dsh-schedule": "workspace:*",
+    "@hdemirbass/dsh-scope": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-subagent": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-tool-registry-ptc": "workspace:*",
+    "@hdemirbass/dsh-tool-testkit": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-agent-preset-registry": "workspace:*"
   }
 }

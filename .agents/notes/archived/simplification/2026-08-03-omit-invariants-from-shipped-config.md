@@ -15,7 +15,7 @@ The shipped `dsh` configuration trees under `apps/cli/config/` mount neither `@d
 
 Invariant support remains available for focused tests, example bundles, generated SDK compositions, and custom deployments that opt into diagnostics explicitly. Session validation, snapshotting, freezing, and cited source-event validation remain always on and do not depend on the optional service, as defined by the [source-owned immutability decision](../architecture/2026-06-11-dev-invariants-over-deep-readonly.md).
 
-The built CLI config-dump test checks both shipped surfaces and rejects either the service entry or any `@deepseek-ai/dsh-*/invariant` entry.
+The built CLI config-dump test checks both shipped surfaces and rejects either the service entry or any `@hdemirbass/dsh-*/invariant` entry.
 
 ## Alternatives considered
 

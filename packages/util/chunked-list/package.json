@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-chunked-list",
+  "name": "@hdemirbass/dsh-chunked-list",
   "description": "Persistent append-only chunked lists with bounded copying and JSON checkpoint validation",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -30,10 +30,10 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "dependencies": {
     "zod": "4.6.6"

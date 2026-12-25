@@ -2,16 +2,16 @@
 import type { ReactNode } from 'react'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import type {
   ISessions, SessionListState, SessionReference, SessionSnapshot,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { ResourceProvider } from '@deepseek-ai/dsh-client-resources/client'
-import { sessionSnapshot } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ConversationViewsProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
+} from '@hdemirbass/dsh-api-session-controller/client'
+import type { ResourceProvider } from '@hdemirbass/dsh-client-resources/client'
+import { sessionSnapshot } from '@hdemirbass/dsh-client-test-runtime'
+import type { ConversationViewsProps } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { SidebarRightTabDefinition } from '@hdemirbass/dsh-client-ui-sidebar-right/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type { SubagentAddress } from '@hdemirbass/dsh-subagent/client'
 import {
   ConversationSlotPanel, FixedChatConversationView, parseSubagentChatAddress,
   registerSidebarChat, sessionChatAddress, subagentChatAddress, SUBAGENT_CHAT_ID, type SidebarChatTabProps,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import { apply, inject } from '../src/client/index.ts'
 
 describe('ExamEngine client entry', () => {

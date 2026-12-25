@@ -1,9 +1,9 @@
 /** On-demand page planning with an English plugin catalog for duplicate checks. */
 import { readFile } from 'node:fs/promises'
-import { bundleCatalogEntry } from '@deepseek-ai/dsh-plugin-manager/catalog'
-import type { Context } from '@deepseek-ai/cordis'
-import { HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import { BUNDLED_SKILL_RANK, type SkillCandidate } from '@deepseek-ai/dsh-skill'
+import { bundleCatalogEntry } from '@hdemirbass/dsh-plugin-manager/catalog'
+import type { Context } from '@hdemirbass/cordis'
+import { HIDDEN_BUNDLES } from '@hdemirbass/dsh-official-bundles'
+import { BUNDLED_SKILL_RANK, type SkillCandidate } from '@hdemirbass/dsh-skill'
 
 /** Register the page planning skill behind the card switch, without a system-prompt section.
  * @param ctx - Owning plugin context with skill, plugin and card registries.

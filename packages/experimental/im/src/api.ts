@@ -1,17 +1,17 @@
 /**
- * Public contract of `@deepseek-ai/dsh-im`: the platform-neutral IM host. Platform output is never produced by the
+ * Public contract of `@hdemirbass/dsh-im`: the platform-neutral IM host. Platform output is never produced by the
  * core — sessions publish through output renderers (`ctx.im.outputs`) or tools; inbound messages are routed by
  * plugins listening to the `im/message` waterfall.
  */
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { brandString, type Branded } from '@hdemirbass/dsh-brand'
 import type {
   Bot, ButtonEvent, ChatRef, CheckEvent, Element, Fragment, InboundMessage, MembersPage, MessageHandle,
   MessageStream, RenderReport, SelectEvent, SendOptions, StreamOptions, UserRef,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
+} from '@hdemirbass/cordis-plugin-im-core'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type { UserMessage } from '@hdemirbass/dsh-llm'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import type { ToolRestriction } from '@hdemirbass/dsh-tools'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Identities
@@ -215,7 +215,7 @@ export interface ImReactionEvent {
   readonly id?: string
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Events {
     /**
      * An admitted inbound message; listeners call `next()` to pass it on and the default outcome ignores it.

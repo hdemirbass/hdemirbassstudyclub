@@ -73,7 +73,7 @@ describe('RepositoryCleaner', () => {
     expect(existsSync(join(root, 'products/shell/lib'))).toBe(true)
   })
 
-  it('removes the documentation tree a complete build stages into the @deepseek-ai/dsh package', async () => {
+  it('removes the documentation tree a complete build stages into the @hdemirbass/dsh package', async () => {
     const root = fixture()
     addProject(root, 'apps/cli')
     write(join(root, 'apps/cli/docs/upgrade-guide/README.md'), '# Upgrade guides\n')

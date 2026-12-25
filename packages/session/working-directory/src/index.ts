@@ -1,25 +1,25 @@
 /**
  * Session working directories, durable changes, and model context.
- * @module @deepseek-ai/dsh-working-directory
+ * @module @hdemirbass/dsh-working-directory
  */
 
 import { isAbsolute } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
 import { z as zod } from 'zod'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-fs'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type { FsTarget } from '@hdemirbass/dsh-fs'
+import type {} from '@hdemirbass/dsh-fs'
+import { createUserMessage } from '@hdemirbass/dsh-llm'
+import type { Session } from '@hdemirbass/dsh-session'
+import type { ProjectionHandle } from '@hdemirbass/dsh-session-projection'
+import type {} from '@hdemirbass/dsh-system-prompt'
 import { WorkingDirectoryError } from './error.ts'
 
 export type * from './types.ts'
 export { WorkingDirectoryError, type WorkingDirectoryErrorCode } from './error.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Events {
     /**
      * Coordinate directory validation and publication with a resource operation
@@ -41,7 +41,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@hdemirbass/dsh-llm' {
   interface MessageSourceMap {
     /**
      * Committed working-directory transition notices.
@@ -51,7 +51,7 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@hdemirbass/dsh-session/types' {
   interface SessionEventMap {
     /**
      * Directory change recorded by releases whose model could move the directory. Readers ignore it: a

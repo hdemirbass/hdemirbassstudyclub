@@ -2,7 +2,7 @@
  * Pure browser-side optical-sheet rules (mirroring the Host optical.ts authority).
  * Used for instant answer-key validation, timer bounds, and offline IndexedDB fallback grading.
  */
-import type { ExamCategory } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ExamCategory } from '@hdemirbass/dsh-exam-engine/types'
 
 /** Exam families offered in the metadata editor and filter groupings. */
 export const EXAM_CATEGORIES: readonly ExamCategory[] = ['YKS/TYT', 'YKS/AYT', 'IELTS', 'Other']

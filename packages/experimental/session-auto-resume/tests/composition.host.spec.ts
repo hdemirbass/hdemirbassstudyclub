@@ -10,18 +10,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { bundlePatchPaths, loadOverlayPatches, mountRootInclude } from '@deepseek-ai/dsh-app-boot'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@hdemirbass/dsh-agent-loop-testkit'
+import { bundlePatchPaths, loadOverlayPatches, mountRootInclude } from '@hdemirbass/dsh-app-boot'
+import { createUserMessage, type ContentBlock } from '@hdemirbass/dsh-llm'
+import { SessionId } from '@hdemirbass/dsh-session'
+import * as JsonlPersistence from '@hdemirbass/dsh-session-persistence-jsonl'
+import * as Storage from '@hdemirbass/dsh-storage'
+import * as StorageDomain from '@hdemirbass/dsh-storage-domain'
+import * as StorageJson from '@hdemirbass/dsh-storage-json'
+import TypertRegistry from '@hdemirbass/dsh-typert-registry'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import * as SessionAutoResume from '../src/index.ts'
@@ -64,11 +64,11 @@ async function boot(root: string, adapter: MockAdapter, settleMs: number) {
   await createSessionTestController(ctx, { cwd: workspace, defaultModelSelection: () => ({ provider: 'mock', model: 'mock' }) })
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
-    "- name: '@deepseek-ai/dsh-storage'",
-    "- name: '@deepseek-ai/dsh-storage-json'",
+    "- name: '@hdemirbass/dsh-storage'",
+    "- name: '@hdemirbass/dsh-storage-json'",
     '  config:',
     `    root: ${JSON.stringify(join(root, 'storage'))}`,
-    "- name: '@deepseek-ai/dsh-storage-domain'",
+    "- name: '@hdemirbass/dsh-storage-domain'",
     '  config:',
     '    backend: json',
     '',
@@ -76,10 +76,10 @@ async function boot(root: string, adapter: MockAdapter, settleMs: number) {
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-storage', Storage],
-    ['@deepseek-ai/dsh-storage-json', StorageJson],
-    ['@deepseek-ai/dsh-storage-domain', StorageDomain],
-    ['@deepseek-ai/dsh-session-auto-resume', SessionAutoResume],
+    ['@hdemirbass/dsh-storage', Storage],
+    ['@hdemirbass/dsh-storage-json', StorageJson],
+    ['@hdemirbass/dsh-storage-domain', StorageDomain],
+    ['@hdemirbass/dsh-session-auto-resume', SessionAutoResume],
   ])
   ctx.loader.internal = {
     version: 'v2',

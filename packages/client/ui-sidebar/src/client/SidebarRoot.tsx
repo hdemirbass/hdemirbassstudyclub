@@ -25,8 +25,8 @@ import {
   IconEllipsisOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
   IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys,
   Tooltip, useModalLayer, FishLogo,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
 import type {
   SidebarPanelActionsOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionHookContext,
   SidebarSectionOwnerProps,

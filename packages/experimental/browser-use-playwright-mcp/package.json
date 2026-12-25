@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-browser-use-playwright-mcp",
+  "name": "@hdemirbass/dsh-experimental-browser-use-playwright-mcp",
   "description": "Experimental per-Session Chromium browser tools through @playwright/mcp",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -32,29 +32,29 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-experimental-browser-use-runtime": "workspace:*",
+    "@hdemirbass/dsh-experimental-browser-use-runtime": "workspace:*",
     "@playwright/mcp": "0.0.80"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-browser-use": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-browser-use": "workspace:*",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-working-directory": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-browser-use": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~",
+    "@hdemirbass/cordis-plugin-include": "workspace:~",
+    "@hdemirbass/dsh-browser-use": "workspace:*",
+    "@hdemirbass/dsh-agent": "workspace:*",
+    "@hdemirbass/dsh-agent-loop": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-tools": "workspace:*",
+    "@hdemirbass/dsh-system-prompt": "workspace:*",
+    "@hdemirbass/dsh-session-projection": "workspace:*",
+    "@hdemirbass/dsh-working-directory": "workspace:*"
   }
 }

@@ -13,18 +13,18 @@
  * its inputs: the Remote listing and watch bindings, and `canOpenOf`; the
  * search's binding lives in `search-workspace.ts`.
  */
-import type { ClientRemote, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SidebarRightTabDefinition, SidebarRightTabNavigation } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { relativeDirectoryUnder, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { ClientRemote, RemoteResult } from '@hdemirbass/dsh-api-remotes/client'
+import { createSnapshotStore, type SnapshotStore } from '@hdemirbass/dsh-client-store'
+import type { PaneId, TabId } from '@hdemirbass/dsh-client-ui-dockkit/client'
+import type { SidebarRightTabDefinition, SidebarRightTabNavigation } from '@hdemirbass/dsh-client-ui-sidebar-right/client'
+import type { HostObservable } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import { relativeDirectoryUnder, sessionFileAddress } from '@hdemirbass/dsh-util-workspace-path'
 import {
   childPath, locateFile, relativeFileOf, type DirLevel, type FilesSearchResult, type FilesStoreInstance,
 } from './store.ts'
-import type { WorkspaceFileWatchFrame } from '@deepseek-ai/dsh-api-workspace-files/types'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import type { WorkspaceFileWatchFrame } from '@hdemirbass/dsh-api-workspace-files/types'
+import { RemoteError, remoteErrorOf } from '@hdemirbass/dsh-typert-protocol'
 import { DirectoryNode } from './directory-node.ts'
 import { FILL_BELOW, FULLSCREEN_QUERY } from './navigator-layout.ts'
 import type { WorkspaceSearchPreferenceBook } from './search-preferences.ts'

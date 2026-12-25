@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-connection",
+  "name": "@hdemirbass/dsh-client-connection",
   "description": "Authenticated RPC transport and generation lifecycle",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -37,8 +37,8 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "files": [
@@ -52,19 +52,19 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-scope": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-client-config": "workspace:*"
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-host-authentication-token": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-attachment": "workspace:*",
+    "@hdemirbass/dsh-host-webserver": "workspace:*",
+    "@hdemirbass/dsh-llm": "workspace:*",
+    "@hdemirbass/dsh-scope": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/dsh-client-config": "workspace:*"
   }
 }

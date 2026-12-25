@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-typert-loader",
+  "name": "@hdemirbass/dsh-typert-loader",
   "description": "Loader integration for generated Typert package contributions",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -32,19 +32,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis-plugin-loader": "workspace:~",
+    "@hdemirbass/dsh-typert-registry": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@hdemirbass/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@hdemirbass/dsh-app-boot": "workspace:*",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~",
+    "@hdemirbass/dsh-typert-registry": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
     "typescript": "^6.0.3",
     "zod": "4.6.6"
   }

@@ -1,6 +1,6 @@
 /** Desktop's final profile overlay wins over an existing profile's disable flags. */
 import { fileURLToPath } from 'node:url'
-import { composeEntries, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
+import { composeEntries, loadOverlayPatches } from '@hdemirbass/dsh-app-boot'
 import { describe, expect, it } from 'vitest'
 
 const BUILT_INS = [

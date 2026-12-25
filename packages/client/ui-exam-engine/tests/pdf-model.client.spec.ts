@@ -1,7 +1,7 @@
 import type {
   ExamCategory, ExamPack, Flashcard, LibraryExamSummary, PdfExamConfig, PdfExamProgress, PdfExamRecord,
   PdfExamResult, PracticeState,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ANKI_TSV_HEADERS, base64ToBytes, bytesToBase64, categoryLabelKey, CHOICE_COUNT_OPTIONS, DAILY_FLASHCARD_GOAL,

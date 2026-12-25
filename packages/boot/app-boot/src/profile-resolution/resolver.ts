@@ -5,11 +5,11 @@ import { createRequire, isBuiltin } from 'node:module'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { getEnvironmentData, setEnvironmentData } from 'node:worker_threads'
-import type { ModuleLoaderV1, ModuleLoaderV2, ResolveResult } from '@deepseek-ai/cordis-plugin-loader'
+import type { ModuleLoaderV1, ModuleLoaderV2, ResolveResult } from '@hdemirbass/cordis-plugin-loader'
 import { imports as resolvePackageImports, type Package as ResolvePackageManifest } from 'resolve.exports'
 import type { RuntimeResolutionEntry, RuntimeResolution } from '../profile.ts'
 
-const WORKER_RESOLUTION_KEY = '@deepseek-ai/dsh-app-boot/profile-resolution'
+const WORKER_RESOLUTION_KEY = '@hdemirbass/dsh-app-boot/profile-resolution'
 const EMPTY_ATTRIBUTES: ImportAttributes = Object.freeze({})
 
 interface CommonJsParent {
@@ -161,6 +161,20 @@ export interface RuntimeInterception {
  * @param request - module specifier to classify.
  * @returns the bare package name, or undefined for non-package requests.
  */
+/** The scope internal packages carried before the rebrand to `@hdemirbass/*`. */
+const LEGACY_SCOPE_PREFIX = '@deepseek-ai/'
+const RENAMED_SCOPE_PREFIX = '@hdemirbass/'
+
+/**
+ * Map a legacy `@deepseek-ai/*` specifier to its renamed `@hdemirbass/*` namesake, so community plugins
+ * written against the old scope keep resolving. Other specifiers pass through unchanged.
+ * @param request - the requested module specifier.
+ * @returns the renamed specifier, or `request` itself when it carries no legacy scope.
+ */
+export function legacyScopeAlias(request: string): string {
+  return request.startsWith(LEGACY_SCOPE_PREFIX) ? RENAMED_SCOPE_PREFIX + request.slice(LEGACY_SCOPE_PREFIX.length) : request
+}
+
 export function barePackageName(request: string): string | undefined {
   if (!request || request[0] === '.' || request[0] === '/' || request[0] === '\\'
     || request[0] === '#' || request.includes(':') || isBuiltin(request)) return
@@ -931,6 +945,37 @@ export function installRuntimeInterception(
     }
   }
 
+  const withLegacyAlias = async (
+    request: string, resolve: (specifier: string) => Promise<ResolveResult> | ResolveResult,
+  ): Promise<ResolveResult> => {
+    try {
+      return await resolve(request)
+    } catch (error) {
+      const alias = legacyScopeAlias(request)
+      if (alias === request) throw error
+      try {
+        return await resolve(alias)
+      } catch {
+        throw error
+      }
+    }
+  }
+  const withLegacyAliasSync = (
+    request: string, resolve: (specifier: string) => ResolveResult,
+  ): ResolveResult => {
+    try {
+      return resolve(request)
+    } catch (error) {
+      const alias = legacyScopeAlias(request)
+      if (alias === request) throw error
+      try {
+        return resolve(alias)
+      } catch {
+        throw error
+      }
+    }
+  }
+
   let restoreEsm: () => void
   /* v8 ignore else -- supported Node releases use v2; the v1 adapter serves Node before 24.12, below the supported floor */
   if (modern) {
@@ -944,7 +989,7 @@ export function installRuntimeInterception(
     const wrapped = (parent: string, request: { specifier: string; attributes?: ImportAttributes }, ...rest: unknown[]): ResolveResult => (
       rest.length
         ? Reflect.apply(original, loader, [parent, request, ...rest]) as ResolveResult
-        : resolveRequest(request.specifier, parent, request.attributes ?? EMPTY_ATTRIBUTES) as ResolveResult
+        : withLegacyAliasSync(request.specifier, specifier => resolveRequest(specifier, parent, request.attributes ?? EMPTY_ATTRIBUTES) as ResolveResult)
     )
     loader.resolveSync = wrapped
     restoreEsm = () => {
@@ -958,10 +1003,10 @@ export function installRuntimeInterception(
     const resolveRequest = adaptEsm((request, parent, attributes) => original.call(loader, request, parent as string, attributes))
     const resolveRequestSync = adaptEsm((request, parent, attributes) => originalSync.call(loader, request, parent as string, attributes))
     const wrapped = (request: string, parent: string, attributes: ImportAttributes = EMPTY_ATTRIBUTES): Promise<ResolveResult> => (
-      resolveRequest(request, parent, attributes) as Promise<ResolveResult>
+      withLegacyAlias(request, specifier => resolveRequest(specifier, parent, attributes))
     )
     const wrappedSync = (request: string, parent: string, attributes: ImportAttributes = EMPTY_ATTRIBUTES): ResolveResult => (
-      resolveRequestSync(request, parent, attributes) as ResolveResult
+      withLegacyAliasSync(request, specifier => resolveRequestSync(specifier, parent, attributes) as ResolveResult)
     )
     loader.resolve = wrapped
     loader.resolveSync = wrappedSync
@@ -1016,7 +1061,7 @@ export function installRuntimeInterception(
     if (route.kind === 'native-after-interception') return resolveFrom(pathToFileURL(route.parent).href)
     return resolveFrom(pathToFileURL(route.entry.declarer).href)
   }
-  const wrappedFilename: CommonJsModule['_resolveFilename'] = (request, parent, main, options) => {
+  const resolveFilenameRouted = (request: string, parent: CommonJsParent, main: boolean, options?: CommonJsOptions): string => {
     if (delegatedCjs || !parent?.filename || options?.paths !== undefined) {
       return originalFilename.call(cjs, request, parent, main, options)
     }
@@ -1068,6 +1113,19 @@ export function installRuntimeInterception(
       delegatedCjs--
     }
   }
+  const wrappedFilename: CommonJsModule['_resolveFilename'] = (request, parent, main, options) => {
+    try {
+      return resolveFilenameRouted(request, parent, main, options)
+    } catch (error) {
+      const alias = legacyScopeAlias(request)
+      if (alias === request) throw error
+      try {
+        return resolveFilenameRouted(alias, parent, main, options)
+      } catch {
+        throw error
+      }
+    }
+  }
   const relocatedFilename: CommonJsModule['_resolveFilename'] = (request, parent, main, options) => {
     const filename = wrappedFilename(request, parent, main, options)
     return isAbsolute(filename) ? router.relocate(filename, parent?.filename ?? undefined) : filename
@@ -1076,7 +1134,7 @@ export function installRuntimeInterception(
 
   return {
     packageDir(specifier, parentURL) {
-      return router.packageDir(specifier, parentURL)
+      return router.packageDir(specifier, parentURL) ?? router.packageDir(legacyScopeAlias(specifier), parentURL)
     },
     replace(next) { router.replace(next) },
     dispose() {

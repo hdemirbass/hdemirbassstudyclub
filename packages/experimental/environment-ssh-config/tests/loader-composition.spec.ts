@@ -7,23 +7,23 @@ import { format } from 'node:util'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import EnvironmentRegistry, { type EnvironmentHandle } from '@deepseek-ai/dsh-environment'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import * as SshEnvironment from '@deepseek-ai/dsh-environment-ssh'
-import * as Bootstrap from '@deepseek-ai/dsh-environment-ssh/src/bootstrap.ts'
-import {  } from '@deepseek-ai/dsh-environment'
-import { daemonSourceHook } from '@deepseek-ai/dsh-environment-local/src/launch.ts'
+import { Context, type Fiber } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
+import EnvironmentRegistry, { type EnvironmentHandle } from '@hdemirbass/dsh-environment'
+import LocalSubprocess from '@hdemirbass/dsh-subprocess-local'
+import LocalSandbox from '@hdemirbass/dsh-sandbox-local'
+import SandboxPolicy from '@hdemirbass/dsh-sandbox-policy'
+import * as SshEnvironment from '@hdemirbass/dsh-environment-ssh'
+import * as Bootstrap from '@hdemirbass/dsh-environment-ssh/src/bootstrap.ts'
+import {  } from '@hdemirbass/dsh-environment'
+import { daemonSourceHook } from '@hdemirbass/dsh-environment-local/src/launch.ts'
 import * as SshConfigEnvironment from '../src/index.ts'
 import { DirectoryWatch } from '../src/watch.ts'
 
 // No pinned ripgrep build matches this host, so a connection never downloads one.
-vi.mock('@deepseek-ai/dsh-environment-ssh/src/ripgrep.ts', async importOriginal => ({
-  ...await importOriginal<typeof import('@deepseek-ai/dsh-environment-ssh/src/ripgrep.ts')>(),
+vi.mock('@hdemirbass/dsh-environment-ssh/src/ripgrep.ts', async importOriginal => ({
+  ...await importOriginal<typeof import('@hdemirbass/dsh-environment-ssh/src/ripgrep.ts')>(),
   RIPGREP_RELEASE: { version: '0.0.0-test', builds: {} },
 }))
 

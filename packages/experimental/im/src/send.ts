@@ -37,13 +37,13 @@
  */
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 import {
   h, isElement, PartialSendError, PlatformError, StreamAbortError, StreamLimitError, StrictRenderError, type Bot,
   type Fragment, type MessageHandle, type MessageStream, type SendResult, type StreamOptions, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
+} from '@hdemirbass/cordis-plugin-im-core'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import { defineDomain, domainTable, type Domain } from '@hdemirbass/dsh-storage-domain'
 import {
   ImChatKey, ImMessageKey, splitKey, type ImConfig, type ImMessage, type ImOutgoing, type ImSendOptions,
   type ImSendResult, type ImSessionRecord, type ImSessions, type ImSourceConfig,

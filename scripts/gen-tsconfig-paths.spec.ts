@@ -16,16 +16,16 @@ describe('generated tsconfig package aliases', () => {
   it('maps each package to its own source directory', () => {
     const aliases = collectPackageAliases()
     expect(aliases.length).toBeGreaterThan(100)
-    const session = aliases.find(alias => alias.specifier === '@deepseek-ai/dsh-session')
+    const session = aliases.find(alias => alias.specifier === '@hdemirbass/dsh-session')
     expect(session).toEqual({
-      specifier: '@deepseek-ai/dsh-session',
+      specifier: '@hdemirbass/dsh-session',
       source: './packages/core/session/src',
     })
     // Sorted, so a package added anywhere lands in a stable spot in the diff.
     expect([...aliases].sort((a, b) => a.specifier.localeCompare(b.specifier))).toEqual(aliases)
     // Only packages named after their directory: the rest carry hand-written
     // aliases, because the removed wildcards could never have resolved them.
-    expect(aliases.some(alias => alias.specifier === '@deepseek-ai/dsh-typert-protocol')).toBe(false)
+    expect(aliases.some(alias => alias.specifier === '@hdemirbass/dsh-typert-protocol')).toBe(false)
   })
 
   it('yields to a hand-written alias and closes without a trailing comma', () => {
@@ -82,7 +82,7 @@ describe('generated tsconfig package aliases', () => {
     // Includes the packages the generator skips because their name does not
     // match their directory: those carry hand-written aliases.
     const names = collectPackageNames()
-    expect(names).toContain('@deepseek-ai/dsh-typert-protocol')
+    expect(names).toContain('@hdemirbass/dsh-typert-protocol')
     expect(uncoveredPackages(names, mappedSpecifiers(config))).toEqual([])
   })
 
@@ -91,6 +91,6 @@ describe('generated tsconfig package aliases', () => {
     // A wildcard lists one candidate per group, so resolving a package late in
     // the list costs a filesystem probe — and under tsx a decorated module
     // error — for every group before it.
-    expect(config).not.toContain('"@deepseek-ai/dsh-*":')
+    expect(config).not.toContain('"@hdemirbass/dsh-*":')
   })
 })

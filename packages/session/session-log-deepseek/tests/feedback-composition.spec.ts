@@ -4,24 +4,24 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import MessageFeedback from '@deepseek-ai/dsh-message-feedback'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import LlmRuntime, { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import DeepSeekLlmApiExtensions from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { startMockLlmServer, type MockLlmServer, type MockLlmServerOptions } from '@deepseek-ai/dsh-llm-mock-server'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { createLiveSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@hdemirbass/dsh-session-persistence-jsonl'
+import MessageFeedback from '@hdemirbass/dsh-message-feedback'
+import { recordFeedback } from '@hdemirbass/dsh-command-feedback'
+import LlmRuntime, { createAssistantMessage, createUserMessage } from '@hdemirbass/dsh-llm'
+import * as LlmDeepSeek from '@hdemirbass/dsh-llm-deepseek-api-key'
+import DeepSeekAuth from '@hdemirbass/dsh-deepseek-auth'
+import DeepSeekLlmApiExtensions from '@hdemirbass/dsh-deepseek-llm-api-extensions'
+import { startMockLlmServer, type MockLlmServer, type MockLlmServerOptions } from '@hdemirbass/dsh-llm-mock-server'
 import * as SessionLogDeepSeek from '../src/index.ts'
 import type { DeepSeekSessionLogExtension } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 let root: string | undefined
 let ctx: Context | undefined
@@ -47,22 +47,22 @@ async function boot(
   server = await startMockLlmServer(mock)
   const baseURL = mockDeepSeekDomain(server.baseURL)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlSessionPersistence],
-    ['@deepseek-ai/dsh-message-feedback', MessageFeedback],
-    ['@deepseek-ai/dsh-llm', LlmRuntime],
-    ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-    ['@deepseek-ai/dsh-llm-deepseek-api-key', LlmDeepSeek],
-    ['@deepseek-ai/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensions],
-    ['@deepseek-ai/dsh-session-log-deepseek', SessionLogDeepSeek],
+    ['@hdemirbass/dsh-session-store', SessionStore],
+    ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+    ['@hdemirbass/dsh-session-persistence-jsonl', JsonlSessionPersistence],
+    ['@hdemirbass/dsh-message-feedback', MessageFeedback],
+    ['@hdemirbass/dsh-llm', LlmRuntime],
+    ['@hdemirbass/dsh-deepseek-auth', DeepSeekAuth],
+    ['@hdemirbass/dsh-llm-deepseek-api-key', LlmDeepSeek],
+    ['@hdemirbass/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensions],
+    ['@hdemirbass/dsh-session-log-deepseek', SessionLogDeepSeek],
   ])
   const config = join(root, 'cordis.yml')
   const configs = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-persistence-jsonl', { root: join(root, 'sessions'), compression: 'none' }],
-    ['@deepseek-ai/dsh-message-feedback', { maxNoteBytes: 1024 }],
-    ['@deepseek-ai/dsh-llm-deepseek-api-key', { baseURL }],
-    ['@deepseek-ai/dsh-session-log-deepseek', sessionLog],
+    ['@hdemirbass/dsh-session-persistence-jsonl', { root: join(root, 'sessions'), compression: 'none' }],
+    ['@hdemirbass/dsh-message-feedback', { maxNoteBytes: 1024 }],
+    ['@hdemirbass/dsh-llm-deepseek-api-key', { baseURL }],
+    ['@hdemirbass/dsh-session-log-deepseek', sessionLog],
   ])
   await writeFile(config, JSON.stringify([...modules.keys()].map((name) => {
     const entry = configs.get(name)
@@ -195,7 +195,7 @@ it('changes API log upload on the next request without replacing the plugin fibe
   const { ctx, server } = await boot({ enabled: true }, { sequence: ['success'], repeatLast: true })
   const session = await createLiveSession(ctx, { id: brandString<SessionId>('live-upload-setting') })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Hello' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
-  const entry = [...ctx.loader.entries()].find(entry => entry.options.name === '@deepseek-ai/dsh-session-log-deepseek')!
+  const entry = [...ctx.loader.entries()].find(entry => entry.options.name === '@hdemirbass/dsh-session-log-deepseek')!
   const fiber = entry.fiber
   const request = async () => {
     const chunks = []

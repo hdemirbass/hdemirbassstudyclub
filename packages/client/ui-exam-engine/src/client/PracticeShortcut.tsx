@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconDeliverDocRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, IconDeliverDocRegular } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
 import css from './PracticeView.module.css'
 
 /** Practice launcher icon for the global sidebar. */

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-workspace-files",
+  "name": "@hdemirbass/dsh-api-workspace-files",
   "description": "Workspace file service and Client resource provider: bounded reads, directory listing, and live metadata over the workspaceFiles Remote namespace, plus verified native desktop opening over desktopFiles",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -41,8 +41,8 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway",
-        "@deepseek-ai/dsh-client-resources"
+        "@hdemirbass/dsh-api-gateway",
+        "@hdemirbass/dsh-client-resources"
       ],
       "platform": "web"
     }
@@ -53,38 +53,38 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-deque": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/dsh-deque": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/schemastery": "workspace:~",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-util-ripgrep": "workspace:*"
+    "@hdemirbass/dsh-util-ripgrep": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-native-command": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-native-command": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-resources": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-native-command": "workspace:*",
-    "@deepseek-ai/dsh-remote-mock": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-session-projection-cache": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-util-workspace-path": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-api-gateway": "workspace:*",
+    "@hdemirbass/dsh-api-remote-access": "workspace:*",
+    "@hdemirbass/dsh-client-connection": "workspace:*",
+    "@hdemirbass/dsh-client-resources": "workspace:*",
+    "@hdemirbass/dsh-client-ui-slots": "workspace:*",
+    "@hdemirbass/dsh-fs": "workspace:*",
+    "@hdemirbass/dsh-fs-local": "workspace:*",
+    "@hdemirbass/dsh-native-command": "workspace:*",
+    "@hdemirbass/dsh-remote-mock": "workspace:*",
+    "@hdemirbass/dsh-sandbox-policy": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-session-store": "workspace:*",
+    "@hdemirbass/dsh-session-persistence": "workspace:*",
+    "@hdemirbass/dsh-session-projection-cache": "workspace:*",
+    "@hdemirbass/dsh-subprocess": "workspace:*",
+    "@hdemirbass/dsh-subprocess-local": "workspace:*",
+    "@hdemirbass/dsh-util-workspace-path": "workspace:*",
+    "@hdemirbass/dsh-working-directory": "workspace:*",
+    "@hdemirbass/dsh-agent-loop-testkit": "workspace:*"
   },
   "files": [
     "locale/*.json",

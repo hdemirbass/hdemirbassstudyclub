@@ -1,18 +1,18 @@
 /** Tencent Docs plugin over a real MCP manager profile and a loopback OAuth MCP server. */
 
 import { expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountsView } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import McpAccounts from '@deepseek-ai/dsh-mcp-account'
-import { parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { McpManagedServerStatus } from '@deepseek-ai/dsh-mcp-manager'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@hdemirbass/cordis'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import ConnectorAccounts from '@hdemirbass/dsh-client-ui-connector-account'
+import type { ConnectorAccountsView } from '@hdemirbass/dsh-client-ui-connector-account/types'
+import McpAccounts from '@hdemirbass/dsh-mcp-account'
+import { parseCredentialKey } from '@hdemirbass/dsh-credentials'
+import { ToolCallId } from '@hdemirbass/dsh-llm'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import type { McpManagedServerStatus } from '@hdemirbass/dsh-mcp-manager'
+import McpResources from '@hdemirbass/dsh-mcp-resources'
+import { createScope } from '@hdemirbass/dsh-scope'
+import { renderPrompt } from '@hdemirbass/dsh-system-prompt'
 import { callback, oauthWorld, phase } from '../../../mcp/mcp-client/tests/oauth-fixture.ts'
 import { managerProfile } from '../../../mcp/mcp-manager/tests/profile-fixture.ts'
 import { COPY } from '../src/locales.ts'
@@ -125,7 +125,7 @@ it('shows the Tencent Docs account on the Plugins page while the account registr
   const shown = await until(stream, view => view.accounts[0]?.display.phase === 'disconnected')
   expect(shown.accounts).toHaveLength(1)
   expect(shown.accounts[0]).toMatchObject({
-    key: 'mcp:tencent-docs', packageName: '@deepseek-ai/dsh-tencent-docs',
+    key: 'mcp:tencent-docs', packageName: '@hdemirbass/dsh-tencent-docs',
     copy: { title: COPY.title, activation: { connect: COPY.connect } }, display: { phase: 'disconnected' },
   })
   await plugin.dispose()

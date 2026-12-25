@@ -37,7 +37,7 @@ function engineTree() {
     return nodeCreateRequire(from)
   })
   // A private name prevents globally installed packages from satisfying an absent fixture.
-  const name = `@deepseek-ai/libreoffice-kit-${basename(root)}`
+  const name = `@hdemirbass/libreoffice-kit-${basename(root)}`
   const directory = join(kitDirectory, 'node_modules', name)
   return { root, name, directory, resolve, kit, kitEntry, resolveEnginePackage: createEnginePackageResolver(kitEntry) }
 }

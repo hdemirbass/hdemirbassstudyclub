@@ -8,15 +8,15 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { boot, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import * as McpClient from '@deepseek-ai/dsh-mcp-client/src/index.ts'
+import type { Context } from '@hdemirbass/cordis'
+import type { PatchOptions } from '@hdemirbass/cordis-plugin-include'
+import { boot, loadOverlayPatches } from '@hdemirbass/dsh-app-boot'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import { NativeToolRegistry } from '@hdemirbass/dsh-tools/pipeline'
+import * as McpClient from '@hdemirbass/dsh-mcp-client/src/index.ts'
 
 interface ExampleContract {
   file: string
@@ -90,7 +90,7 @@ describe('third-party memory MCP example overlays', () => {
     const row = insertedRow(loadOverlayPatches('memory-mcp-config-test', file))
 
     expect(row.id).toBe(contract.id)
-    expect(row.name).toBe('@deepseek-ai/dsh-mcp-client')
+    expect(row.name).toBe('@hdemirbass/dsh-mcp-client')
     expect(row.config?.serverName).toBe(contract.serverName)
     expect(row.config?.transport).toBe(contract.transport)
     expect(source.split('\n', 1)[0]).toContain(contract.pin)

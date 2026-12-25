@@ -1,15 +1,15 @@
 - insert:
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: '@hdemirbass/dsh-experimental-worktree'
     - id: tool-worktree
-      name: '@deepseek-ai/dsh-experimental-tool-worktree'
+      name: '@hdemirbass/dsh-experimental-tool-worktree'
     - id: forge
-      name: '@deepseek-ai/dsh-experimental-forge'
+      name: '@hdemirbass/dsh-experimental-forge'
     - id: forge-github
-      name: '@deepseek-ai/dsh-experimental-forge-github'
+      name: '@hdemirbass/dsh-experimental-forge-github'
     - id: forge-gitlab
-      name: '@deepseek-ai/dsh-forge-gitlab'
+      name: '@hdemirbass/dsh-forge-gitlab'
     - id: forge-session
-      name: '@deepseek-ai/dsh-experimental-forge-session'
+      name: '@hdemirbass/dsh-experimental-forge-session'
     - id: forge-panel
-      name: '@deepseek-ai/dsh-experimental-client-ui-forge'
+      name: '@hdemirbass/dsh-experimental-client-ui-forge'

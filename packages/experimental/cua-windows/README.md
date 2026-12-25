@@ -3,7 +3,7 @@ description: "Discover Windows applications, manage application consent, and obs
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua-windows
+# @hdemirbass/dsh-cua-windows
 
 English | [中文](README.zh.md)
 

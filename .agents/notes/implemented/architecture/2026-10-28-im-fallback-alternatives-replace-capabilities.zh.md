@@ -14,7 +14,7 @@ Status: implemented
 
 能力层被删除而不是弃用，改由内容本身携带备选。
 
-`@deepseek-ai/satori-element` 新增 `<fallback>` 元素：每个直接子元素是一个有排序的候选，JSX fragment 整体算一个候选，所以 `<fallback><title>…</title><h3>…</h3><text>…</text></fallback>` 是一条消息的三种写法。`normalize` 把每个候选改写成内部的 `<case>`，按 `<fallback>` 所在元素的内容模型归一化，因此行内内容的 fallback 可以并入周围的行内流。`RenderEngine` 渲染整棵子树都能被其注册表原生渲染的第一个候选（标签已注册、变体已声明、结构子节点成立），否则按常规降级渲染最后一个候选；嵌套 fallback 只要自身某个候选可原生渲染就算可原生渲染。选择结果写入 `RenderReport.fallbacks`，`degradationScore` 会为更靠后的候选计费，因此能渲染作者首选的那个模式会赢得每次发布时的模式解析。引擎中没有任何一处查询按聊天的状态。
+`@hdemirbass/satori-element` 新增 `<fallback>` 元素：每个直接子元素是一个有排序的候选，JSX fragment 整体算一个候选，所以 `<fallback><title>…</title><h3>…</h3><text>…</text></fallback>` 是一条消息的三种写法。`normalize` 把每个候选改写成内部的 `<case>`，按 `<fallback>` 所在元素的内容模型归一化，因此行内内容的 fallback 可以并入周围的行内流。`RenderEngine` 渲染整棵子树都能被其注册表原生渲染的第一个候选（标签已注册、变体已声明、结构子节点成立），否则按常规降级渲染最后一个候选；嵌套 fallback 只要自身某个候选可原生渲染就算可原生渲染。选择结果写入 `RenderReport.fallbacks`，`degradationScore` 会为更靠后的候选计费，因此能渲染作者首选的那个模式会赢得每次发布时的模式解析。引擎中没有任何一处查询按聊天的状态。
 
 随之移除的有：`capabilities.ts`、`Bot.supports` / `support` / `capabilities`、`Adapter.facts`、`Mode.operations`、`HandlerOptions.available`、`PlatformError.facts`、`RenderContext.caps` / `supports`、飞书的 `facts.ts` 聊天探测及其学习到的事实，以及 QQ 的被动窗口事实。`LimitKey` 移到 `mode.ts` 并新增 `limit.delete.window`；一个模式能做什么，如今是注册表事实（是否注册该标签、是否声明该变体）、适配器钩子事实（`editPayload`、`deletePart`、`streamDriver`）或声明的上限。`Bot.edit` 与 `Bot.delete` 据此判断，拒绝就是平台给出的、被分类过的 `PlatformError`，而不是预测。
 

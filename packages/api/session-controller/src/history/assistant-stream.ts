@@ -1,9 +1,9 @@
 /** Assistant stream baselines and per-connection subscriptions. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@hdemirbass/cordis'
+import { SessionSeq } from '@hdemirbass/dsh-session'
+import type { Session, SessionId } from '@hdemirbass/dsh-session'
+import type { JsonValue } from '@hdemirbass/dsh-util-values'
 import { SessionAssistantStreamAccumulator } from '../assistant-stream.ts'
 import type { SessionAssistantStreamBaseline, SessionAssistantStreamFrame } from '../types.ts'
 import { ListenerBuffer } from './listener.ts'

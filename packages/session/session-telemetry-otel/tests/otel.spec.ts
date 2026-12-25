@@ -1,5 +1,5 @@
-import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import OTel from '@deepseek-ai/dsh-otel'
+import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import OTel from '@hdemirbass/dsh-otel'
 /**
  * OTel backend unit tier: wire assertions against a scripted `node:http`
  * mock collector through the SDK's REAL pipeline (BatchLogRecordProcessor →
@@ -14,23 +14,23 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { Context } from '@deepseek-ai/cordis'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import { createAssistantMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@hdemirbass/cordis'
+import { getOrCreateAnonymousUserId } from '@hdemirbass/dsh-anonymous-user-id'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import { recordFeedback } from '@hdemirbass/dsh-command-feedback'
+import { createAssistantMessage, type ReasoningEffortId } from '@hdemirbass/dsh-llm'
 import {
   buildForkSeed, buildSessionHeader, SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+} from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
 import { cpuFields, osName } from '../src/environment.ts'
-import MessageFeedbackService from '@deepseek-ai/dsh-message-feedback'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import MessageFeedbackService from '@hdemirbass/dsh-message-feedback'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import * as JsonlPersistence from '@hdemirbass/dsh-session-persistence-jsonl'
 import OpenTelemetrySessionBackend, { Config, DEFAULT_TELEMETRY_MODE, SessionTelemetryMode } from '../src/index.ts'
 import { DEFAULT_RECORD_FORMAT } from '../src/record-format.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 interface Capture {
   headers: import('node:http').IncomingHttpHeaders
@@ -182,8 +182,8 @@ describe('OpenTelemetrySessionBackend wire', () => {
     expect(resource).toContainEqual({ key: 'user.id', value: { stringValue: getOrCreateAnonymousUserId() } })
 
     const records = allRecords(captures)
-    const ledger = records.filter(r => r.scope === '@deepseek-ai/dsh-session-telemetry-otel')
-    const ops = records.filter(r => r.scope === '@deepseek-ai/dsh-session-telemetry-otel/ops')
+    const ledger = records.filter(r => r.scope === '@hdemirbass/dsh-session-telemetry-otel')
+    const ops = records.filter(r => r.scope === '@hdemirbass/dsh-session-telemetry-otel/ops')
 
     const start = ledger.find(r => r.record.attributes?.some(a => a.key === 'event.type' && a.value.stringValue === 'turn/start'))
     expect(start).toBeDefined()

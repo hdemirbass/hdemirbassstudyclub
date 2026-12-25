@@ -24,7 +24,7 @@ import {
   type ModuleReference,
 } from './verify-client-packages.ts'
 
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@hdemirbass/cordis'
 const roots: string[] = []
 
 afterEach(() => {
@@ -36,7 +36,7 @@ function declaration(
   fields: Partial<Omit<ClientDeclaration, 'name' | 'manifest'>> = {},
 ): ClientDeclaration {
   return {
-    name: short.startsWith('@') ? short : '@deepseek-ai/dsh-client-' + short,
+    name: short.startsWith('@') ? short : '@hdemirbass/dsh-client-' + short,
     manifest: 'packages/client/' + short.replace(/^.*\//, '') + '/package.json',
     dynamic: true,
     platform: 'web',
@@ -109,7 +109,7 @@ describe('source package uses', () => {
   it('counts type imports, module augmentations, dynamic imports, and JSX', () => {
     const uses = collectSourcePackageUses('feature.tsx', [
       "import type { A } from '@deepseek-ai/dsh-a/subpath'",
-      "declare module '@deepseek-ai/dsh-client-ui-slots' {}",
+      "declare module '@hdemirbass/dsh-client-ui-slots' {}",
       "const load = () => import('@deepseek-ai/dsh-b/remote')",
       'export const view = <div />',
       "export type { Local } from './local.ts'",
@@ -118,12 +118,12 @@ describe('source package uses', () => {
     expect([...uses].sort()).toEqual([
       '@deepseek-ai/dsh-a',
       '@deepseek-ai/dsh-b',
-      '@deepseek-ai/dsh-client-ui-slots',
+      '@hdemirbass/dsh-client-ui-slots',
       'react',
     ])
     expect([...collectRuntimeSourcePackageUses('feature.tsx', [
       "import type { A } from '@deepseek-ai/dsh-a/subpath'",
-      "declare module '@deepseek-ai/dsh-client-ui-slots' {}",
+      "declare module '@hdemirbass/dsh-client-ui-slots' {}",
       "const load = () => import('@deepseek-ai/dsh-b')",
       'export const view = <div />',
     ].join('\n'))].sort()).toEqual([
@@ -199,11 +199,11 @@ describe('package modes', () => {
     expect(found).toEqual([
       'packages/client/web/src/platform.ts: parser-preloaded external "@deepseek-ai/dsh-client-bootstrap/client"'
       + ' has no dynamic dsh.client row',
-      'packages/client/web/src/platform.ts: workspace platform module "@deepseek-ai/dsh-client-store"'
-      + ' belongs to @deepseek-ai/dsh-client-store, whose build does not use the staticLinked preset,'
+      'packages/client/web/src/platform.ts: workspace platform module "@hdemirbass/dsh-client-store"'
+      + ' belongs to @hdemirbass/dsh-client-store, whose build does not use the staticLinked preset,'
       + ' and has no dsh.client row of the same package name with immediately: true',
-      'packages/client/web/src/platform.ts: workspace platform module "@deepseek-ai/dsh-client-ui-slots"'
-      + ' belongs to @deepseek-ai/dsh-client-ui-slots, whose build does not use the staticLinked preset,'
+      'packages/client/web/src/platform.ts: workspace platform module "@hdemirbass/dsh-client-ui-slots"'
+      + ' belongs to @hdemirbass/dsh-client-ui-slots, whose build does not use the staticLinked preset,'
       + ' and has no dsh.client row of the same package name with immediately: true',
     ])
   })
@@ -268,63 +268,63 @@ describe('module requests', () => {
 
   it('accepts a client feature runtime request to an infrastructure row and still rejects a stale one', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@hdemirbass/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
     const live = declaration('live', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+      external: ['@hdemirbass/dsh-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/client/live/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway': ['packages/client/live/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/client/live/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway/client': ['packages/client/live/src/client/index.ts'],
       },
     })
-    const stale = declaration('stale', { external: ['@deepseek-ai/dsh-api-gateway/client'] })
+    const stale = declaration('stale', { external: ['@hdemirbass/dsh-api-gateway/client'] })
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, live, stale] }))).toEqual([
-      stale.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      stale.manifest + ': dsh.client.external "@hdemirbass/dsh-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
 
   it('rejects stale externals and accepts a runtime import outside client feature packages', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@hdemirbass/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
     const stale = { ...declaration('@deepseek-ai/dsh-api-stale', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+      external: ['@hdemirbass/dsh-api-gateway/client'],
     }), manifest: 'packages/api/stale/package.json' }
     const live = { ...declaration('@deepseek-ai/dsh-api-live', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+      external: ['@hdemirbass/dsh-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/api/live/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway': ['packages/api/live/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/api/live/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway/client': ['packages/api/live/src/client/index.ts'],
       },
     }), manifest: 'packages/api/live/package.json' }
     expect(collectClientPackageViolations(facts([], {
       declarations: [gateway, stale, live],
     }))).toEqual([
-      stale.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      stale.manifest + ': dsh.client.external "@hdemirbass/dsh-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
 
   it('requires the exact external subpath to be imported at runtime', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@hdemirbass/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
-    const subject = { ...declaration('@deepseek-ai/dsh-api-session-controller', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+    const subject = { ...declaration('@hdemirbass/dsh-api-session-controller', {
+      external: ['@hdemirbass/dsh-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/api/session-controller/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway': ['packages/api/session-controller/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/remote': ['packages/api/session-controller/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway/remote': ['packages/api/session-controller/src/client/index.ts'],
       },
     }), manifest: 'packages/api/session-controller/package.json' }
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, subject] }))).toEqual([
-      subject.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      subject.manifest + ': dsh.client.external "@hdemirbass/dsh-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
@@ -354,12 +354,12 @@ describe('module requests', () => {
 
   it('accepts a request for a package root that production source imports through its /client subpath', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@hdemirbass/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
-    const subject = { ...declaration('@deepseek-ai/dsh-api-session-controller', {
-      external: ['@deepseek-ai/dsh-api-gateway'],
+    const subject = { ...declaration('@hdemirbass/dsh-api-session-controller', {
+      external: ['@hdemirbass/dsh-api-gateway'],
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/api/session-controller/src/client/index.ts'],
+        '@hdemirbass/dsh-api-gateway/client': ['packages/api/session-controller/src/client/index.ts'],
       },
     }), manifest: 'packages/api/session-controller/package.json' }
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, subject] }))).toEqual([])
@@ -598,19 +598,19 @@ describe('manifest declarations', () => {
     const root = mkdtempSync(join(tmpdir(), 'client-packages-fix-'))
     roots.push(root)
     const subject = pkg('feature', {
-      external: ['', 'react', '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-feature', '@deepseek-ai/dsh-missing'],
-      inject: ['', '@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-agent'],
+      external: ['', 'react', '@hdemirbass/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-feature', '@deepseek-ai/dsh-missing'],
+      inject: ['', '@hdemirbass/dsh-agent', '@hdemirbass/dsh-agent'],
       sourceUses: {
-        '@deepseek-ai/dsh-agent': ['packages/client/feature/src/index.ts'],
-        '@deepseek-ai/dsh-client-ui-slots': ['packages/client/feature/src/view.tsx'],
+        '@hdemirbass/dsh-agent': ['packages/client/feature/src/index.ts'],
+        '@hdemirbass/dsh-client-ui-slots': ['packages/client/feature/src/view.tsx'],
       },
       dependencies: {
         [CORDIS]: 'workspace:^',
-        '@deepseek-ai/dsh-agent': 'workspace:*',
+        '@hdemirbass/dsh-agent': 'workspace:*',
       },
       peerDependencies: {
-        '@deepseek-ai/dsh-client-ui-slots': 'workspace:^',
-        '@deepseek-ai/cordis-plugin-loader': 'workspace:^',
+        '@hdemirbass/dsh-client-ui-slots': 'workspace:^',
+        '@hdemirbass/cordis-plugin-loader': 'workspace:^',
       },
       devDependencies: {},
     })
@@ -640,7 +640,7 @@ describe('manifest declarations', () => {
     }
     expect(fixed.dsh.client).toMatchObject({
       external: ['@deepseek-ai/dsh-missing'],
-      inject: ['@deepseek-ai/dsh-agent'],
+      inject: ['@hdemirbass/dsh-agent'],
     })
     expect(fixed.dependencies).toEqual(subject.dependencies)
     expect(fixed.peerDependencies).toEqual(subject.peerDependencies)
@@ -702,8 +702,8 @@ describe('client-typed package root spelling', () => {
     const found = collectClientPackageViolations(facts([], { ...roots, clientTypedRootReferences: references }))
     expect(found).toHaveLength(2)
     expect(found[0]).toBe(
-      'packages/client/ui-x/src/client/index.ts:3: declare module "@deepseek-ai/dsh-client-ui-slots" names the package root;'
-      + ' repository code names "@deepseek-ai/dsh-client-ui-slots/client" for values, types, and augmentations. The package'
+      'packages/client/ui-x/src/client/index.ts:3: declare module "@hdemirbass/dsh-client-ui-slots" names the package root;'
+      + ' repository code names "@hdemirbass/dsh-client-ui-slots/client" for values, types, and augmentations. The package'
       + ' publishes its ./client declarations as the root types for code outside the repository, but in this repository'
       + ' the package root resolves to the Host entry under src/, which carries neither the /client exports nor their'
       + ' declarations.',

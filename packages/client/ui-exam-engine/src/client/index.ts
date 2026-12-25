@@ -1,23 +1,23 @@
 /** Browser entry for localized flashcard, exam, and tutor action-card UI. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-api-gateway/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-action-cards/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-exam-engine/remote'
+import type { Context } from '@hdemirbass/cordis'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type {} from '@hdemirbass/dsh-api-gateway/client'
+import type {} from '@hdemirbass/dsh-client-locale/client'
+import type {} from '@hdemirbass/dsh-client-ui-action-cards/client'
+import type {} from '@hdemirbass/dsh-client-ui-conversation/client'
+import type {} from '@hdemirbass/dsh-client-ui-primitives/client'
+import type {} from '@hdemirbass/dsh-client-ui-renderer/client'
+import type {} from '@hdemirbass/dsh-client-ui-slots/client'
+import type {} from '@hdemirbass/dsh-client-ui-sidebar/client'
+import type {} from '@hdemirbass/dsh-client-ui-layout/client'
+import type { MainPanelId } from '@hdemirbass/dsh-client-ui-layout/client'
+import type {} from '@hdemirbass/dsh-exam-engine/remote'
 import { en, NS, tr, zh } from './locales.ts'
 import { FlashcardActionBody } from './FlashcardActionBody.tsx'
 import { ExamPracticeView, type ExamPracticeInjected } from './PracticeView.tsx'
 import { PracticePanelIcon, PracticeShortcut } from './PracticeShortcut.tsx'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@hdemirbass/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap { examEngine: keyof typeof en }
 }
 

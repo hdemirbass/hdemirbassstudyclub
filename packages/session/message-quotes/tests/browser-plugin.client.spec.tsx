@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 /** Quote registrations follow their plugin and Slot declaration lifetimes. */
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { TestSessions } from '@deepseek-ai/dsh-client-test-runtime'
-import { UiConversation } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@hdemirbass/cordis'
+import type { SessionSnapshot } from '@hdemirbass/dsh-api-session-controller/client'
+import { LocaleRuntime } from '@hdemirbass/dsh-client-locale/client'
+import { TestSessions } from '@hdemirbass/dsh-client-test-runtime'
+import { UiConversation } from '@hdemirbass/dsh-client-ui-conversation/client'
+import { SlotRegistry } from '@hdemirbass/dsh-client-ui-renderer/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import * as plugin from '../src/client/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 async function fixture() {
   const ctx = new Context()

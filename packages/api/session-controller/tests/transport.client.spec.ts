@@ -3,13 +3,13 @@ import {
   RemoteStream,
   RemoteStreamCarrierError,
   type RemoteStreamOptions,
-} from '@deepseek-ai/dsh-api-gateway/client'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { streamHandle } from '@deepseek-ai/dsh-remote-mock'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { LlmAttemptId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session/types'
-import type { RemoteResult, RemoteStreamHandle } from '@deepseek-ai/dsh-typert-protocol'
+} from '@hdemirbass/dsh-api-gateway/client'
+import { RemoteError } from '@hdemirbass/dsh-typert-protocol'
+import { streamHandle } from '@hdemirbass/dsh-remote-mock'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { LlmAttemptId } from '@hdemirbass/dsh-llm'
+import { SESSION_FORMAT_VERSION } from '@hdemirbass/dsh-session/types'
+import type { RemoteResult, RemoteStreamHandle } from '@hdemirbass/dsh-typert-protocol'
 import {
   createSessionControlStream,
   SessionEventStream,

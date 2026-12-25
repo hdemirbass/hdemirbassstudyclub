@@ -1,9 +1,9 @@
-import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { ContextMenuTriggerProps } from '@hdemirbass/dsh-client-ui-context-menu/client'
 /** File identity, Sidebar preview, and contributed native actions for one delivery. */
 import type { ReactNode } from 'react'
-import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
-import { FileTypeIcon, fileExtension } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { resolveWorkspacePath } from '@hdemirbass/dsh-util-workspace-path'
+import { FileTypeIcon, fileExtension } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { PropsLocale } from '@hdemirbass/dsh-client-ui-slots/client'
 import type { PresentedHost } from '../presented.ts'
 import type { PresentedOpenPhase } from './present-open.ts'
 import { basename, type PresentedPath } from './turn-deliverables.ts'

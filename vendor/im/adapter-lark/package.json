@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-adapter-lark",
+  "name": "@hdemirbass/cordis-plugin-im-adapter-lark",
   "description": "Lark (飞书) Adapter for Satorijs",
   "version": "4.0.1-alpha.3",
   "type": "module",
@@ -42,22 +42,22 @@
     "chat"
   ],
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@hdemirbass/cordis-plugin-http": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/satori-element": "workspace:~",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cosmokit": "workspace:~",
     "@types/mdast": "^4.0.4"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@hdemirbass/cordis-plugin-http": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/satori-element": "workspace:~"
   },
   "dependencies": {
     "protobufjs": "^8.0.0",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-markdown": "workspace:~",
+    "@hdemirbass/schemastery": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-markdown": "workspace:~",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-markdown": "^2.1.2"
   },

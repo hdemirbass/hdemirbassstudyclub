@@ -1,13 +1,13 @@
 /** Web-only host plugin: owner sign-in routes, the share-management Remote, and gateway lifetime. */
 
 import { dirname, join } from 'node:path'
-import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-workspace'
+import { resolveDshHome } from '@hdemirbass/dsh-home-paths'
+import type { Context } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-api-remote-access'
+import type {} from '@hdemirbass/dsh-api-session-controller'
+import type {} from '@hdemirbass/dsh-client-connection'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type {} from '@hdemirbass/dsh-workspace'
 import {
   loadOwnerState,
   writeOwnerState,
@@ -51,11 +51,11 @@ import { readViewerAsset } from './viewer-assets.ts'
 import { createViewerImageReader } from './viewer-image.ts'
 import type { ForkShareState } from './fork-policy.ts'
 import type { ForkToolExecution } from './fork-tool-guard.ts'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@hdemirbass/dsh-experimental-liveshare-protocol'
 import {
   identityKeyOf,
   type IdentityActor,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@hdemirbass/dsh-experimental-liveshare-protocol'
 
 export const name = 'liveshare-share-host'
 export const inject = ['connection']

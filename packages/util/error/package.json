@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-error",
+  "name": "@hdemirbass/dsh-error",
   "description": "Dependency-free HarnessError base class with a stable machine-routable code for the HSC",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -30,9 +30,9 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   }
 }

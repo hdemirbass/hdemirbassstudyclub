@@ -1,20 +1,20 @@
-import { Context } from '@deepseek-ai/cordis'
-import ForgeService, { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import { Context } from '@hdemirbass/cordis'
+import ForgeService, { changeRequestKey } from '@hdemirbass/dsh-experimental-forge'
 import type {
   ChangeRequestKey, ChangeRequestRef, ChangeRequestSnapshot, ForgeActionFailure, ForgeFailure, ForgeProvider, ForgeReadiness,
   ForgeRepository,
-} from '@deepseek-ai/dsh-experimental-forge'
-import { createAssistantMessage, createToolResultMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { GH_COMMANDS } from '@deepseek-ai/dsh-experimental-forge-github/src/commands.ts'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+} from '@hdemirbass/dsh-experimental-forge'
+import { createAssistantMessage, createToolResultMessage, type ToolCallId } from '@hdemirbass/dsh-llm'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import type { Session, SessionId } from '@hdemirbass/dsh-session'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { GH_COMMANDS } from '@hdemirbass/dsh-experimental-forge-github/src/commands.ts'
+import type {} from '@hdemirbass/dsh-tool-registry-ptc/types'
 import ForgeSessionService from '../src/index.ts'
 import type { Config, ForgeCommandRule } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createLiveSession } from '@hdemirbass/dsh-agent-loop-testkit'
 
 /**
  * A rule with reference commands only, no JSON URL members, and no options: `tea pulls checkout <url>` names the pull

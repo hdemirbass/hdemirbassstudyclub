@@ -1,7 +1,7 @@
 /** Runtime schemas shared by the Host persistence and the exam import boundary. */
 import { z } from 'zod'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+import { defineDomain, domainTable } from '@hdemirbass/dsh-storage-domain'
+import type { WorkspaceId } from '@hdemirbass/dsh-workspace/types'
 import type { ExamPack, Flashcard, PdfExamRecord, PracticeState, ReviewGrade, StudySheetRecord } from './types.ts'
 import { examPackSchema } from './exam-validation.ts'
 

@@ -13,9 +13,9 @@
  * Media elements keep their `[图片 #12.1]` placeholder in the text; `media: true` additionally admits the images and
  * appends them as image blocks after that text, so the model sees the picture and can still name it later.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import { h, toText, type Element, type UserRef } from '@deepseek-ai/cordis-plugin-im-core'
-import type { ContentBlock, UserMessage } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@hdemirbass/cordis'
+import { h, toText, type Element, type UserRef } from '@hdemirbass/cordis-plugin-im-core'
+import type { ContentBlock, UserMessage } from '@hdemirbass/dsh-llm'
 import type { ImConfig, ImFormatOptions, ImHistory, ImMessage } from './api.ts'
 import { mediaKindOf, mediaLabel, mediaRefAt, mediaRefs, type ImMediaStore } from './media.ts'
 

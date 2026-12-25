@@ -29,11 +29,11 @@
  * falls back to `@所有人` text.
  */
 
-import type { Align, Element } from '@deepseek-ai/satori-element'
+import type { Align, Element } from '@hdemirbass/satori-element'
 import {
   defineMode, ElementRegistry, type Envelope, type LimitViolation, type Mode, type ModeTypes,
   type Prepared, type RenderContext, type ResourceRef, type SerializeContext,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@hdemirbass/cordis-plugin-im-core'
 import { codeSpan, escapeLinkHref, escapePostMd, fenceBlock, mentionMarkdown } from './shared.ts'
 
 // ---------------------------------------------------------------------------------------------------------------

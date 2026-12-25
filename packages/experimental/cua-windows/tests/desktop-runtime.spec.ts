@@ -1,8 +1,8 @@
 /** Opt-in real desktop admission through the shipped managed subprocess provider. */
-import { Context } from '@deepseek-ai/cordis'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { NativeClient } from '@deepseek-ai/dsh-cua/native-client'
-import { AppResult, AppsResult, NativeAppsResult, StateResult } from '@deepseek-ai/dsh-cua/protocol'
+import { Context } from '@hdemirbass/cordis'
+import LocalSubprocessRuntime from '@hdemirbass/dsh-subprocess-local'
+import { NativeClient } from '@hdemirbass/dsh-cua/native-client'
+import { AppResult, AppsResult, NativeAppsResult, StateResult } from '@hdemirbass/dsh-cua/protocol'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { once } from 'node:events'

@@ -12,14 +12,14 @@
  * }, signal)
  * ```
  *
- * @module @deepseek-ai/dsh-deepseek-auth
+ * @module @hdemirbass/dsh-deepseek-auth
  */
-import { Context, Service } from '@deepseek-ai/cordis'
-import { credentialRef, credentialRefConfigured, normalizeApiKey, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
-import type { ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
+import { Context, Service } from '@hdemirbass/cordis'
+import { credentialRef, credentialRefConfigured, normalizeApiKey, resolveCredentialRef } from '@hdemirbass/dsh-credentials'
+import type { ApiKeyRejection } from '@hdemirbass/dsh-credentials'
+import type {} from '@hdemirbass/dsh-deepseek-account'
+import { HarnessError } from '@hdemirbass/dsh-error'
+import { launchEnvironmentOf } from '@hdemirbass/dsh-launch-environment'
 import type {
   DeepSeekAuthCandidate, DeepSeekAuthConnection, DeepSeekAuthKind, DeepSeekAuthRequest, DeepSeekAuthUnresolved,
   DeepSeekAuthorization,
@@ -27,7 +27,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context { deepseekAuth: DeepSeekAuth }
 }
 

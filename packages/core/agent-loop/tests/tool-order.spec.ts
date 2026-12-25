@@ -5,25 +5,25 @@
  * happened to register in. Registration order is a concurrent loading artifact
  * and must not leak downstream.
  */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import { createUserMessage } from '@hdemirbass/dsh-llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { EpochHeader, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { TOOL_ORDER_REST } from '@deepseek-ai/dsh-system-prompt'
-import type { Config as SystemPromptConfig } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@hdemirbass/cordis'
+import LlmRuntime from '@hdemirbass/dsh-llm'
+import type { EpochHeader, SessionEvent, SessionId } from '@hdemirbass/dsh-session'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionStore, { canonicalHeader } from '@hdemirbass/dsh-session-store'
+import SystemPrompt, { TOOL_ORDER_REST } from '@hdemirbass/dsh-system-prompt'
+import type { Config as SystemPromptConfig } from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import { defineContentToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import AgentRegistry, { type Agent } from '@hdemirbass/dsh-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 async function harness(adapter: MockAdapter, toolOrder?: SystemPromptConfig['toolOrder']) {
   const ctx = new Context()

@@ -1,7 +1,7 @@
 /** The `change_host` tool. @module */
-import type { EnvironmentContext, EnvironmentRegistry, EnvironmentRunner } from '@deepseek-ai/dsh-environment'
-import { defineTool, RUN_CODE_NAME, ToolArgsError, ToolContextUnavailableError, type ToolDefinition } from '@deepseek-ai/dsh-tools'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import type { EnvironmentContext, EnvironmentRegistry, EnvironmentRunner } from '@hdemirbass/dsh-environment'
+import { defineTool, RUN_CODE_NAME, ToolArgsError, ToolContextUnavailableError, type ToolDefinition } from '@hdemirbass/dsh-tools'
+import type { WorkingDirectoryService } from '@hdemirbass/dsh-working-directory'
 import { z } from 'zod'
 import type { EnvironmentAliases } from './aliases.ts'
 import type { EnvironmentSelection } from './selection.ts'

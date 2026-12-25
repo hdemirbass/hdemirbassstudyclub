@@ -1,5 +1,5 @@
 /** Pure browser-side exam-pack validation; the Host remains authoritative on save. */
-import type { ExamPack } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ExamPack } from '@hdemirbass/dsh-exam-engine/types'
 
 const PACK_KEYS = new Set([
   'id', 'title', 'language', 'mode', 'durationSeconds', 'questionTimeSeconds', 'questions',

@@ -1,6 +1,6 @@
 /** Durable study-practice records and the JSON-schema exam interchange types. */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type {} from '@hdemirbass/dsh-typert-protocol'
 
 /** Spaced-repetition result selected by a learner. */
 export type ReviewGrade = 'again' | 'hard' | 'good' | 'easy'
@@ -232,7 +232,7 @@ export interface AnswerRequest extends SessionRequest { readonly correct: boolea
 /** One spaced-repetition review command. */
 export interface ReviewRequest extends SessionRequest { readonly cardId: string; readonly grade: ReviewGrade }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@hdemirbass/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** Flashcard fields did not pass the Host's content limits. */
     'exam-engine/invalid-flashcard': {}

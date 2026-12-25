@@ -1,22 +1,22 @@
 /**
  * Basic replay-aware compaction backend.
  *
- * @module @deepseek-ai/dsh-compaction-basic
+ * @module @hdemirbass/dsh-compaction-basic
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { CompactionEngine, ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult, CompactionTrigger } from '@deepseek-ai/dsh-compaction'
-import type { EpochHeader, Session, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@deepseek-ai/dsh-llm'
-import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { Agent, ModelSelection, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
+import { Context, Service } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import { CompactionEngine, ManualCompactionError } from '@hdemirbass/dsh-compaction'
+import type { CompactionResult, CompactionTrigger } from '@hdemirbass/dsh-compaction'
+import type { EpochHeader, Session, SessionSeq } from '@hdemirbass/dsh-session'
+import type { ProjectionHandle } from '@hdemirbass/dsh-session-projection'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@hdemirbass/dsh-llm'
+import type { LlmCallConfig } from '@hdemirbass/dsh-llm'
+import { assertNever } from '@hdemirbass/dsh-util-values'
+import type { Agent, ModelSelection, PreStepDecision } from '@hdemirbass/dsh-agent'
+import type { CommandId } from '@hdemirbass/dsh-commands/types'
 // Type-only: makes the optional sibling service available to `ctx.get()`.
-import type {} from '@deepseek-ai/dsh-compaction-tool-result-pruner'
+import type {} from '@hdemirbass/dsh-compaction-tool-result-pruner'
 import { answeredRouteProjectionDefinition } from './answered-route.ts'
 import type { AnsweredRoute } from './answered-route.ts'
 import {

@@ -1,30 +1,30 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@hdemirbass/dsh-agent-loop-testkit'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
-import * as TerminalLocal from '@deepseek-ai/dsh-terminal-bash'
-import SandboxProvider from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as ToolBashPersistent from '@deepseek-ai/dsh-tool-bash-persistent'
+import { Context } from '@hdemirbass/cordis'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import Include from '@hdemirbass/cordis-plugin-include'
+import type { ToolCallId } from '@hdemirbass/dsh-llm'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@hdemirbass/dsh-session'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import TerminalSessionService from '@hdemirbass/dsh-terminal'
+import * as TerminalLocal from '@hdemirbass/dsh-terminal-bash'
+import SandboxProvider from '@hdemirbass/dsh-sandbox'
+import type { ConfinedArgv, SandboxPolicy } from '@hdemirbass/dsh-sandbox'
+import SandboxPolicyService from '@hdemirbass/dsh-sandbox-policy'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import LocalSubprocessRuntime from '@hdemirbass/dsh-subprocess-local'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import * as ToolBashPersistent from '@hdemirbass/dsh-tool-bash-persistent'
 
 let root: string | undefined
 let context: Context | undefined
@@ -87,20 +87,20 @@ suite('persistent Bash through a real cordis.yml Loader composition', () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-persistent-bash-loader-'))
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
-      "- name: '@deepseek-ai/dsh-agent'",
-      "- name: '@deepseek-ai/dsh-system-prompt'",
-      "- name: '@deepseek-ai/dsh-tools'",
-      "- name: '@deepseek-ai/dsh-tool-registry-native'",
-      "- name: '@deepseek-ai/dsh-terminal'",
+      "- name: '@hdemirbass/dsh-agent'",
+      "- name: '@hdemirbass/dsh-system-prompt'",
+      "- name: '@hdemirbass/dsh-tools'",
+      "- name: '@hdemirbass/dsh-tool-registry-native'",
+      "- name: '@hdemirbass/dsh-terminal'",
       "- name: '@deepseek-ai/dsh-test-sandbox'",
-      "- name: '@deepseek-ai/dsh-session-data-persisted'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-sandbox-policy'",
+      "- name: '@hdemirbass/dsh-session-data-persisted'",
+      "- name: '@hdemirbass/dsh-session-projection'",
+      "- name: '@hdemirbass/dsh-sandbox-policy'",
       '  config:',
       '    mode: danger-full-access',
       `    workspaceRoot: ${JSON.stringify(root)}`,
-      "- name: '@deepseek-ai/dsh-subprocess-local'",
-      "- name: '@deepseek-ai/dsh-terminal-bash'",
+      "- name: '@hdemirbass/dsh-subprocess-local'",
+      "- name: '@hdemirbass/dsh-terminal-bash'",
       '  config:',
       '    pollIntervalMs: 10',
       '    exactProbeAfterMs: 20',
@@ -112,7 +112,7 @@ suite('persistent Bash through a real cordis.yml Loader composition', () => {
       '    scrollbackLines: 20000',
       '    timeoutMs: 2000',
       '    disposeGraceMs: 500',
-      "- name: '@deepseek-ai/dsh-tool-bash-persistent'",
+      "- name: '@hdemirbass/dsh-tool-bash-persistent'",
       '  config:',
       '    timeoutMs: 5000',
       '',
@@ -125,18 +125,18 @@ suite('persistent Bash through a real cordis.yml Loader composition', () => {
     await context.plugin(Loader)
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-      ['@deepseek-ai/dsh-tools', ToolRuntime],
-      ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-      ['@deepseek-ai/dsh-terminal', TerminalSessionService],
+      ['@hdemirbass/dsh-agent', AgentRegistry],
+      ['@hdemirbass/dsh-system-prompt', SystemPrompt],
+      ['@hdemirbass/dsh-tools', ToolRuntime],
+      ['@hdemirbass/dsh-tool-registry-native', NativeToolRegistry],
+      ['@hdemirbass/dsh-terminal', TerminalSessionService],
       ['@deepseek-ai/dsh-test-sandbox', PassthroughSandbox],
-      ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-      ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-      ['@deepseek-ai/dsh-terminal-bash', TerminalLocal],
-      ['@deepseek-ai/dsh-tool-bash-persistent', ToolBashPersistent],
+      ['@hdemirbass/dsh-session-data-persisted', PersistedSessionDataService],
+      ['@hdemirbass/dsh-session-projection', SessionProjectionRegistry],
+      ['@hdemirbass/dsh-sandbox-policy', SandboxPolicyService],
+      ['@hdemirbass/dsh-subprocess-local', LocalSubprocessRuntime],
+      ['@hdemirbass/dsh-terminal-bash', TerminalLocal],
+      ['@hdemirbass/dsh-tool-bash-persistent', ToolBashPersistent],
     ])
     context.loader.internal = {
       version: 'v2',

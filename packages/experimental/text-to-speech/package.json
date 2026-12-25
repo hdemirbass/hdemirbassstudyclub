@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-text-to-speech",
+  "name": "@hdemirbass/dsh-text-to-speech",
   "description": "Experimental speech synthesis with independently registered providers",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -37,22 +37,22 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@hdemirbass/dsh-brand": "workspace:*",
+    "@hdemirbass/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-settings": "workspace:*",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/cordis-plugin-loader": {
+    "@hdemirbass/cordis-plugin-loader": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-settings": "workspace:*",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~"
   }
 }

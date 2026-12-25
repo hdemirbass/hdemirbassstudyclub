@@ -1,12 +1,12 @@
 /** Event folding and per-step metric derivation for the Statistics table. */
 
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { SessionEventLike } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { AssistantMessage, ContentBlock, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
-import { assistantStreamFirstTokenTime } from '@deepseek-ai/dsh-llm/assistant-stream'
+import { extractTextContent } from '@hdemirbass/dsh-llm/message'
+import type { SessionEventLike } from '@hdemirbass/dsh-api-session-controller/client'
+import type { ImageAttachmentRef } from '@hdemirbass/dsh-attachment'
+import type { AssistantMessage, ContentBlock, StreamChunk, UserMessage } from '@hdemirbass/dsh-llm'
+import { assistantStreamFirstTokenTime } from '@hdemirbass/dsh-llm/assistant-stream'
 // Type-only: the PTC event members this fold reads.
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+import type {} from '@hdemirbass/dsh-tool-registry-ptc/types'
 import type {
   StatsCall, StatsStepMetrics, StatsStepState, StatsToolCount,
 } from './stats-contract.ts'

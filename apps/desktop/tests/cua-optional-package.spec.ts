@@ -9,9 +9,9 @@ import { expect, it, onTestFinished } from 'vitest'
 import { pnpmCommand } from '../../../scripts/release/process.ts'
 
 const repository = resolve(import.meta.dirname, '../../..')
-const providerName = '@deepseek-ai/dsh-cua-macos'
-const windowsProvider = '@deepseek-ai/dsh-cua-windows'
-const bundleName = '@deepseek-ai/dsh-cua-bundle'
+const providerName = '@hdemirbass/dsh-cua-macos'
+const windowsProvider = '@hdemirbass/dsh-cua-windows'
+const bundleName = '@hdemirbass/dsh-cua-bundle'
 const readManifest = async (path: string): Promise<Record<string, unknown>> =>
   JSON.parse(await readFile(join(repository, path, 'package.json'), 'utf8')) as Record<string, unknown>
 

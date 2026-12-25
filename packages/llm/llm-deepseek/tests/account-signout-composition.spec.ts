@@ -9,26 +9,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AuthorizationService from '@deepseek-ai/dsh-authorization'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import DeepSeekAccount, { type AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account'
-import LlmRuntime, { type StreamChunk } from '@deepseek-ai/dsh-llm'
-import * as AccountRoute from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import { Context } from '@hdemirbass/cordis'
+import Include from '@hdemirbass/cordis-plugin-include'
+import Loader from '@hdemirbass/cordis-plugin-loader'
+import AgentRegistry from '@hdemirbass/dsh-agent'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import AuthorizationService from '@hdemirbass/dsh-authorization'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { credentialKey } from '@hdemirbass/dsh-credentials'
+import LocalCredentials from '@hdemirbass/dsh-credentials-local'
+import DeepSeekAccount, { type AccountClientMetadata } from '@hdemirbass/dsh-deepseek-account'
+import LlmRuntime, { type StreamChunk } from '@hdemirbass/dsh-llm'
+import * as AccountRoute from '@hdemirbass/dsh-llm-deepseek-account'
+import DeepSeekAuth from '@hdemirbass/dsh-deepseek-auth'
+import { type SessionId } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
 import { sourceModuleLoader, sse, start, user } from './helpers.ts'
 
@@ -109,17 +109,17 @@ async function boot(origin: string) {
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   const modules = new Map<string, { module: unknown; config?: object }>([
-    ['@deepseek-ai/dsh-llm', { module: LlmRuntime }], ['@deepseek-ai/dsh-session-store', { module: SessionStore }], ['@deepseek-ai/dsh-session-data-persisted', { module: PersistedSessionDataService }],
-    ['@deepseek-ai/dsh-session-projection', { module: SessionProjectionRegistry }], ['@deepseek-ai/dsh-system-prompt', { module: SystemPrompt }],
-    ['@deepseek-ai/dsh-tools', { module: ToolRuntime }], ['@deepseek-ai/dsh-tool-registry-native', { module: NativeToolRegistry }],
-    ['@deepseek-ai/dsh-agent', { module: AgentRegistry }], ['@deepseek-ai/dsh-agent-loop', { module: AgentLoop, config: { agents: [] } }],
-    ['@deepseek-ai/dsh-credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
-    ['@deepseek-ai/dsh-authorization', { module: AuthorizationService }],
-    ['@deepseek-ai/dsh-deepseek-account', { module: DeepSeekAccount, config: {
+    ['@hdemirbass/dsh-llm', { module: LlmRuntime }], ['@hdemirbass/dsh-session-store', { module: SessionStore }], ['@hdemirbass/dsh-session-data-persisted', { module: PersistedSessionDataService }],
+    ['@hdemirbass/dsh-session-projection', { module: SessionProjectionRegistry }], ['@hdemirbass/dsh-system-prompt', { module: SystemPrompt }],
+    ['@hdemirbass/dsh-tools', { module: ToolRuntime }], ['@hdemirbass/dsh-tool-registry-native', { module: NativeToolRegistry }],
+    ['@hdemirbass/dsh-agent', { module: AgentRegistry }], ['@hdemirbass/dsh-agent-loop', { module: AgentLoop, config: { agents: [] } }],
+    ['@hdemirbass/dsh-credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
+    ['@hdemirbass/dsh-authorization', { module: AuthorizationService }],
+    ['@hdemirbass/dsh-deepseek-account', { module: DeepSeekAccount, config: {
       platformOrigin: origin, inferenceOrigin: origin, allowLoopbackHttp: true, logoutRetryDelayMs: 1,
     } }],
-    ['@deepseek-ai/dsh-deepseek-auth', { module: DeepSeekAuth }],
-    ['@deepseek-ai/dsh-llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
+    ['@hdemirbass/dsh-deepseek-auth', { module: DeepSeekAuth }],
+    ['@hdemirbass/dsh-llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
   ])
   await writeFile(join(home, 'cordis.yml'), JSON.stringify(
     [...modules].map(([name, { config }]) => ({ name, ...config === undefined ? {} : { config } })),

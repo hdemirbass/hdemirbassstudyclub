@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-subprocess-local",
+  "name": "@hdemirbass/dsh-subprocess-local",
   "description": "Local-subprocess implementation of the HSC subprocess seam",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -47,20 +47,20 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/dsh-subprocess": "workspace:*",
+    "@hdemirbass/dsh-timeout": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-lazy-require": "workspace:*",
-    "@deepseek-ai/dsh-win32-process": "workspace:*",
+    "@hdemirbass/dsh-lazy-require": "workspace:*",
+    "@hdemirbass/dsh-win32-process": "workspace:*",
     "koffi": "3.1.1",
     "node-pty": "1.2.0-beta.15"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/dsh-loader-smoke": "workspace:*",
+    "@hdemirbass/dsh-subprocess": "workspace:*",
+    "@hdemirbass/dsh-timeout": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~"
   }
 }

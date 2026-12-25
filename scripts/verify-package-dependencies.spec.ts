@@ -27,7 +27,7 @@ import {
   type WorkspacePackageManifest,
 } from './verify-package-dependencies.ts'
 
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@hdemirbass/cordis'
 const roots: string[] = []
 
 afterEach(() => {
@@ -70,7 +70,7 @@ function facts(manifest: PackageDependencyManifest): PackageDependencyFacts {
       '@deepseek-ai/dsh-runtime',
       '@deepseek-ai/dsh-types',
       '@deepseek-ai/dsh-stale',
-      '@deepseek-ai/schemastery',
+      '@hdemirbass/schemastery',
     ]),
     allSourceUses: new Map([
       ['@deepseek-ai/dsh-runtime', ['packages/core/probe/src/index.ts']],
@@ -212,66 +212,66 @@ function rootTypeRemoval(path: string, entry: string): string {
 describe('package dependency scope', () => {
   it('keeps the measured Host relay roster explicit', () => {
     expect(PACKAGE_DEPENDENCY_POLICY.clientFaceExclude).toEqual([
-      '@deepseek-ai/dsh-api-session-controller',
-      '@deepseek-ai/dsh-api-workspace-controller',
+      '@hdemirbass/dsh-api-session-controller',
+      '@hdemirbass/dsh-api-workspace-controller',
     ])
     expect(PACKAGE_DEPENDENCY_POLICY.hostPackages).toEqual([
-      '@deepseek-ai/dsh-llm',
-      '@deepseek-ai/dsh-session',
-      '@deepseek-ai/dsh-session-store',
+      '@hdemirbass/dsh-llm',
+      '@hdemirbass/dsh-session',
+      '@hdemirbass/dsh-session-store',
     ])
     expect(PACKAGE_DEPENDENCY_POLICY.requiredServicePeers).toEqual({
-      '@deepseek-ai/dsh-api-terminal-controller': ['@deepseek-ai/dsh-subprocess'],
-      '@deepseek-ai/dsh-session': ['@deepseek-ai/dsh-llm'],
-      '@deepseek-ai/dsh-session-store': ['@deepseek-ai/dsh-session-data'],
+      '@hdemirbass/dsh-api-terminal-controller': ['@hdemirbass/dsh-subprocess'],
+      '@hdemirbass/dsh-session': ['@hdemirbass/dsh-llm'],
+      '@hdemirbass/dsh-session-store': ['@hdemirbass/dsh-session-data'],
     })
     expect(PACKAGE_DEPENDENCY_POLICY.configurationOnlyDevDependencies).toEqual({
-      '@deepseek-ai/dsh-client-locale': ['@deepseek-ai/dsh-api-remotes'],
-      '@deepseek-ai/dsh-client-ui-conversation': [
-        '@deepseek-ai/dsh-api-remotes',
-        '@deepseek-ai/dsh-client-ui-workspace',
+      '@hdemirbass/dsh-client-locale': ['@hdemirbass/dsh-api-remotes'],
+      '@hdemirbass/dsh-client-ui-conversation': [
+        '@hdemirbass/dsh-api-remotes',
+        '@hdemirbass/dsh-client-ui-workspace',
       ],
-      '@deepseek-ai/dsh-client-ui-model-selection': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-      '@deepseek-ai/dsh-client-ui-sidebar': ['@deepseek-ai/dsh-client-ui-workspace'],
-      '@deepseek-ai/dsh-client-ui-subagent': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-      '@deepseek-ai/dsh-client-ui-theme': ['@deepseek-ai/dsh-api-remotes'],
-      '@deepseek-ai/dsh-client-ui-tool': ['@deepseek-ai/dsh-api-remotes'],
+      '@hdemirbass/dsh-client-ui-model-selection': ['@hdemirbass/dsh-client-ui-input-trigger'],
+      '@hdemirbass/dsh-client-ui-sidebar': ['@hdemirbass/dsh-client-ui-workspace'],
+      '@hdemirbass/dsh-client-ui-subagent': ['@hdemirbass/dsh-client-ui-input-trigger'],
+      '@hdemirbass/dsh-client-ui-theme': ['@hdemirbass/dsh-api-remotes'],
+      '@hdemirbass/dsh-client-ui-tool': ['@hdemirbass/dsh-api-remotes'],
     })
     expect(PACKAGE_DEPENDENCY_POLICY.duplicateSafePackages).toEqual([
-      '@deepseek-ai/dsh-brand',
-      '@deepseek-ai/dsh-lazy-require',
-      '@deepseek-ai/dsh-typert-protocol',
-      '@deepseek-ai/dsh-util-code-language',
-      '@deepseek-ai/dsh-util-crypto',
-      '@deepseek-ai/dsh-util-text-search',
-      '@deepseek-ai/dsh-util-values',
+      '@hdemirbass/dsh-brand',
+      '@hdemirbass/dsh-lazy-require',
+      '@hdemirbass/dsh-typert-protocol',
+      '@hdemirbass/dsh-util-code-language',
+      '@hdemirbass/dsh-util-crypto',
+      '@hdemirbass/dsh-util-text-search',
+      '@hdemirbass/dsh-util-values',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-deque']).toEqual(['Deque'])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/schemastery']).toEqual(['default'])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-session/types']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-typert-protocol']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-scope']).toEqual([
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@hdemirbass/dsh-deque']).toEqual(['Deque'])
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@hdemirbass/schemastery']).toEqual(['default'])
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@hdemirbass/dsh-session/types']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@hdemirbass/dsh-typert-protocol']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-scope']).toEqual([
       'carrierKeyOf', 'createScope', 'scopeChainOf', 'scopeOf', 'scopeTarget',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-typert-protocol']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-translator'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-typert-protocol']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-experimental-translator'])
       .toEqual(['TranslationError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-forge'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-experimental-forge'])
       .toEqual(['changeRequestKey'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-worktree'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-experimental-worktree'])
       .toEqual(['generatedWorktreeName', 'CREATED_RECORD', 'createdWorktreeSchema'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-fs']).toEqual(['FsError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-agent']).toEqual(['emitAgentEvent', 'installModelSelection'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session']).toEqual([
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-fs']).toEqual(['FsError'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-agent']).toEqual(['emitAgentEvent', 'installModelSelection'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-session']).toEqual([
       'SESSION_FORMAT_VERSION', 'SessionLogOffset', 'buildForkSeed',
       'MESSAGE_PROJECTION_EVENT_TYPES', 'SessionSeq', 'assertSourceEventReferences', 'checkSessionLog',
       'deriveEventMessage', 'needsInheritedSeedMarker', 'validateSessionEventData', 'validateSurfaceMetadata',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-store'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-session-store'])
       .toEqual(['appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-query']).toEqual(['SessionQueryError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-title']).toEqual(['normalizeSessionTitle'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-timeout']).toEqual(['deadline', 'timeoutOf'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-session-query']).toEqual(['SessionQueryError'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-session-title']).toEqual(['normalizeSessionTitle'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@hdemirbass/dsh-timeout']).toEqual(['deadline', 'timeoutOf'])
   })
 
   it('discovers the Client directory, dsh.client declarations, and configured Host packages', () => {
@@ -863,12 +863,12 @@ describe('face-aware source classification', () => {
         '    - group: true',
         '      config:',
         "        - name: '@f/grouped/sub'",
-        "    - name: '@deepseek-ai/dsh-agent-preset'",
+        "    - name: '@hdemirbass/dsh-agent-preset'",
         '      config:',
         '        id: preset',
         '        plugins:',
         "          - name: '@f/preset-child'",
-        "    - name: '@deepseek-ai/cordis-plugin-include'",
+        "    - name: '@hdemirbass/cordis-plugin-include'",
         '      config:',
         '        patches:',
         "          - name: '@f/included'",
@@ -884,12 +884,12 @@ describe('face-aware source classification', () => {
     }
     const workspace = new Set([
       CORDIS, '@f/registry', '@f/local', '@f/grouped', '@f/preset-child', '@f/targeted', '@f/included', '@f/included-row', '@f/optional',
-      '@deepseek-ai/cordis-plugin-include',
+      '@hdemirbass/cordis-plugin-include',
     ])
     const found = await readPackageDependencyFacts(root, subject, 'client-only', workspace, policy())
 
     expect([...found.bundlePlugins].sort()).toEqual([
-      '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-agent-preset', '@f/grouped', '@f/included', '@f/included-row',
+      '@hdemirbass/cordis-plugin-include', '@hdemirbass/dsh-agent-preset', '@f/grouped', '@f/included', '@f/included-row',
       '@f/optional', '@f/preset-child', '@f/registry', '@f/targeted',
     ])
     const expected = expectedPackageDependencies(found)
@@ -901,7 +901,7 @@ describe('face-aware source classification', () => {
     expect(violations.join('\n')).not.toContain('@f/optional')
     expect(expected.get('@f/local')?.section).toBe('devDependencies')
     // A row naming a package outside the workspace leaves its section to the other rules.
-    expect(expected.has('@deepseek-ai/dsh-agent-preset')).toBe(false)
+    expect(expected.has('@hdemirbass/dsh-agent-preset')).toBe(false)
     const unbundled = await readPackageDependencyFacts(root, pkg('@f/plain', 'packages/g/bundle/package.json'), 'client-only', workspace, policy())
     expect(unbundled.bundlePlugins.size).toBe(0)
   })
@@ -916,16 +916,16 @@ describe('face-aware source classification', () => {
       "export * from '@f/star'",
       "void import('@f/dynamic')",
       "void require('@f/required')",
-      "import { createLazyRequire as lazy } from '@deepseek-ai/dsh-lazy-require'",
-      "import * as lazyModule from '@deepseek-ai/dsh-lazy-require'",
+      "import { createLazyRequire as lazy } from '@hdemirbass/dsh-lazy-require'",
+      "import * as lazyModule from '@hdemirbass/dsh-lazy-require'",
       "void lazy('@f/lazy', import.meta.url)",
       "void lazyModule.createLazyRequire('@f/lazy-namespace', import.meta.url)",
       'void defaultValue; void local; void namespace',
     ].join('\n')
     const uses = collectRuntimeSourceExportUses('probe.ts', source)
     expect(uses.map(({ specifier, exportName }) => ({ specifier, exportName }))).toEqual([
-      { specifier: '@deepseek-ai/dsh-lazy-require', exportName: '*' },
-      { specifier: '@deepseek-ai/dsh-lazy-require', exportName: 'createLazyRequire' },
+      { specifier: '@hdemirbass/dsh-lazy-require', exportName: '*' },
+      { specifier: '@hdemirbass/dsh-lazy-require', exportName: 'createLazyRequire' },
       { specifier: '@f/dynamic', exportName: '*' },
       { specifier: '@f/effect', exportName: '(side effect)' },
       { specifier: '@f/lazy', exportName: '*' },
@@ -1073,7 +1073,7 @@ describe('dependency sections', () => {
 
   it('does not leak repository configuration into captured dependency facts', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-client-locale',
+      name: '@hdemirbass/dsh-client-locale',
       dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*' },
       devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
@@ -1081,7 +1081,7 @@ describe('dependency sections', () => {
     const base = facts(manifest)
     const subject: PackageDependencyFacts = {
       ...base,
-      workspaceNames: new Set([...base.workspaceNames, '@deepseek-ai/dsh-api-remotes']),
+      workspaceNames: new Set([...base.workspaceNames, '@hdemirbass/dsh-api-remotes']),
     }
 
     expect(collectPackageDependencyViolations({
@@ -1156,7 +1156,7 @@ describe('dependency sections', () => {
       name: '@deepseek-ai/dsh-probe',
       dependencies: {
         '@deepseek-ai/dsh-runtime': 'workspace:*',
-        '@deepseek-ai/schemastery': 'workspace:~',
+        '@hdemirbass/schemastery': 'workspace:~',
         external: '^1.0.0',
       },
       devDependencies: {
@@ -1313,7 +1313,7 @@ describe('dependency sections', () => {
     const manifestPath = 'package.json'
     const manifest: PackageDependencyManifest = {
       name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/schemastery': 'workspace:*', external: '^1.0.0' },
+      dependencies: { '@hdemirbass/schemastery': 'workspace:*', external: '^1.0.0' },
       devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-runtime': 'workspace:*' },
       peerDependencies: {
         [CORDIS]: 'workspace:~',
@@ -1329,7 +1329,7 @@ describe('dependency sections', () => {
     expect(fixPackageDependencies(root, state)).toEqual([manifestPath])
     const fixed = JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as PackageDependencyManifest
     expect(fixed.dependencies).toEqual({
-      '@deepseek-ai/schemastery': 'workspace:~',
+      '@hdemirbass/schemastery': 'workspace:~',
       external: '^1.0.0',
       '@deepseek-ai/dsh-runtime': 'workspace:*',
     })

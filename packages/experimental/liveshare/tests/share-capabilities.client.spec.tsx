@@ -23,7 +23,7 @@ const OFFERED: readonly OfferedPlugin[] = [
 describe('plugin names', () => {
   const group: OfferedPlugin = {
     plugin: 'forgePanel',
-    package: '@deepseek-ai/dsh-experimental-client-ui-forge',
+    package: '@hdemirbass/dsh-experimental-client-ui-forge',
     titles: { zh: '变更请求面板', en: 'Change request panel' },
     endpoints: ['forgePanel/follow'],
   }

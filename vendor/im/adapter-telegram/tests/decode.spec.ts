@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { entitiesToElements } from '@deepseek-ai/cordis-plugin-im-adapter-telegram'
-import { h } from '@deepseek-ai/satori-element'
+import { entitiesToElements } from '@hdemirbass/cordis-plugin-im-adapter-telegram'
+import { h } from '@hdemirbass/satori-element'
 import { Long } from '@mtcute/core'
 import { message, mountTelegram, until } from './fixtures/fake.ts'
 

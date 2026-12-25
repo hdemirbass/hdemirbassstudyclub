@@ -1,15 +1,15 @@
 /** Compiled worker for Client history folding, live Assistant text, and tool preparation. */
 
 import { performance } from 'node:perf_hooks'
-import { Context } from '@deepseek-ai/cordis'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { LlmAttemptId, ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
-import type { ChatNode, ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { ConversationNode, ToolCallBlock } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionEventLikeEntry } from '@deepseek-ai/dsh-api-session-controller/client'
+import { Context } from '@hdemirbass/cordis'
+import { AssistantStreamAccumulator } from '@hdemirbass/dsh-llm/assistant-stream'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { LlmAttemptId, ToolCallId } from '@hdemirbass/dsh-llm/types'
+import type { StreamChunk } from '@hdemirbass/dsh-llm'
+import type { SessionEvent } from '@hdemirbass/dsh-session/types'
+import type { ChatNode, ChatSnapshot } from '@hdemirbass/dsh-client-ui-chat/client'
+import type { ConversationNode, ToolCallBlock } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { SessionEventLikeEntry } from '@hdemirbass/dsh-api-session-controller/client'
 // These Client-only fold modules have no plain-Node package export and are compiled into this worker.
 import { ConversationNodeAssembler } from '../../packages/client/ui-conversation/src/client/conversation/assembler.ts'
 import { ConversationEventRegistry } from '../../packages/client/ui-conversation/src/client/conversation/event-registry.ts'
@@ -453,12 +453,12 @@ function streamingText(assembler: ConversationNodeAssembler, blockType: Streamin
 }
 
 assertBuiltBenchmarkRuntime(import.meta.url, {
-  '@deepseek-ai/dsh-brand': import.meta.resolve('@deepseek-ai/dsh-brand'),
-  '@deepseek-ai/dsh-client-store': import.meta.resolve('@deepseek-ai/dsh-client-store'),
-  '@deepseek-ai/dsh-llm/assistant-stream': import.meta.resolve('@deepseek-ai/dsh-llm/assistant-stream'),
-  '@deepseek-ai/dsh-session/types': import.meta.resolve('@deepseek-ai/dsh-session/types'),
-  '@deepseek-ai/dsh-token-meter/client': import.meta.resolve('@deepseek-ai/dsh-token-meter/client'),
-  '@deepseek-ai/dsh-util-values': import.meta.resolve('@deepseek-ai/dsh-util-values'),
+  '@hdemirbass/dsh-brand': import.meta.resolve('@hdemirbass/dsh-brand'),
+  '@hdemirbass/dsh-client-store': import.meta.resolve('@hdemirbass/dsh-client-store'),
+  '@hdemirbass/dsh-llm/assistant-stream': import.meta.resolve('@hdemirbass/dsh-llm/assistant-stream'),
+  '@hdemirbass/dsh-session/types': import.meta.resolve('@hdemirbass/dsh-session/types'),
+  '@hdemirbass/dsh-token-meter/client': import.meta.resolve('@hdemirbass/dsh-token-meter/client'),
+  '@hdemirbass/dsh-util-values': import.meta.resolve('@hdemirbass/dsh-util-values'),
 })
 const scope = new Context()
 try {

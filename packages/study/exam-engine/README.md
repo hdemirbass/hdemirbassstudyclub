@@ -1,6 +1,6 @@
 # Exam Engine
 
-`@deepseek-ai/dsh-exam-engine` stores learning progress through the shared JSON storage domain at `storages/exam_engine`. Each record is keyed by the owning `WorkspaceId`; Remote commands accept a `SessionId` only, resolve its current Workspace on the Host, and require both Workspace and Session access. A browser cannot choose another Workspace's key or path.
+`@hdemirbass/dsh-exam-engine` stores learning progress through the shared JSON storage domain at `storages/exam_engine`. Each record is keyed by the owning `WorkspaceId`; Remote commands accept a `SessionId` only, resolve its current Workspace on the Host, and require both Workspace and Session access. A browser cannot choose another Workspace's key or path.
 
 The service keeps XP, daily streak, five daily hearts, Workspace flashcards, and imported exam packs. Flashcard reviews use bounded `Again` / `Hard` / `Good` intervals. Tutors can propose a flashcard in a native action card; saving requires the learner's explicit action.
 

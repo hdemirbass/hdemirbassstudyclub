@@ -9,7 +9,7 @@ description: "内置的 office-docx、office-pptx 和 office-xlsx 技能已移�
 
 ## 变更
 
-[`@deepseek-ai/dsh-skill-office`](../../../../packages/skill/skill-office/README.zh.md) 原先注册四个技能：`office`、`office-docx`、`office-pptx` 和 `office-xlsx`，现在只注册 `office`。Word、PowerPoint 和 Excel 的易错点与工具激活精简指导直接内联在 `office/SKILL.md` 中，不再拆分为单独的格式文件。Python 环境说明追加在 `office` 末尾。
+[`@hdemirbass/dsh-skill-office`](../../../../packages/skill/skill-office/README.zh.md) 原先注册四个技能：`office`、`office-docx`、`office-pptx` 和 `office-xlsx`，现在只注册 `office`。Word、PowerPoint 和 Excel 的易错点与工具激活精简指导直接内联在 `office/SKILL.md` 中，不再拆分为单独的格式文件。Python 环境说明追加在 `office` 末尾。
 
 受影响的对象：
 

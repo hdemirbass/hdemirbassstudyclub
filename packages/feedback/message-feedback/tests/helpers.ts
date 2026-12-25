@@ -2,20 +2,20 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import { Context } from '@hdemirbass/cordis'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { createAssistantMessage, createUserMessage } from '@hdemirbass/dsh-llm'
+import type { MessageId } from '@hdemirbass/dsh-llm/types'
 import { SessionLogOffset,
   SESSION_FORMAT_VERSION,
   type SessionId,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionHeaderMeta } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface, SessionHeaderMeta } from '@hdemirbass/dsh-session'
+import SessionStore from '@hdemirbass/dsh-session-store'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
 import SessionPersistence, {
   SessionAlreadyExistsError,
   SessionHandleClosedError,
@@ -25,7 +25,7 @@ import SessionPersistence, {
   type SessionAccess,
   type SessionHandle,
   type SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@hdemirbass/dsh-session-persistence'
 import MessageFeedbackService, {
   type MessageFeedbackDeleteRequest,
   type MessageFeedbackDeleteResult,

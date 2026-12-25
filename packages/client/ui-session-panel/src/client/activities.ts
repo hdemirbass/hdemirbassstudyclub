@@ -3,8 +3,8 @@
  * report the work of a Session, and the Session island the panel's header
  * toggle draws from the work that is ongoing.
  */
-import { shallowEqual, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { shallowEqual, type ObservableSnapshot } from '@hdemirbass/dsh-client-store'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
 import type { SectionSource } from './sections.ts'
 import type { SessionIsland, SessionIslandPart } from './slots.ts'
 

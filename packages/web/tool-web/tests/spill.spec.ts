@@ -6,34 +6,34 @@
  * tool-specific spill code, and the model-facing text changes ONLY by the
  * deliberate spill notice (the full formatted result lands in the spill file).
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { executeToolFixture } from '@hdemirbass/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { AddressInfo } from 'node:net'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { estimateContent } from '@deepseek-ai/dsh-token-meter/estimate'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
+import { Context } from '@hdemirbass/cordis'
+import { estimateContent } from '@hdemirbass/dsh-token-meter/estimate'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { ToolCallId } from '@hdemirbass/dsh-llm/types'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime from '@hdemirbass/dsh-tools'
+import { ToolStep } from '@hdemirbass/dsh-tools/pipeline'
+import type { ToolExecution } from '@hdemirbass/dsh-tools'
+import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@hdemirbass/dsh-agent'
 
 const testToolSignal = new AbortController().signal
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as WebFetchLocal from '@deepseek-ai/dsh-web-fetch-http'
-import LocalSpillStore from '@deepseek-ai/dsh-spill-local'
-import * as SpillPolicy from '@deepseek-ai/dsh-spill-policy'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
+import WebRuntime from '@hdemirbass/dsh-web'
+import * as WebFetchLocal from '@hdemirbass/dsh-web-fetch-http'
+import LocalSpillStore from '@hdemirbass/dsh-spill-local'
+import * as SpillPolicy from '@hdemirbass/dsh-spill-policy'
+import * as ToolWeb from '@hdemirbass/dsh-tool-web'
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void
 

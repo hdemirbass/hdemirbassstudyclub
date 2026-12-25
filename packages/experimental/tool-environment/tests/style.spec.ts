@@ -1,19 +1,19 @@
 /** The environment styles over a native root's entries, and definition copying. */
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { defineTool, type ToolEnvironmentId, type ToolDefinition, type ToolExecutionInput } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import { Context } from '@hdemirbass/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { ToolCallId } from '@hdemirbass/dsh-llm'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { defineTool, type ToolEnvironmentId, type ToolDefinition, type ToolExecutionInput } from '@hdemirbass/dsh-tools'
+import { NativeToolRegistry } from '@hdemirbass/dsh-tools/pipeline'
 import { copyDefinition, EnvironmentToolRegistry } from '../src/style.ts'
 import { SwitchStyle } from '../src/switch-style.ts'
 import { ParameterStyle } from '../src/parameter-style.ts'
 import { PrefixStyle } from '../src/prefix-style.ts'
 import { EnvironmentAliases } from '../src/aliases.ts'
-import type { EnvironmentHandle } from '@deepseek-ai/dsh-environment'
+import type { EnvironmentHandle } from '@hdemirbass/dsh-environment'
 
 const tool = (name: string, environment?: 'bound' | 'explicit' | 'independent'): ToolDefinition => defineTool({
   name, description: name, parameters: {}, ...environment === undefined ? {} : { environment },

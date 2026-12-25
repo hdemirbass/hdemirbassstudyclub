@@ -1,20 +1,20 @@
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SurfaceIntent } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import SessionStore, { Session as SessionClass } from '@deepseek-ai/dsh-session-store'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
-import { subagentIdentityProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/projection.ts'
+import { Context } from '@hdemirbass/cordis'
+import { createLiveSession, MemorySessionDataService } from '@hdemirbass/dsh-agent-loop-testkit'
+import { createScope } from '@hdemirbass/dsh-scope'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@hdemirbass/dsh-session'
+import type { Session, SessionEvent, SessionHeader, SurfaceIntent } from '@hdemirbass/dsh-session'
+import { ArraySessionData } from '@hdemirbass/dsh-session-data'
+import SessionStore, { Session as SessionClass } from '@hdemirbass/dsh-session-store'
+import type { SessionObservation } from '@hdemirbass/dsh-session-query'
+import { snapshotSubagentDescriptor } from '@hdemirbass/dsh-subagent'
+import { subagentIdentityProjectionDefinition } from '@hdemirbass/dsh-subagent/src/projection.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HistoryController } from '../src/history/controller.ts'
 import { WebController } from '../src/web/controller.ts'
 import {
   attachStoredSession, installSessionReadTestServices, mountTestPersistence, observationData, storeSession, testSessionPersistence,
 } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const signal = (): AbortSignal => new AbortController().signal
 

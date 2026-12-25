@@ -90,9 +90,9 @@ describe('Desktop study runtime integration', () => {
         throw new Error(`Desktop Host plugin inventory failed: ${inventoryEnvelope.result.error.code}: ${inventoryEnvelope.result.error.message}`)
       }
       for (const moduleName of [
-        '@deepseek-ai/dsh-study-stage', '@deepseek-ai/dsh-client-ui-study-stage', '@deepseek-ai/dsh-voice-tutor',
-        '@deepseek-ai/dsh-exam-engine', '@deepseek-ai/dsh-client-ui-exam-engine',
-        '@deepseek-ai/dsh-action-cards', '@deepseek-ai/dsh-client-ui-action-cards',
+        '@hdemirbass/dsh-study-stage', '@hdemirbass/dsh-client-ui-study-stage', '@hdemirbass/dsh-voice-tutor',
+        '@hdemirbass/dsh-exam-engine', '@hdemirbass/dsh-client-ui-exam-engine',
+        '@hdemirbass/dsh-action-cards', '@hdemirbass/dsh-client-ui-action-cards',
       ]) {
         expect(inventoryEnvelope.result.value.find(row => row.moduleName === moduleName)).toMatchObject({
           enabled: true, fiberPhase: 'active',
@@ -112,8 +112,8 @@ describe('Desktop study runtime integration', () => {
       if (graphInjection === undefined) throw new Error('Desktop Host did not publish the client boot graph')
       const clientIds = (graphInjection.value as { entries: readonly { id: string }[] }).entries.map(row => row.id)
       for (const packageName of [
-        '@deepseek-ai/dsh-client-ui-study-stage', '@deepseek-ai/dsh-client-ui-exam-engine',
-        '@deepseek-ai/dsh-voice-tutor',
+        '@hdemirbass/dsh-client-ui-study-stage', '@hdemirbass/dsh-client-ui-exam-engine',
+        '@hdemirbass/dsh-voice-tutor',
       ]) expect(clientIds).toContain(packageName)
 
       if (canRun && hasDisplay) {

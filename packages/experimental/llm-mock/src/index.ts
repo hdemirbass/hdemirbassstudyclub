@@ -2,10 +2,10 @@
  * Keyless mock model route: registers provider `mock` with one model `mock`, whose every call streams the
  * configured reply as one text block and stops. It makes no network request and reads no credential.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelInfo, LlmProviderInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import { LlmAdapter } from '@hdemirbass/dsh-llm'
+import type { GenerateOptions, LlmModelInfo, LlmProviderInfo, StreamChunk } from '@hdemirbass/dsh-llm'
 
 export const name = 'llm-mock'
 export const inject = ['llm']

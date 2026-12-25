@@ -1,6 +1,6 @@
 /** Permanent-deletion confirmation for a Session: the destructive second step after the `...` menu. */
 import { useCallback, useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Modal } from '@hdemirbass/dsh-client-ui-primitives/client'
 import type {
   SessionDeleteConfirmInjected, SessionDeleteConfirmProps, SessionDeleteConfirmRequest,
 } from '../contract/slots.ts'

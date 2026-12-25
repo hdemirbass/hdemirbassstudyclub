@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis",
+  "name": "@hdemirbass/cordis",
   "description": "Meta-Framework for Modern JavaScript Applications",
   "version": "4.2.0-alpha.3",
   "publishConfig": {
@@ -33,19 +33,19 @@
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~"
+    "@hdemirbass/cordis-plugin-include": "workspace:~",
+    "@hdemirbass/cordis-plugin-loader": "workspace:~"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/cordis-plugin-include": {
+    "@hdemirbass/cordis-plugin-include": {
       "optional": true
     },
-    "@deepseek-ai/cordis-plugin-loader": {
+    "@hdemirbass/cordis-plugin-loader": {
       "optional": true
     }
   },
   "dependencies": {
     "@standard-schema/spec": "^1.1.0",
-    "@deepseek-ai/cosmokit": "workspace:~"
+    "@hdemirbass/cosmokit": "workspace:~"
   }
 }

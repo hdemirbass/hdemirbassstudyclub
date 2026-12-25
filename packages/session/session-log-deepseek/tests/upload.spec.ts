@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
+import { Context, LoggerLevel } from '@hdemirbass/cordis'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
@@ -7,19 +7,19 @@ import {
   SessionSeq,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { LiveSessionOptions } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import { createSessionFormatCatalogWithChildren } from '@deepseek-ai/dsh-session-format-catalog'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { createDeveloperMessage, createAssistantMessage, createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@hdemirbass/dsh-session'
+import type { Session as SessionInterface } from '@hdemirbass/dsh-session'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@hdemirbass/dsh-agent-loop-testkit'
+import type { LiveSessionOptions } from '@hdemirbass/dsh-agent-loop-testkit'
+import SessionStore, { type Session } from '@hdemirbass/dsh-session-store'
+import { createSessionFormatCatalogWithChildren } from '@hdemirbass/dsh-session-format-catalog'
+import DeepSeekLlmApiExtensionRegistry from '@hdemirbass/dsh-deepseek-llm-api-extensions'
+import { createDeveloperMessage, createAssistantMessage, createSystemMessage, createUserMessage } from '@hdemirbass/dsh-llm'
+import type { JsonValue } from '@hdemirbass/dsh-util-values'
 import * as SessionLogDeepSeek from '../src/index.ts'
 import { osName } from '../src/environment.ts'
 import type { DeepSeekSessionLogExtension, DeepSeekSessionLogWireEvent, DeepSeekSessionLogWireSurfaceOp } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 const contexts: Context[] = []
 const endpoint = { hostname: 'api.deepseek.com', signal: new AbortController().signal }

@@ -6,16 +6,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-exam-engine/remote'
+import { MarkdownText } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { ConvViewProps } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { InjectFace, PropsLocale } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { TypertClientRemote } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-exam-engine/remote'
 import type {
   ExamCategory, ExamPack, ExamQuestion, ExamStorageKind, Flashcard, LibraryExamSummary, ListExamLibraryResponse,
   ListStudySheetsResponse, PdfExamRecord, PracticeState, ReviewGrade, StudySheetRecord, UploadExamPdfResponse,
   UploadStudySheetResponse,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import type { ExamEngineKey } from './locales.ts'
 import {
   bytesToBase64, categoryLabelKey, DAILY_FLASHCARD_GOAL, examOriginForRow, filterFlashcards, filterLibraryRows,

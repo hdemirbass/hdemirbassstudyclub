@@ -1,12 +1,12 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import * as nativeCommand from '@deepseek-ai/dsh-native-command'
-import { Context } from '@deepseek-ai/cordis'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
+import * as nativeCommand from '@hdemirbass/dsh-native-command'
+import { Context } from '@hdemirbass/cordis'
+import type { FsTarget } from '@hdemirbass/dsh-fs'
+import FsLocal from '@hdemirbass/dsh-fs-local'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { remoteErrorOf } from '@hdemirbass/dsh-typert-protocol'
 import { DesktopFiles, type DesktopFileIntegrations } from '../src/desktop-files.ts'
 
 async function context(cwd?: string): Promise<Context> {

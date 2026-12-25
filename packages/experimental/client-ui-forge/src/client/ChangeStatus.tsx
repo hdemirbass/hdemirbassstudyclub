@@ -4,9 +4,9 @@
  */
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ChangeRequestSnapshot } from '@deepseek-ai/dsh-experimental-forge/types'
+import { Tooltip } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { PropsLocale } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { ChangeRequestSnapshot } from '@hdemirbass/dsh-experimental-forge/types'
 import { ChecksMark } from './ChangeRequestCard.tsx'
 import type { NS } from './locales.ts'
 import { useMinuteClock } from './minute-clock.ts'

@@ -6,9 +6,9 @@
  * `http/fetch` hook, so nothing leaves the process.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori, Status, type WebSocket } from '@deepseek-ai/cordis-plugin-im-core'
+import { Context } from '@hdemirbass/cordis'
+import Http from '@hdemirbass/cordis-plugin-http'
+import { Satori, Status, type WebSocket } from '@hdemirbass/cordis-plugin-im-core'
 import LarkBot, {
   Config,
   cardActionSession,
@@ -18,7 +18,7 @@ import LarkBot, {
   parseEventEnvelope,
   WsClient,
   type LarkConfig,
-} from '@deepseek-ai/cordis-plugin-im-adapter-lark'
+} from '@hdemirbass/cordis-plugin-im-adapter-lark'
 
 /** One protobuf frame as the platform sends it. */
 interface RawFrame {

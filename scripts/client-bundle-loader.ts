@@ -21,9 +21,9 @@ interface BundleTarget {
 
 const ROOT = resolve(import.meta.dirname, '..')
 const TARGETS: readonly BundleTarget[] = [
-  { id: '@deepseek-ai/dsh-client-ui-study-stage', packageDirectory: 'packages/client/ui-study-stage' },
-  { id: '@deepseek-ai/dsh-client-ui-exam-engine', packageDirectory: 'packages/client/ui-exam-engine' },
-  { id: '@deepseek-ai/dsh-voice-tutor', packageDirectory: 'packages/study/voice-tutor' },
+  { id: '@hdemirbass/dsh-client-ui-study-stage', packageDirectory: 'packages/client/ui-study-stage' },
+  { id: '@hdemirbass/dsh-client-ui-exam-engine', packageDirectory: 'packages/client/ui-exam-engine' },
+  { id: '@hdemirbass/dsh-voice-tutor', packageDirectory: 'packages/study/voice-tutor' },
 ]
 const IGNORED_DIRECTORIES = new Set(['.git', '.next', 'coverage', 'dist', 'lib', 'node_modules', 'out', 'target', 'tests', 'fixtures'])
 

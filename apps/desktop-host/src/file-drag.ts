@@ -1,11 +1,11 @@
 /** Resolve desktop-only file references through the active Host filesystem and Session. */
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-workspace-files'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { Context } from '@hdemirbass/cordis'
+import type {} from '@hdemirbass/dsh-api-workspace-files'
+import type { FsTarget } from '@hdemirbass/dsh-fs'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import type {} from '@hdemirbass/dsh-working-directory'
+import { parseFileAddress } from '@hdemirbass/dsh-util-workspace-path'
 
 /** Private Host-to-main answer; never exposed to renderer JavaScript. */
 export interface LocalDragResource {

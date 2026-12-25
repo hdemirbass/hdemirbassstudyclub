@@ -1,11 +1,11 @@
 /** Live plugin Config discovery projected from the running Loader tree. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Entry } from '@deepseek-ai/cordis-plugin-loader'
+import type { Context } from '@hdemirbass/cordis'
+import type { Entry } from '@hdemirbass/cordis-plugin-loader'
 // Declares `Context.pluginPackages`, the profile package lookup that resolves an entry's package directory.
-import { createConfigProjector, isNativeConfigSchema, LOADER_EXPRESSION_SCHEMA, type NativeConfigSchema } from '@deepseek-ai/dsh-app-boot'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import { createConfigProjector, isNativeConfigSchema, LOADER_EXPRESSION_SCHEMA, type NativeConfigSchema } from '@hdemirbass/dsh-app-boot'
+import type { JsonValue } from '@hdemirbass/dsh-util-values'
+import { ToolArgsError, ToolContextUnavailableError } from '@hdemirbass/dsh-tools'
 import { InspectError } from './inspect-registry.ts'
 
 /**

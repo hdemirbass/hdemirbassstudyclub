@@ -6,14 +6,14 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { MergeRequest } from '@deepseek-ai/dsh-experimental-forge/types'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type { PanelFoldProps } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { RemoteHostFacts } from '@hdemirbass/dsh-api-remotes/client'
+import type { MergeRequest } from '@hdemirbass/dsh-experimental-forge/types'
+import { createSnapshotStore } from '@hdemirbass/dsh-client-store'
+import { bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks } from '@hdemirbass/dsh-client-test-runtime'
+import type { ContextMenuTarget } from '@hdemirbass/dsh-client-ui-context-menu/client'
+import type { PanelFoldProps } from '@hdemirbass/dsh-client-ui-session-panel/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import { brandString } from '@hdemirbass/dsh-brand'
 import {
   ChangeRequestsActions, ChangeRequestsSection, type ChangeRequestsActionsProps, type ChangeRequestsSectionProps,
 } from '../src/client/ChangeRequestsSection.tsx'

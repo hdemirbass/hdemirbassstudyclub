@@ -1,5 +1,5 @@
 /** One shell-owned global directory subscription shared by General Settings. */
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@hdemirbass/dsh-client-store'
 import type { DesktopWorkspaceRootBridge, DesktopWorkspaceRootChangeResult, DesktopWorkspaceRootState } from '../types.ts'
 
 /** Shell state and pending native picker operation. */

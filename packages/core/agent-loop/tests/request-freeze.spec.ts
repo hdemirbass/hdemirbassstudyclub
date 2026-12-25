@@ -1,19 +1,19 @@
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
+import { modelSelectionProjectionDefinition } from '@hdemirbass/dsh-agent'
 /** Request immutability through the real loop, including adopted restore graphs. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import * as values from '@deepseek-ai/dsh-util-values'
+import { Context } from '@hdemirbass/cordis'
+import AgentLoop from '@hdemirbass/dsh-agent-loop'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies, replaySessionFixture } from '@hdemirbass/dsh-agent-loop-testkit'
+import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@hdemirbass/dsh-llm'
+import type { GenerateOptions, ToolSchema } from '@hdemirbass/dsh-llm'
+import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@hdemirbass/dsh-session'
+import * as values from '@hdemirbass/dsh-util-values'
 import { inboxProjectionDefinition } from '../src/inbox.ts'
 import { ReactLoopAgent } from '../src/agent.ts'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@hdemirbass/dsh-brand'
 
 /** An isolated child of `ctx` whose Memory-backed `sessionData` serves unpublished fixtures; `ctx`'s own provider is untouched. */
 async function memoryFixtureContext(ctx: Context): Promise<Context> {

@@ -1,8 +1,8 @@
 /** Node PTC process invalidation after a committed Session file-policy change. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type { Context } from '@hdemirbass/cordis'
+import type { SessionId } from '@hdemirbass/dsh-session'
+import type { SandboxExecutionPolicy, SandboxMode } from '@hdemirbass/dsh-sandbox'
+import type {} from '@hdemirbass/dsh-sandbox-policy'
 
 interface Process {
   sessionId: SessionId

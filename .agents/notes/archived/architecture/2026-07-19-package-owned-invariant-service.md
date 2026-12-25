@@ -60,10 +60,10 @@ The former functional-plugin entry point and one-argument `InvariantError` const
 
 | Companion entry | Registration name | Owned checks |
 |---|---|---|
-| `@deepseek-ai/dsh-session/invariant` | `@deepseek-ai/dsh-session` | session sequence, turn/step enclosure, and same-step call/result trace |
-| `@deepseek-ai/dsh-agent/invariant` | `@deepseek-ai/dsh-agent` | agent-status transitions |
-| `@deepseek-ai/dsh-scope/invariant` | `@deepseek-ai/dsh-scope` | scoped-event carrier presence and subject consistency |
-| `@deepseek-ai/dsh-agent-loop/invariant` | `@deepseek-ai/dsh-agent-loop` | model-request reconstruction |
+| `@hdemirbass/dsh-session/invariant` | `@hdemirbass/dsh-session` | session sequence, turn/step enclosure, and same-step call/result trace |
+| `@hdemirbass/dsh-agent/invariant` | `@hdemirbass/dsh-agent` | agent-status transitions |
+| `@hdemirbass/dsh-scope/invariant` | `@hdemirbass/dsh-scope` | scoped-event carrier presence and subject consistency |
+| `@hdemirbass/dsh-agent-loop/invariant` | `@hdemirbass/dsh-agent-loop` | model-request reconstruction |
 
 These four owners supplied the initial stateful checks. Later owners add companions for real event or mutable-data relationships, while packages without one omit the companion and document why. Every published companion is a separately bundled `./invariant` export with its own declarations and Loader-safe namespace plugin shape.
 

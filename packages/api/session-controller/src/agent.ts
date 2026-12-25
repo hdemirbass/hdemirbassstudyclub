@@ -1,18 +1,18 @@
 /** Agent activation, composition, and initial model route owned by API Session. */
 
-import type {} from '@deepseek-ai/dsh-fs'
+import type {} from '@hdemirbass/dsh-fs'
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentOptions, AgentSetup } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-typert-registry'
+import type { Context } from '@hdemirbass/cordis'
+import type { Agent, AgentOptions, AgentSetup } from '@hdemirbass/dsh-agent'
+import type {} from '@hdemirbass/dsh-agent-default-model'
+import { installModelSelection } from '@hdemirbass/dsh-agent'
+import type {} from '@hdemirbass/dsh-agent-preset-registry'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { Session, SessionId } from '@hdemirbass/dsh-session'
+import { SessionQueryError, type SessionObservation } from '@hdemirbass/dsh-session-query'
+import { RemoteError, remoteErrorOf } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-typert-registry'
 
 /** Cold Session identity absent from persistence. */
 export class ApiSessionNotFound extends Error {}

@@ -5,16 +5,16 @@
  */
 
 import { isAbsolute } from 'node:path'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type { EnvironmentRegistry } from '@deepseek-ai/dsh-environment'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import { Service, type Context } from '@hdemirbass/cordis'
+import type { EnvironmentRegistry } from '@hdemirbass/dsh-environment'
+import { HarnessError } from '@hdemirbass/dsh-llm'
+import type { Session } from '@hdemirbass/dsh-session'
+import type { WorkingDirectoryService } from '@hdemirbass/dsh-working-directory'
 import type { EnvironmentAliases } from './aliases.ts'
 import type { DirectoryRunner } from './change-host.ts'
 import type { EnvironmentSelection } from './selection.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     toolEnvironments: ToolEnvironmentService
   }

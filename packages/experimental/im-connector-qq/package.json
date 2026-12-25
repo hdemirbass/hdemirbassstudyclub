@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-im-connector-qq",
+  "name": "@hdemirbass/dsh-im-connector-qq",
   "description": "QQ official bots for the IM connector: the qq platform, QR-code bot binding and credential checks",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-im-connector": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-http": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/dsh-im-connector": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-im-connector": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/cordis-plugin-http": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@hdemirbass/cordis-plugin-im-core": "workspace:~",
+    "@hdemirbass/dsh-authorization": "workspace:*",
+    "@hdemirbass/dsh-credentials": "workspace:*",
+    "@hdemirbass/dsh-im": "workspace:*",
+    "@hdemirbass/dsh-im-connector": "workspace:*",
+    "@hdemirbass/dsh-storage-domain": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@hdemirbass/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

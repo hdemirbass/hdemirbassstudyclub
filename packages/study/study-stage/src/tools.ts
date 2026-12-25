@@ -1,7 +1,7 @@
 /** Structured, session-local actions emitted into tool/result for the Study Stage UI to consume. */
-import type { Context } from '@deepseek-ai/cordis'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { InferArgs, ParameterSchemaSpec } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@hdemirbass/cordis'
+import { defineTool } from '@hdemirbass/dsh-tools'
+import type { InferArgs, ParameterSchemaSpec } from '@hdemirbass/dsh-tools'
 
 type WhiteboardPoint = { readonly x: number; readonly y: number }
 type StudyCommand =

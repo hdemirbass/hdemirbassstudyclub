@@ -4,9 +4,9 @@
  * spelling and mixed spellings.
  */
 import { expect, it } from 'vitest'
-import { resolveSlotLabel, type SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { resolveSlotLabel, type SlotMap } from '@hdemirbass/dsh-client-ui-slots/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@hdemirbass/dsh-client-ui-slots/client' {
   interface SlotMap {
     'augmentation.client': { kind: 'single'; scope: 'root' }
   }

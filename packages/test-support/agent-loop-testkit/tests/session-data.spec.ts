@@ -1,11 +1,11 @@
 /** Non-durable SessionData for AgentLoop tests, and the persisted service the prerequisites mount. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import { Context } from '@hdemirbass/cordis'
+import { brandString } from '@hdemirbass/dsh-brand'
+import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@hdemirbass/dsh-session'
+import type { SessionEvent, SessionId } from '@hdemirbass/dsh-session'
+import { SessionPersistenceNotFoundError } from '@hdemirbass/dsh-session-persistence'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import { Session } from '@hdemirbass/dsh-session-store'
 import { describe, expect, it } from 'vitest'
 import { MemorySessionDataService, mountAgentLoopTestDependencies } from '../src/index.ts'
 

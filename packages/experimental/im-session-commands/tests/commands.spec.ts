@@ -3,11 +3,11 @@
  * `/status`, `/help`, dsh command passthrough, permissions, locale and the redelivery contract of the core waterfall.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { h, normalize } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@deepseek-ai/dsh-im/src/api.ts'
-import { ImChatKey, ImMessageKey, ImSourceId } from '@deepseek-ai/dsh-im/src/api.ts'
+import { Context } from '@hdemirbass/cordis'
+import { h, normalize } from '@hdemirbass/cordis-plugin-im-core'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@hdemirbass/dsh-im/src/api.ts'
+import { ImChatKey, ImMessageKey, ImSourceId } from '@hdemirbass/dsh-im/src/api.ts'
 import { BY } from '../src/commands.ts'
 import { Config } from '../src/config.ts'
 import * as sessionCommandsPlugin from '../src/index.ts'

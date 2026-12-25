@@ -4,20 +4,20 @@
  * removed checkout.
  */
 
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import * as sandboxPolicyGit from '@deepseek-ai/dsh-sandbox-policy-git'
-import type {} from '@deepseek-ai/dsh-settings'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Context, Service, type Volatile } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
+import type { Agent } from '@hdemirbass/dsh-agent'
+import type {} from '@hdemirbass/dsh-fs'
+import type { SandboxExecutionPolicy } from '@hdemirbass/dsh-sandbox'
+import type {} from '@hdemirbass/dsh-sandbox-policy'
+import * as sandboxPolicyGit from '@hdemirbass/dsh-sandbox-policy-git'
+import type {} from '@hdemirbass/dsh-settings'
+import { appendPluginRecord } from '@hdemirbass/dsh-session-store'
+import type { Session, SessionId } from '@hdemirbass/dsh-session'
+import type { ProjectionHandle } from '@hdemirbass/dsh-session-projection'
+import type {} from '@hdemirbass/dsh-working-directory'
+import { HarnessError } from '@hdemirbass/dsh-error'
+import { MAX_TIMER_DELAY_MS } from '@hdemirbass/dsh-timeout'
 import { within, WorktreeReclamation } from './archive.ts'
 import { WorktreeError } from './error.ts'
 import { PREPARE_DIRECTORY } from './directory.ts'
@@ -81,7 +81,7 @@ const REMOTE_REFS = 'refs/remotes/'
 /** Runs one confined Git command; output with an exit code outside `allowedExitCodes` throws. */
 type GitRun = (directory: string, args: string[], allowedExitCodes?: number[], env?: NodeJS.ProcessEnv) => ReturnType<typeof runCommand>
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     worktrees: WorktreeService
   }

@@ -5,34 +5,34 @@
  * commit + image-block rendering, attachment admission failures, and the
  * regression that `read` keeps its text-only contract.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@hdemirbass/dsh-session-data-persisted'
+import SessionProjectionRegistry from '@hdemirbass/dsh-session-projection'
+import { ToolExecutionPipeline } from '@hdemirbass/dsh-tools/pipeline'
+import { executeToolFixture, executeModelToolFixture } from '@hdemirbass/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@hdemirbass/dsh-tool-registry-native'
+import * as PtcToolRegistry from '@hdemirbass/dsh-tool-registry-ptc'
+import { provideWorkingDirectoryFixture } from '@hdemirbass/dsh-agent-loop-testkit'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { PtcImage, PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcRunRequest, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import { type ToolCallId, LlmAdapter, LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, Message, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import type { PostToolDecision } from '@deepseek-ai/dsh-tools'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import { AttachmentError, type AttachmentId, AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@hdemirbass/cordis'
+import { PtcImage, PtcRuntime } from '@hdemirbass/dsh-ptc-runtime'
+import type { PtcRunRequest, PtcRunResult } from '@hdemirbass/dsh-ptc-runtime'
+import { type ToolCallId, LlmAdapter, LlmRuntime } from '@hdemirbass/dsh-llm'
+import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, Message, StreamChunk } from '@hdemirbass/dsh-llm'
+import SystemPrompt from '@hdemirbass/dsh-system-prompt'
+import ToolRuntime, { RUN_CODE_NAME } from '@hdemirbass/dsh-tools'
+import type { PostToolDecision } from '@hdemirbass/dsh-tools'
+import LocalFileSystem from '@hdemirbass/dsh-fs-local'
+import * as FsPolicy from '@hdemirbass/dsh-fs-observation-policy'
+import LocalAttachmentStore from '@hdemirbass/dsh-attachment-local'
+import { AttachmentError, type AttachmentId, AttachmentStore } from '@hdemirbass/dsh-attachment'
+import { FsError } from '@hdemirbass/dsh-fs'
+import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@hdemirbass/dsh-attachment'
+import * as ToolFs from '@hdemirbass/dsh-tool-fs'
+import { brandString } from '@hdemirbass/dsh-brand'
 import { buildHost, callIn, mountEnvironment } from './environment-daemon.ts'
 import { CallFileSelection } from '../src/environment.ts'
 import {
@@ -82,7 +82,7 @@ class CatalogAdapter extends LlmAdapter {
 
 /** In-process PTC mode seam fake that invokes the real registry bindings. */
 class FakeRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@hdemirbass/dsh-ptc-runtime').PtcRunRequest): import('@hdemirbass/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language = 'typescript'
   readonly isolation = 'fake'

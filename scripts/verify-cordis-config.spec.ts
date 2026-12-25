@@ -46,7 +46,7 @@ describe('source-plane resolution of configured packages', () => {
 describe('verify-cordis-config metadata expressions', () => {
   it('accepts a disabled !!js expression', () => {
     const problems = metadataExpressionErrors(
-      { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash', disabled: { __jsExpr: "process.platform === 'win32'" } },
+      { id: 'tool-bash', name: '@hdemirbass/dsh-tool-bash', disabled: { __jsExpr: "process.platform === 'win32'" } },
       '[0]',
     )
     expect(problems).toEqual([])
@@ -77,11 +77,11 @@ describe('verify-cordis-config metadata expressions', () => {
 describe('workspace Bundle discovery and product dependency closures', () => {
   it('allows scoped executors on both planes while retaining other plugin rows', () => {
     expect([...exclusivePlaneRowIds([{ insert: [
-      { id: 'native', name: '@deepseek-ai/dsh-tool-registry-native' },
-      { id: 'ptc', name: '@deepseek-ai/dsh-tool-registry-ptc' },
-      { id: 'tools', name: '@deepseek-ai/dsh-tools' },
+      { id: 'native', name: '@hdemirbass/dsh-tool-registry-native' },
+      { id: 'ptc', name: '@hdemirbass/dsh-tool-registry-ptc' },
+      { id: 'tools', name: '@hdemirbass/dsh-tools' },
       { id: 'group', name: 'cordis:group', group: true, config: [
-        { id: 'tool-registry-ptc', name: '@deepseek-ai/dsh-tool-fs' },
+        { id: 'tool-registry-ptc', name: '@hdemirbass/dsh-tool-fs' },
       ] },
     ] }])]).toEqual(['tools', 'group', 'tool-registry-ptc'])
   })

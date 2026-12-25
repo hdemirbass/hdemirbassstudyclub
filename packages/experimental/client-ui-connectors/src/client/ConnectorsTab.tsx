@@ -3,10 +3,10 @@
  * with an Install action or its enable switch, above the custom servers section.
  */
 import { useCallback, useEffect, type ReactNode } from 'react'
-import { Button, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { Button, Switch } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, Translate } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { PluginTabProps } from '@hdemirbass/dsh-client-ui-plugin-manager/client'
+import { assertNever } from '@hdemirbass/dsh-util-values'
 import dingtalk from './assets/dingtalk.svg'
 import feishu from './assets/feishu.svg'
 import linear from './assets/linear.svg'

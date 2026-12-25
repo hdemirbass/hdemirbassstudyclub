@@ -5,13 +5,13 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-exam-engine/remote'
+import type { ConvViewProps } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { TypertClientRemote } from '@hdemirbass/dsh-typert-protocol'
+import type {} from '@hdemirbass/dsh-exam-engine/remote'
 import type {
   ExamCategory, ExamOrigin, ExamStorageKind, LibraryExamSummary, PdfExamConfig, PdfExamProgress, PdfExamRecord,
   PdfExamResult, PracticeState,
-} from '@deepseek-ai/dsh-exam-engine/types'
+} from '@hdemirbass/dsh-exam-engine/types'
 import type { ExamEngineKey } from './locales.ts'
 import {
   choiceLetters, choiceRangeLabel, clampDurationMinutes, clampQuestionCount, countAnswered, DEFAULT_DURATION_MINUTES,

@@ -1,9 +1,9 @@
 /** One reconnecting mirror of the Host's read-aloud availability and voices, shared by every control. */
-import type { Context } from '@deepseek-ai/cordis'
-import { RemoteStreamCarrierError } from '@deepseek-ai/dsh-api-gateway/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ReadAloudStatus } from '@deepseek-ai/dsh-read-aloud/types'
-import type {} from '@deepseek-ai/dsh-read-aloud/remote'
+import type { Context } from '@hdemirbass/cordis'
+import { RemoteStreamCarrierError } from '@hdemirbass/dsh-api-gateway/client'
+import { createSnapshotStore, type SnapshotStore } from '@hdemirbass/dsh-client-store'
+import type { ReadAloudStatus } from '@hdemirbass/dsh-read-aloud/types'
+import type {} from '@hdemirbass/dsh-read-aloud/remote'
 
 /** The Host's latest status; `unavailable` without voices until the first report and while the stream is down. */
 export type StatusStore = SnapshotStore<ReadAloudStatus>

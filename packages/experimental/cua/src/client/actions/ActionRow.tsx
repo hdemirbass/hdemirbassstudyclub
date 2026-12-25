@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   DisclosureRow, IconCursorOutlineRegular, IconInspectOutlineRegular, IconKeyboardOutlineRegular, IconScreenshotOutlineRegular,
   IconSparkleRegular, IconWindowOutlineRegular, TextShimmer,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { MessageImageLoader, MessageImageSource } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { SnapshotStore } from '@hdemirbass/dsh-client-store'
+import type { InjectFace, PropsLocale, PropsRenderFactories } from '@hdemirbass/dsh-client-ui-slots/client'
+import type { MessageImageLoader, MessageImageSource } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type { ToolCallViewProps } from '@hdemirbass/dsh-client-ui-tool/client'
+import { assertNever } from '@hdemirbass/dsh-util-values'
 import { cuaActionModel, type CuaActionDetail, type CuaActionKind, type CuaActionModel } from './action-model.ts'
 import { keyChord, keyPlatformOf, modifiedLabel, type CuaKeyPlatform } from './key-notation.ts'
 import type { NS } from './locales.ts'

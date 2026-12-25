@@ -1,4 +1,4 @@
-import type { PdfExamRecord } from '@deepseek-ai/dsh-exam-engine/types'
+import type { PdfExamRecord } from '@hdemirbass/dsh-exam-engine/types'
 import type { StoredPdfBlob } from '../src/client/pdf-store.ts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

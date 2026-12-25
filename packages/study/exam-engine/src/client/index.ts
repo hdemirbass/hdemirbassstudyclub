@@ -1,5 +1,5 @@
 /** This Host feature's user interface is a separate client package. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@hdemirbass/cordis'
 
 /** No client services are accessed in the Host plugin's optional client face. */
 export const inject: readonly string[] = []

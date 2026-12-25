@@ -5,9 +5,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-exam-engine/remote'
-import type { StudySheetRecord } from '@deepseek-ai/dsh-exam-engine/types'
+import type { ConvViewProps } from '@hdemirbass/dsh-client-ui-conversation/client'
+import type {} from '@hdemirbass/dsh-exam-engine/remote'
+import type { StudySheetRecord } from '@hdemirbass/dsh-exam-engine/types'
 import type { ExamEngineKey } from './locales.ts'
 import { unwrapRemote } from './pdf-model.ts'
 import { cacheSheetRecord, readStoredSheetBytes } from './pdf-store.ts'

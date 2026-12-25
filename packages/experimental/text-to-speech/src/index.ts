@@ -1,10 +1,10 @@
 /** Named speech synthesis providers with disposable registration and explicit routing. */
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service, type Volatile } from '@hdemirbass/cordis'
+import z from '@hdemirbass/schemastery'
 // Type-only: the `settings` service that persists `configure()` into this plugin's profile entry, and the Loader's
 // entry and `loader/volatile-update` merges.
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@hdemirbass/dsh-settings'
+import type {} from '@hdemirbass/cordis-plugin-loader'
 import { SpeechSynthesisError } from './failure.ts'
 import type {
   SynthesisProvider, SynthesisProviderId, SynthesisRequest, SynthesisSelectionPatch, SynthesisSnapshot, SynthesisSpec,
@@ -13,7 +13,7 @@ import type {
 export type * from './types.ts'
 export { SpeechSynthesisError } from './failure.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@hdemirbass/cordis' {
   interface Context {
     /** Experimental speech synthesis provider registry. */
     textToSpeech: TextToSpeech

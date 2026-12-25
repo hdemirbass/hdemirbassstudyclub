@@ -3,7 +3,7 @@ description: "Native frame forwarding for Host plugins: transferable channels wh
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-frame-forwarding
+# @hdemirbass/dsh-frame-forwarding
 
 English | [中文](README.zh.md)
 

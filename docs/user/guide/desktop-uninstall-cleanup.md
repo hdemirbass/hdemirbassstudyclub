@@ -27,7 +27,7 @@ On Windows, the uninstaller normally removes the two application-data directorie
 sh -c '
 rm -rf -- \
   "$HOME/.dsh" \
-  "$HOME/Library/Application Support/@deepseek-ai/dsh-desktop" \
+  "$HOME/Library/Application Support/@hdemirbass/dsh-desktop" \
   "$HOME/Library/Logs/hdemirbassstudyclub" \
   "$HOME/Library/Preferences/com.deepseek.dsh.plist" \
   "$HOME/Library/Preferences/ByHost"/com.deepseek.dsh.ShipIt.*.plist \

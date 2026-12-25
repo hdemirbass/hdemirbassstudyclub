@@ -34,7 +34,7 @@ function fixture(): string {
 }
 
 /**
- * Give the fixture's @deepseek-ai/dsh the documentation tree a complete build stages into its package directory.
+ * Give the fixture's @hdemirbass/dsh the documentation tree a complete build stages into its package directory.
  * @param root - Fixture root.
  * @param index - Whether the tree carries the generated upgrade guide index.
  */
@@ -43,19 +43,19 @@ function stagedDocumentation(root: string, index = true): void {
   if (index) write(join(root, 'apps/cli/docs/upgrade-guide/README.md'), '# Upgrade guides\n')
 }
 /**
- * Make pnpm hand the fixture's @deepseek-ai/dsh a docs tree that lacks the generated upgrade guide index.
+ * Make pnpm hand the fixture's @hdemirbass/dsh a docs tree that lacks the generated upgrade guide index.
  *
  * The release preflight requires the staged tree in the checkout; this variant exists only inside the
  * fixture's own pnpm run, which discovers `.pnpmfile.cjs` in its working directory, to exercise the
  * payload rejection of a tarball that lost part of the documented tree.
- * @param root - Fixture root; its `apps/cli` package must be named @deepseek-ai/dsh.
+ * @param root - Fixture root; its `apps/cli` package must be named @hdemirbass/dsh.
  */
 function installPackedDocsWithoutIndex(root: string): void {
   write(join(root, '.pnpmfile.cjs'), [
     "const fs = require('node:fs');",
     "const path = require('node:path');",
     'module.exports = { hooks: { beforePacking(pkg) {',
-    "  if (pkg.name !== '@deepseek-ai/dsh') return pkg;",
+    "  if (pkg.name !== '@hdemirbass/dsh') return pkg;",
     "  fs.rmSync(path.join(process.cwd(), 'apps/cli/docs'), { recursive: true, force: true });",
     "  fs.mkdirSync(path.join(process.cwd(), 'apps/cli/docs'), { recursive: true });",
     "  fs.writeFileSync(path.join(process.cwd(), 'apps/cli/docs/guide.md'), '# Guide\\n');",
@@ -227,8 +227,8 @@ describe('release pack CLI', () => {
   it('refuses the dsh family until a complete build staged the documentation', async () => {
     const root = fixture()
     packageFixture(root, 'packages/util/alpha', '@deepseek-ai/alpha')
-    packageFixture(root, 'apps/cli', '@deepseek-ai/dsh', { files: ['lib/index.js', 'src/bin.ts'] })
-    for (const name of ['subagent-claude-code', 'subagent-codex']) packageFixture(root, `packages/subagent/${name}`, `@deepseek-ai/dsh-${name}`)
+    packageFixture(root, 'apps/cli', '@hdemirbass/dsh', { files: ['lib/index.js', 'src/bin.ts'] })
+    for (const name of ['subagent-claude-code', 'subagent-codex']) packageFixture(root, `packages/subagent/${name}`, `@hdemirbass/dsh-${name}`)
     write(join(root, 'apps/cli/src/bin.ts'), 'export const bin = 1\n')
     write(join(root, 'apps/web/dist/index.html'), '<main></main>')
     writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DSH_CLIENT_COMMIT_HASH: commit }))
@@ -407,11 +407,11 @@ describe('release pack CLI', () => {
   it('validates every parallel tarball before recording the publish order', async () => {
     const root = fixture()
     packageFixture(root, 'packages/util/alpha', '@deepseek-ai/alpha')
-    packageFixture(root, 'apps/cli', '@deepseek-ai/dsh', { files: ['lib/index.js', 'src/bin.ts', 'docs'] })
+    packageFixture(root, 'apps/cli', '@hdemirbass/dsh', { files: ['lib/index.js', 'src/bin.ts', 'docs'] })
     stagedDocumentation(root)
     // pnpmfile.test-fixture installs a docs tree without the generated index while the fixture packs.
     installPackedDocsWithoutIndex(root)
-    for (const name of ['subagent-claude-code', 'subagent-codex', 'library']) packageFixture(root, `packages/subagent/${name}`, `@deepseek-ai/dsh-${name}`)
+    for (const name of ['subagent-claude-code', 'subagent-codex', 'library']) packageFixture(root, `packages/subagent/${name}`, `@hdemirbass/dsh-${name}`)
     write(join(root, 'apps/cli/src/bin.ts'), 'export const bin = 1\n')
     write(join(root, 'apps/web/dist/index.html'), '<main></main>')
     writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DSH_CLIENT_COMMIT_HASH: commit }))
@@ -420,7 +420,7 @@ describe('release pack CLI', () => {
 
     // The installed entry validates last: every member tarball exists before its payload is rejected.
     expect(result.status, result.stderr).not.toBe(0)
-    expect(result.stderr).toContain('@deepseek-ai/dsh packed no upgrade guide index')
+    expect(result.stderr).toContain('@hdemirbass/dsh packed no upgrade guide index')
     expect(readdirSync(join(root, 'packed')).filter(name => name.endsWith('.tgz')).sort()).toHaveLength(5)
     expect(existsSync(join(root, 'packed', PUBLISH_ORDER_FILE))).toBe(false)
   })

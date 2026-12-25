@@ -1,7 +1,7 @@
 /** General Settings toggle for developer-facing technical details. */
 
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
+import { Switch } from '@hdemirbass/dsh-client-ui-primitives/client'
 import type { PerformanceUsageMode } from '../../chat-settings.ts'
 import type { PerformanceUsageInjected } from '../contract/slots.ts'
 import { TechnicalDetailsRow } from './TechnicalDetailsRow.tsx'

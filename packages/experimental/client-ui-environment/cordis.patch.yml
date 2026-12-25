@@ -3,10 +3,10 @@
 # that select one. tool-environment keeps allowHostSwitch at its default, false, so the model has no change_host tool.
 - insert:
     - id: environment
-      name: '@deepseek-ai/dsh-environment'
+      name: '@hdemirbass/dsh-environment'
     - id: environment-ssh-config
-      name: '@deepseek-ai/dsh-environment-ssh-config'
+      name: '@hdemirbass/dsh-environment-ssh-config'
     - id: tool-environment
-      name: '@deepseek-ai/dsh-tool-environment'
+      name: '@hdemirbass/dsh-tool-environment'
     - id: client-ui-environment
-      name: '@deepseek-ai/dsh-client-ui-environment'
+      name: '@hdemirbass/dsh-client-ui-environment'

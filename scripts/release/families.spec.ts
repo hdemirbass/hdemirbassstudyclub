@@ -50,93 +50,93 @@ describe('release families', () => {
     expect(members
       .filter(member => member.directory.startsWith('packages/experimental/'))
       .map(member => member.name)).toEqual([
-      '@deepseek-ai/dsh-experimental-api-speech-to-text',
-      '@deepseek-ai/dsh-experimental-auto-review',
-      '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-      '@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp',
-      '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp',
-      '@deepseek-ai/dsh-experimental-browser-use-runtime',
-      '@deepseek-ai/dsh-experimental-browser-use-stagehand-native',
-      '@deepseek-ai/dsh-experimental-claude-code-mods',
-      '@deepseek-ai/dsh-experimental-client-ui-claude-code-mods',
-      '@deepseek-ai/dsh-client-ui-connectors',
-      '@deepseek-ai/dsh-experimental-client-ui-cot-translation',
-      '@deepseek-ai/dsh-client-ui-environment',
-      '@deepseek-ai/dsh-experimental-client-ui-forge',
-      '@deepseek-ai/dsh-client-ui-im-connector',
-      '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
-      '@deepseek-ai/dsh-client-ui-read-aloud',
-      '@deepseek-ai/dsh-client-ui-sidechat',
-      '@deepseek-ai/dsh-experimental-client-ui-stats',
-      '@deepseek-ai/dsh-experimental-client-ui-voice-input',
-      '@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp',
-      '@deepseek-ai/dsh-experimental-computer-use-cua-driver-native',
-      '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-      '@deepseek-ai/dsh-cua-bundle',
-      '@deepseek-ai/dsh-cua-macos',
-      '@deepseek-ai/dsh-cua-mcp',
-      '@deepseek-ai/dsh-cua-windows',
-      '@deepseek-ai/dsh-cua',
-      '@deepseek-ai/dsh-deepseek-chat-import',
-      '@deepseek-ai/dsh-environment-local',
-      '@deepseek-ai/dsh-environment-ssh-config',
-      '@deepseek-ai/dsh-environment-ssh',
-      '@deepseek-ai/dsh-environment',
-      '@deepseek-ai/dsh-experimental-forge-bundle',
-      '@deepseek-ai/dsh-experimental-forge-github',
-      '@deepseek-ai/dsh-forge-gitlab',
-      '@deepseek-ai/dsh-experimental-forge-session',
-      '@deepseek-ai/dsh-experimental-forge',
-      '@deepseek-ai/dsh-frame-forwarding',
-      '@deepseek-ai/dsh-hook-protocol',
-      '@deepseek-ai/dsh-hooks-claude-code',
-      '@deepseek-ai/dsh-hooks-codex',
-      '@deepseek-ai/dsh-im-bundle',
-      '@deepseek-ai/dsh-im-connector-lark',
-      '@deepseek-ai/dsh-im-connector-qq',
-      '@deepseek-ai/dsh-im-connector',
-      '@deepseek-ai/dsh-im-session-commands',
-      '@deepseek-ai/dsh-im-telegram-store',
-      '@deepseek-ai/dsh-im',
-      '@deepseek-ai/dsh-experimental-inspector-profile',
-      '@deepseek-ai/dsh-experimental-inspector',
-      '@deepseek-ai/dsh-experimental-liveshare-protocol',
-      '@deepseek-ai/dsh-experimental-liveshare',
-      '@deepseek-ai/dsh-llm-mock',
-      '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-      '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-      '@deepseek-ai/dsh-experimental-ralph-bundle',
-      '@deepseek-ai/dsh-read-aloud-bundle',
-      '@deepseek-ai/dsh-read-aloud',
-      '@deepseek-ai/dsh-sandbox-policy-git',
-      '@deepseek-ai/dsh-session-auto-resume',
-      '@deepseek-ai/dsh-experimental-session-inspector',
-      '@deepseek-ai/dsh-experimental-session-search',
-      '@deepseek-ai/dsh-session-title-all-prompts-llm',
-      '@deepseek-ai/dsh-experimental-session-titles-bundle',
-      '@deepseek-ai/dsh-skill-badge',
-      '@deepseek-ai/dsh-speech-to-text-deepseek',
-      '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice',
-      '@deepseek-ai/dsh-experimental-speech-to-text',
-      '@deepseek-ai/dsh-experimental-subagent-oar',
-      '@deepseek-ai/dsh-experimental-terminal-bundle',
-      '@deepseek-ai/dsh-terminal-panel',
-      '@deepseek-ai/dsh-text-to-speech-deepseek',
-      '@deepseek-ai/dsh-text-to-speech',
-      '@deepseek-ai/dsh-timeline',
-      '@deepseek-ai/dsh-tool-environment',
-      '@deepseek-ai/dsh-tool-ralph',
-      '@deepseek-ai/dsh-tool-session-query',
-      '@deepseek-ai/dsh-experimental-tool-subagent-oar',
-      '@deepseek-ai/dsh-tool-terminal',
-      '@deepseek-ai/dsh-experimental-tool-worktree',
-      '@deepseek-ai/dsh-experimental-translator',
-      '@deepseek-ai/dsh-experimental-voice-input-bundle',
-      '@deepseek-ai/dsh-webhook-github',
-      '@deepseek-ai/dsh-webhook',
-      '@deepseek-ai/dsh-experimental-webworker-packer',
-      '@deepseek-ai/dsh-experimental-webworker-runtime',
-      '@deepseek-ai/dsh-experimental-worktree',
+      '@hdemirbass/dsh-experimental-api-speech-to-text',
+      '@hdemirbass/dsh-experimental-auto-review',
+      '@hdemirbass/dsh-experimental-badge-skill-bundle',
+      '@hdemirbass/dsh-experimental-browser-use-chrome-devtools-mcp',
+      '@hdemirbass/dsh-experimental-browser-use-playwright-mcp',
+      '@hdemirbass/dsh-experimental-browser-use-runtime',
+      '@hdemirbass/dsh-experimental-browser-use-stagehand-native',
+      '@hdemirbass/dsh-experimental-claude-code-mods',
+      '@hdemirbass/dsh-experimental-client-ui-claude-code-mods',
+      '@hdemirbass/dsh-client-ui-connectors',
+      '@hdemirbass/dsh-experimental-client-ui-cot-translation',
+      '@hdemirbass/dsh-client-ui-environment',
+      '@hdemirbass/dsh-experimental-client-ui-forge',
+      '@hdemirbass/dsh-client-ui-im-connector',
+      '@hdemirbass/dsh-client-ui-office-frame-forwarding',
+      '@hdemirbass/dsh-client-ui-read-aloud',
+      '@hdemirbass/dsh-client-ui-sidechat',
+      '@hdemirbass/dsh-experimental-client-ui-stats',
+      '@hdemirbass/dsh-experimental-client-ui-voice-input',
+      '@hdemirbass/dsh-experimental-computer-use-cua-driver-mcp',
+      '@hdemirbass/dsh-experimental-computer-use-cua-driver-native',
+      '@hdemirbass/dsh-experimental-cot-translation-bundle',
+      '@hdemirbass/dsh-cua-bundle',
+      '@hdemirbass/dsh-cua-macos',
+      '@hdemirbass/dsh-cua-mcp',
+      '@hdemirbass/dsh-cua-windows',
+      '@hdemirbass/dsh-cua',
+      '@hdemirbass/dsh-deepseek-chat-import',
+      '@hdemirbass/dsh-environment-local',
+      '@hdemirbass/dsh-environment-ssh-config',
+      '@hdemirbass/dsh-environment-ssh',
+      '@hdemirbass/dsh-environment',
+      '@hdemirbass/dsh-experimental-forge-bundle',
+      '@hdemirbass/dsh-experimental-forge-github',
+      '@hdemirbass/dsh-forge-gitlab',
+      '@hdemirbass/dsh-experimental-forge-session',
+      '@hdemirbass/dsh-experimental-forge',
+      '@hdemirbass/dsh-frame-forwarding',
+      '@hdemirbass/dsh-hook-protocol',
+      '@hdemirbass/dsh-hooks-claude-code',
+      '@hdemirbass/dsh-hooks-codex',
+      '@hdemirbass/dsh-im-bundle',
+      '@hdemirbass/dsh-im-connector-lark',
+      '@hdemirbass/dsh-im-connector-qq',
+      '@hdemirbass/dsh-im-connector',
+      '@hdemirbass/dsh-im-session-commands',
+      '@hdemirbass/dsh-im-telegram-store',
+      '@hdemirbass/dsh-im',
+      '@hdemirbass/dsh-experimental-inspector-profile',
+      '@hdemirbass/dsh-experimental-inspector',
+      '@hdemirbass/dsh-experimental-liveshare-protocol',
+      '@hdemirbass/dsh-experimental-liveshare',
+      '@hdemirbass/dsh-llm-mock',
+      '@hdemirbass/dsh-office-frame-forwarding-bundle',
+      '@hdemirbass/dsh-experimental-plugin-market-bundle',
+      '@hdemirbass/dsh-experimental-ralph-bundle',
+      '@hdemirbass/dsh-read-aloud-bundle',
+      '@hdemirbass/dsh-read-aloud',
+      '@hdemirbass/dsh-sandbox-policy-git',
+      '@hdemirbass/dsh-session-auto-resume',
+      '@hdemirbass/dsh-experimental-session-inspector',
+      '@hdemirbass/dsh-experimental-session-search',
+      '@hdemirbass/dsh-session-title-all-prompts-llm',
+      '@hdemirbass/dsh-experimental-session-titles-bundle',
+      '@hdemirbass/dsh-skill-badge',
+      '@hdemirbass/dsh-speech-to-text-deepseek',
+      '@hdemirbass/dsh-experimental-speech-to-text-sensevoice',
+      '@hdemirbass/dsh-experimental-speech-to-text',
+      '@hdemirbass/dsh-experimental-subagent-oar',
+      '@hdemirbass/dsh-experimental-terminal-bundle',
+      '@hdemirbass/dsh-terminal-panel',
+      '@hdemirbass/dsh-text-to-speech-deepseek',
+      '@hdemirbass/dsh-text-to-speech',
+      '@hdemirbass/dsh-timeline',
+      '@hdemirbass/dsh-tool-environment',
+      '@hdemirbass/dsh-tool-ralph',
+      '@hdemirbass/dsh-tool-session-query',
+      '@hdemirbass/dsh-experimental-tool-subagent-oar',
+      '@hdemirbass/dsh-tool-terminal',
+      '@hdemirbass/dsh-experimental-tool-worktree',
+      '@hdemirbass/dsh-experimental-translator',
+      '@hdemirbass/dsh-experimental-voice-input-bundle',
+      '@hdemirbass/dsh-webhook-github',
+      '@hdemirbass/dsh-webhook',
+      '@hdemirbass/dsh-experimental-webworker-packer',
+      '@hdemirbass/dsh-experimental-webworker-runtime',
+      '@hdemirbass/dsh-experimental-worktree',
     ])
   })
 
@@ -158,7 +158,7 @@ describe('release families', () => {
       publishConfig: { access: 'public' },
     }))
     write(join(root, 'packages/experimental/inspector/package.json'), JSON.stringify({
-      name: '@deepseek-ai/dsh-experimental-inspector',
+      name: '@hdemirbass/dsh-experimental-inspector',
       version: '0.0.1',
       private: true,
     }))
@@ -207,8 +207,8 @@ describe('release families', () => {
   it('names one tag for the whole dsh family and one per vendored package', () => {
     const dsh = releaseFamily('dsh')
     const vendor = releaseFamily('vendor')
-    const cli = member('apps/cli', '@deepseek-ai/dsh')
-    const cordis = { ...member('vendor/cordis', '@deepseek-ai/cordis'), version: '4.0.1' }
+    const cli = member('apps/cli', '@hdemirbass/dsh')
+    const cordis = { ...member('vendor/cordis', '@hdemirbass/cordis'), version: '4.0.1' }
 
     expect(dsh.tagFor(cli)).toBe('dsh-v0.0.1')
     expect(vendor.tagFor(cordis)).toBe('vendor-cordis-v4.0.1')
@@ -232,7 +232,7 @@ describe('release families', () => {
 
   it('rejects a family whose members disagree on the shared version', () => {
     const dsh = releaseFamily('dsh')
-    const members = [member('apps/cli', '@deepseek-ai/dsh'), { ...member('apps/web', '@deepseek-ai/dsh-web-frontend'), version: '0.0.2' }]
+    const members = [member('apps/cli', '@hdemirbass/dsh'), { ...member('apps/web', '@hdemirbass/dsh-web-frontend'), version: '0.0.2' }]
 
     expect(() => { dsh.verifyVersions(members) }).toThrow(/must share one version/)
     expect(() => { dsh.verifyVersions([members[0]!]) }).not.toThrow()
@@ -241,8 +241,8 @@ describe('release families', () => {
   it('accepts independent vendored versions and rejects an unpublishable one', () => {
     const vendor = releaseFamily('vendor')
     const members = [
-      { ...member('vendor/cordis', '@deepseek-ai/cordis'), version: '4.0.1' },
-      { ...member('vendor/cosmokit', '@deepseek-ai/cosmokit'), version: '1.8.2' },
+      { ...member('vendor/cordis', '@hdemirbass/cordis'), version: '4.0.1' },
+      { ...member('vendor/cosmokit', '@hdemirbass/cosmokit'), version: '1.8.2' },
     ]
 
     expect(() => { vendor.verifyVersions(members) }).not.toThrow()
@@ -284,7 +284,7 @@ describe('release families', () => {
   })
 
   it('publishes on-demand catalog members before dsh without adding installed dependencies', () => {
-    const dsh = member('apps/cli', '@deepseek-ai/dsh')
+    const dsh = member('apps/cli', '@hdemirbass/dsh')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name))
     const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
     expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
@@ -293,14 +293,14 @@ describe('release families', () => {
   })
 
   it('rejects an advertised provider missing from the public release family', () => {
-    expect(() => releaseFamily('dsh').publishOrder([member('apps/cli', '@deepseek-ai/dsh')]))
+    expect(() => releaseFamily('dsh').publishOrder([member('apps/cli', '@hdemirbass/dsh')]))
       .toThrow('Official catalog prerequisite')
   })
 
   it('keeps catalog prerequisites ahead of a dsh peer declaration', () => {
-    const dsh = member('apps/cli', '@deepseek-ai/dsh')
+    const dsh = member('apps/cli', '@hdemirbass/dsh')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name, {
-      peerDependencies: { '@deepseek-ai/dsh': 'workspace:*' },
+      peerDependencies: { '@hdemirbass/dsh': 'workspace:*' },
     }))
     const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
     expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
@@ -311,11 +311,11 @@ describe('release families', () => {
     'requires exact packed DSH %s while preserving external ranges', (section) => {
       const pkg = member('packages/example/provider', '@deepseek-ai/dsh-provider')
       const family = releaseFamily('dsh')
-      const manifest = { name: pkg.name, version: pkg.version, [section]: { '@deepseek-ai/dsh-tools': pkg.version, external: '^4.0.0' } }
+      const manifest = { name: pkg.name, version: pkg.version, [section]: { '@hdemirbass/dsh-tools': pkg.version, external: '^4.0.0' } }
       expect(() => { family.validatePackedManifest(pkg, manifest) }).not.toThrow()
       for (const range of ['workspace:*', '^0.0.1', '~0.0.1', '0.0.2', '*']) {
-        expect(() => { family.validatePackedManifest(pkg, { ...manifest, [section]: { '@deepseek-ai/dsh-tools': range } }) })
-          .toThrow(`packed ${section}.@deepseek-ai/dsh-tools must equal`)
+        expect(() => { family.validatePackedManifest(pkg, { ...manifest, [section]: { '@hdemirbass/dsh-tools': range } }) })
+          .toThrow(`packed ${section}.@hdemirbass/dsh-tools must equal`)
       }
     },
   )
@@ -323,7 +323,7 @@ describe('release families', () => {
   it('checks packed identities and preserves independent vendor versions', () => {
     const pkg = member('vendor/example', '@deepseek-ai/example')
     const family = releaseFamily('vendor')
-    expect(() => { family.validatePackedManifest(pkg, { name: pkg.name, version: pkg.version, dependencies: { '@deepseek-ai/dsh-tools': '^4.0.0' } }) })
+    expect(() => { family.validatePackedManifest(pkg, { name: pkg.name, version: pkg.version, dependencies: { '@hdemirbass/dsh-tools': '^4.0.0' } }) })
       .not.toThrow()
     expect(() => { family.validatePackedManifest(pkg, { name: '@deepseek-ai/other', version: pkg.version }) }).toThrow('packed identity')
     expect(() => { family.validatePackedManifest(pkg, { name: pkg.name, version: '0.0.2' }) }).toThrow('packed identity')
@@ -376,10 +376,10 @@ describe('release families', () => {
   it('honours an install edge even when a peer cycle surrounds it', () => {
     const dsh = releaseFamily('dsh')
     const members = [
-      member('packages/a/base', '@deepseek-ai/dsh-base', { peerDependencies: { '@deepseek-ai/dsh-consumer': 'workspace:^' } }),
+      member('packages/a/base', '@hdemirbass/dsh-base', { peerDependencies: { '@deepseek-ai/dsh-consumer': 'workspace:^' } }),
       member('packages/a/consumer', '@deepseek-ai/dsh-consumer', {
-        dependencies: { '@deepseek-ai/dsh-base': 'workspace:^' },
-        peerDependencies: { '@deepseek-ai/dsh-base': 'workspace:^' },
+        dependencies: { '@hdemirbass/dsh-base': 'workspace:^' },
+        peerDependencies: { '@hdemirbass/dsh-base': 'workspace:^' },
       }),
     ]
 
@@ -387,11 +387,11 @@ describe('release families', () => {
     // would reverse it is the one dropped.
     const plan = dsh.publishOrder(members)
     expect(plan.order.map(entry => entry.name)).toEqual([
-      '@deepseek-ai/dsh-base',
+      '@hdemirbass/dsh-base',
       '@deepseek-ai/dsh-consumer',
     ])
     expect(plan.droppedPeerEdges).toEqual([
-      { consumer: '@deepseek-ai/dsh-base', peer: '@deepseek-ai/dsh-consumer' },
+      { consumer: '@hdemirbass/dsh-base', peer: '@deepseek-ai/dsh-consumer' },
     ])
   })
 
@@ -429,7 +429,7 @@ describe('release families', () => {
     const dsh = releaseFamily('dsh')
     const vendor = releaseFamily('vendor')
     const harness = member('packages/a/library', '@deepseek-ai/dsh-library')
-    const vendored = member('vendor/cordis', '@deepseek-ai/cordis')
+    const vendored = member('vendor/cordis', '@hdemirbass/cordis')
 
     expect(() => { dsh.validatePayload(harness, ['package/lib/index.js', 'package/lib/index.js.map', 'package/src/index.ts']) }).not.toThrow()
     expect(() => { vendor.validatePayload(vendored, ['package/lib/index.js', 'package/src/index.ts']) }).not.toThrow()
@@ -438,7 +438,7 @@ describe('release families', () => {
 
   it('requires the installed package payload the build stages', () => {
     const dsh = releaseFamily('dsh')
-    const installed = member('apps/cli', '@deepseek-ai/dsh')
+    const installed = member('apps/cli', '@hdemirbass/dsh')
 
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/src/bin.ts']) })
       .toThrow(/@deepseek-ai\/dsh packed no documentation/)
@@ -457,7 +457,7 @@ describe('release families', () => {
   })
 
   it('drives the installed entry only for the family that publishes one', () => {
-    expect(releaseFamily('dsh').installedEntry).toEqual({ packageName: '@deepseek-ai/dsh', binPath: 'lib/bin.js' })
+    expect(releaseFamily('dsh').installedEntry).toEqual({ packageName: '@hdemirbass/dsh', binPath: 'lib/bin.js' })
     expect(releaseFamily('vendor').installedEntry).toBeUndefined()
   })
 
@@ -497,14 +497,14 @@ describe('vendored version baseline', () => {
       write(join(root, directory, 'package.json'), `${JSON.stringify({ name, version })}\n`)
     }
     git('init', '-q')
-    manifest('vendor/cordis', '@deepseek-ai/cordis', '4.2.0-alpha.1')
-    manifest('vendor/cosmokit', '@deepseek-ai/cosmokit', '1.10.0-alpha.1')
+    manifest('vendor/cordis', '@hdemirbass/cordis', '4.2.0-alpha.1')
+    manifest('vendor/cosmokit', '@hdemirbass/cosmokit', '1.10.0-alpha.1')
     git('add', '-A')
     git('commit', '-q', '-m', 'release')
     // Only the Cordis tag marks the release; cosmokit's own newest tag is older.
     git('tag', 'vendor-cordis-v4.2.0-alpha.1')
     git('tag', 'vendor-cosmokit-v1.8.6-alpha.2')
-    manifest('vendor/im/core', '@deepseek-ai/cordis-plugin-im-core', '5.0.0-alpha.0')
+    manifest('vendor/im/core', '@hdemirbass/cordis-plugin-im-core', '5.0.0-alpha.0')
     git('add', '-A')
     git('commit', '-q', '-m', 'add im')
 
@@ -547,10 +547,10 @@ describe('version precedence', () => {
 })
 
 describe('payload change judgement', () => {
-  const sourceShipping = member('vendor/cosmokit', '@deepseek-ai/cosmokit', {
+  const sourceShipping = member('vendor/cosmokit', '@hdemirbass/cosmokit', {
     files: ['lib/index.js', 'lib/types/**/*.d.ts', 'src'],
   })
-  const buildOutputOnly = member('vendor/cordis', '@deepseek-ai/cordis', {
+  const buildOutputOnly = member('vendor/cordis', '@hdemirbass/cordis', {
     files: ['lib/index.js', 'lib/types/**/*.d.ts', 'bin.js'],
   })
 

@@ -1,9 +1,9 @@
 /** Session-targeted confirmation that outlives the model menu which opened it. */
 import { useCallback, useState } from 'react'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { SessionId } from '@hdemirbass/dsh-session/types'
+import { Button, Modal } from '@hdemirbass/dsh-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@hdemirbass/dsh-client-ui-slots/client'
+import type {} from '@hdemirbass/dsh-client-ui-layout/client'
 import type { NS } from './locales.ts'
 import css from './TeamDisableConfirmation.module.css'
 

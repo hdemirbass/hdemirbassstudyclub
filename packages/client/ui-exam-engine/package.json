@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-exam-engine",
+  "name": "@hdemirbass/dsh-client-ui-exam-engine",
   "description": "DSH Study Practice session tab for flashcards, timed exams, and Language Class",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -28,18 +28,18 @@
   "dsh": {
     "client": {
       "external": [
-        "@deepseek-ai/dsh-api-gateway/client"
+        "@hdemirbass/dsh-api-gateway/client"
       ],
       "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-action-cards",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-sidebar",
-        "@deepseek-ai/dsh-client-ui-primitives",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-slots",
-        "@deepseek-ai/dsh-exam-engine"
+        "@hdemirbass/dsh-client-locale",
+        "@hdemirbass/dsh-client-ui-action-cards",
+        "@hdemirbass/dsh-client-ui-conversation",
+        "@hdemirbass/dsh-client-ui-layout",
+        "@hdemirbass/dsh-client-ui-sidebar",
+        "@hdemirbass/dsh-client-ui-primitives",
+        "@hdemirbass/dsh-client-ui-renderer",
+        "@hdemirbass/dsh-client-ui-slots",
+        "@hdemirbass/dsh-exam-engine"
       ],
       "platform": "web"
     }
@@ -58,22 +58,22 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@hdemirbass/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-exam-engine": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@hdemirbass/cordis": "workspace:~",
+    "@hdemirbass/dsh-api-gateway": "workspace:*",
+    "@hdemirbass/dsh-client-locale": "workspace:*",
+    "@hdemirbass/dsh-client-ui-action-cards": "workspace:*",
+    "@hdemirbass/dsh-client-ui-conversation": "workspace:*",
+    "@hdemirbass/dsh-client-ui-layout": "workspace:*",
+    "@hdemirbass/dsh-client-ui-primitives": "workspace:*",
+    "@hdemirbass/dsh-client-ui-renderer": "workspace:*",
+    "@hdemirbass/dsh-client-ui-sidebar": "workspace:*",
+    "@hdemirbass/dsh-client-ui-slots": "workspace:*",
+    "@hdemirbass/dsh-exam-engine": "workspace:*",
+    "@hdemirbass/dsh-session": "workspace:*",
+    "@hdemirbass/dsh-typert-protocol": "workspace:*",
     "pdfjs-dist": "6.3.289",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

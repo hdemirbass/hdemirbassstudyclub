@@ -14,9 +14,9 @@
  * - `scopes` / `events` / `callbacks` — required items are missing from the published version; `items` names them
  *   and `url` is the launcher page that adds them.
  */
-import { AccessToken, LarkApiError, resolveBaseUrl } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import type { TenantAccessTokenResult } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import type { ImBotIssue, ImBotReadiness } from '@deepseek-ai/dsh-im-connector'
+import { AccessToken, LarkApiError, resolveBaseUrl } from '@hdemirbass/cordis-plugin-im-adapter-lark'
+import type { TenantAccessTokenResult } from '@hdemirbass/cordis-plugin-im-adapter-lark'
+import type { ImBotIssue, ImBotReadiness } from '@hdemirbass/dsh-im-connector'
 import { z } from 'zod'
 import { consoleUrl, launcherUrl, type LarkBotOptions, type LarkRequirements, permissionUrl, requiredItems } from './manifest.ts'
 import type { LarkTransport } from './transport.ts'

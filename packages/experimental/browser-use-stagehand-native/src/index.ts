@@ -1,24 +1,24 @@
 /**
  * Stagehand browser tools with one native browser runtime per live Session.
- * @module @deepseek-ai/dsh-experimental-browser-use-stagehand-native
+ * @module @hdemirbass/dsh-experimental-browser-use-stagehand-native
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types'
-import { SessionResources } from '@deepseek-ai/dsh-experimental-browser-use-runtime'
-import { createMcpToolDefinition } from '@deepseek-ai/dsh-mcp-client'
+import type { Context } from '@hdemirbass/cordis'
+import Schema from '@hdemirbass/schemastery'
+import { brandString } from '@hdemirbass/dsh-brand'
+import type { BrowserUseProviderName } from '@hdemirbass/dsh-browser-use/types'
+import { SessionResources } from '@hdemirbass/dsh-experimental-browser-use-runtime'
+import { createMcpToolDefinition } from '@hdemirbass/dsh-mcp-client'
 import { z } from 'zod'
 import { browserInputs, stagehandModelSchema } from './native.ts'
 import { StagehandDrainError } from './error.ts'
 import type { BrowserMethod, NativeBrowserRuntime, StagehandModelConfig } from './native.ts'
 import { openBrowserWorker } from './worker-client.ts'
 import { launchChromium } from './launch.ts'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-browser-use'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import type {} from '@hdemirbass/dsh-agent'
+import type {} from '@hdemirbass/dsh-browser-use'
+import type {} from '@hdemirbass/dsh-system-prompt'
+import { ToolArgsError, ToolContextUnavailableError } from '@hdemirbass/dsh-tools'
 
 export { StagehandDrainError, StagehandError, type StagehandErrorCode } from './error.ts'
 

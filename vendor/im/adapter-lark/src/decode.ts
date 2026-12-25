@@ -41,12 +41,12 @@
  * the recall's message id for a recall and the event id for a reaction. The outer event id stays available as
  * `referrer.event_id`.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/decode
+ * @module @hdemirbass/cordis-plugin-im-adapter-lark/decode
  */
 
-import { toText, type ChatRef, type InboundMessage, type Session, type UserRef } from '@deepseek-ai/cordis-plugin-im-core'
-import { fromMarkdown } from '@deepseek-ai/cordis-plugin-im-markdown'
-import { h, isBlock, isInline, normalize, type Element } from '@deepseek-ai/satori-element'
+import { toText, type ChatRef, type InboundMessage, type Session, type UserRef } from '@hdemirbass/cordis-plugin-im-core'
+import { fromMarkdown } from '@hdemirbass/cordis-plugin-im-markdown'
+import { h, isBlock, isInline, normalize, type Element } from '@hdemirbass/satori-element'
 import {
   type LarkChatKind, type LarkMessageReceivedEvent, type LarkRawEvent, type LarkReferrer, arrayOf, isDict, nonEmpty,
 } from './api/events.ts'

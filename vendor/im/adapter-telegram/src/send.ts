@@ -11,13 +11,13 @@
  * - An edit replaces the text (or caption), the media and the keyboard of each message of the part; an edit equal to
  *   what is published (`MESSAGE_NOT_MODIFIED`) succeeds. A part cannot change its kind in place.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-telegram/send
+ * @module @hdemirbass/cordis-plugin-im-adapter-telegram/send
  */
 
 import { createHash } from 'node:crypto'
 import {
   type MessageHandle, PlatformError, type SendContext, type SentPart, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@hdemirbass/cordis-plugin-im-core'
 import { BotKeyboard, type InlineKeyboardMarkup, type InputMediaLike, Long, type Message, type tl } from '@mtcute/core'
 import type { TelegramBot } from './bot.ts'
 import { isNotModified } from './errors.ts'

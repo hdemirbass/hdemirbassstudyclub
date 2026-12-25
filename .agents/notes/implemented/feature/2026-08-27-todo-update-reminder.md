@@ -12,7 +12,7 @@ A reminder must recognize this drift without making Todo updates mandatory for t
 
 ## Decision
 
-Stale-list update reminders live inside `@deepseek-ai/dsh-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `dsh-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
+Stale-list update reminders live inside `@hdemirbass/dsh-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `dsh-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
 
 When enabled, the plugin advises every agent whose current tool view exposes `todo_write`. It does not create a list, mutate Todo state, block a model step, reject a final answer, or infer task completion.
 
